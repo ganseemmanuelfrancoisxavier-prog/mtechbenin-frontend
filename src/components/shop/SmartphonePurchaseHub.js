@@ -125,7 +125,7 @@ export default function SmartphonePurchaseHub() {
           <p className={styles.termsEyebrow}>Avant votre achat</p>
           <h2 id="terms-heading">Conditions générales de vente</h2>
           <p>Consultez les modalités de commande, paiement et livraison.</p>
-          <Link href="/cgv" className={styles.termsLink}>
+          <Link href="/legal/cgv-smartphones" className={styles.termsLink}>
             <FileText size={20} aria-hidden="true" />
             Lire les conditions générales de vente
             <ArrowRight size={19} aria-hidden="true" />
