@@ -24,11 +24,7 @@ export default function IPhoneCatalogue() {
   }, [fetchProducts]);
 
   const iphones = useMemo(() => products
-    .filter((product) => {
-      const category = String(product.category || product.categorySlug || "").toLowerCase();
-      const isSmartphoneCategory = !category || /smartphone|telephone|téléphone|iphone/.test(category);
-      return product.active !== false && isIPhoneProduct(product) && isSmartphoneCategory;
-    })
+    .filter((product) => product.active !== false && isIPhoneProduct(product))
     .sort(compareIPhoneGeneration), [products]);
 
   const isLoading = !mounted || (loading && products.length === 0);
