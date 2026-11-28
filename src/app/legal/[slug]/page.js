@@ -29,9 +29,40 @@ const CGR_CONTENT = `<h2>Article 1 – Dépôt et état de l’appareil</h2><ol>
 <h2>Article 15 – Acceptation</h2><p>Le client reconnaît avoir pris connaissance des présentes Conditions Générales de Réparation et les accepter avant validation de sa commande.</p><p>La validation du devis et l’autorisation de réparation constituent l’accord du client sur les prestations demandées.</p>
 <p><strong>MTECHBENIN</strong><br>Votre technologie, notre expertise.<br>Site officiel : mtechbenin.com<br>Cotonou – République du Bénin.</p>`;
 
+const CGV_SMARTPHONES_CONTENT = `<h2>Article 1 – Objet</h2><p>Les présentes Conditions Générales de Vente (CGV) régissent toutes les ventes de smartphones effectuées par MTECHBENIN, en boutique, en ligne ou par tout autre canal commercial.</p><p>Toute commande ou tout achat implique la prise de connaissance des présentes conditions.</p>
+<h2>Article 2 – Description des produits</h2><p>MTECHBENIN commercialise différents modèles de smartphones, notamment Apple iPhone, Samsung, Tecno, Infinix, Xiaomi et autres marques.</p><p>Les produits proposés peuvent être neufs, reconditionnés, d’occasion ou importés.</p><p>L’état du produit, sa capacité de stockage, sa couleur, ses caractéristiques et les éventuelles particularités sont communiqués au client avant l’achat.</p><p>Le client est invité à vérifier la description du produit et à poser toutes les questions nécessaires avant de confirmer sa commande.</p>
+<h2>Article 3 – Prix et modalités de paiement</h2><ol><li>Les prix sont indiqués en francs CFA (FCFA), sauf indication contraire.</li><li>Le prix applicable est celui communiqué au moment de la validation de la commande.</li><li>Le paiement peut être effectué selon les moyens proposés par MTECHBENIN.</li><li>MTECHBENIN se réserve le droit de demander un acompte pour toute commande spéciale ou réservation.</li><li>Une commande ne sera considérée comme définitivement payée qu’après confirmation effective de la réception des fonds.</li><li>Les frais de livraison, lorsqu’ils existent, sont communiqués séparément au client.</li></ol>
+<h2>Article 4 – Acompte et annulation</h2><ol><li>Toute réservation accompagnée d’un acompte engage les parties conformément aux conditions convenues.</li><li>Les commandes spéciales et les produits importés peuvent nécessiter un acompte préalable.</li><li>En cas d’annulation par le client, les sommes versées seront traitées conformément à leur qualification juridique et aux engagements convenus.</li><li>Aucun acompte ne peut être automatiquement déclaré non remboursable dans tous les cas.</li><li>En cas d’impossibilité de livraison imputable à MTECHBENIN, les sommes dues au client seront remboursées conformément à la législation applicable.</li></ol>
+<h2>Article 5 – Vérification du smartphone à l’achat</h2><p>Avant de quitter le point de vente ou de confirmer la réception d’une livraison, le client est invité à vérifier :</p><ul><li>L’état physique de l’appareil.</li><li>L’écran et le tactile.</li><li>Les boutons et les connecteurs.</li><li>Les caméras et le flash.</li><li>Le haut-parleur et le microphone.</li><li>La connectivité Wi-Fi, Bluetooth et réseau.</li><li>Le numéro IMEI et le modèle.</li><li>Les accessoires éventuellement fournis.</li></ul><p>Pour les iPhone, le client est également invité à vérifier l’état de la batterie, le verrouillage d’activation iCloud et les éventuelles pièces remplacées lorsque ces informations sont disponibles.</p><p>La signature du bon de livraison ou de réception confirme la réception de l’appareil et les éventuelles réserves formulées. Elle ne supprime pas les garanties légales applicables.</p>
+<h2>Article 6 – Garantie commerciale</h2><p>Sauf mention particulière sur la facture, MTECHBENIN accorde une garantie commerciale de 48 heures (2 jours) sur les smartphones éligibles.</p><p>Cette garantie commerciale couvre les dysfonctionnements techniques constatés dans les conditions prévues lors de la vente.</p><p>Elle ne couvre pas :</p><ul><li>Les chutes et les chocs.</li><li>Les écrans cassés ou fissurés après livraison.</li><li>Les infiltrations de liquide et l’oxydation.</li><li>Les mauvaises manipulations.</li><li>Les dommages causés par une intervention non autorisée.</li><li>Les modifications logicielles ou matérielles non autorisées.</li><li>Les défauts résultant d’une utilisation non conforme.</li></ul><p>Toute demande de prise en charge est soumise à un contrôle technique.</p><p><strong>Important :</strong> la garantie commerciale de 48 heures ne constitue pas une suppression des garanties légales éventuellement applicables au produit. Les droits obligatoires du consommateur restent préservés.</p>
+<h2>Article 7 – Retour, échange et remboursement</h2><ol><li>Tout retour doit être signalé à MTECHBENIN et accompagné de la facture ou du justificatif d’achat.</li><li>Un changement d’avis ne donne pas automatiquement droit à un remboursement, sauf disposition légale ou engagement commercial contraire.</li><li>Un échange commercial peut être proposé après examen du produit et accord de MTECHBENIN.</li><li>Le téléphone retourné doit être présenté avec ses accessoires et emballages lorsqu’ils ont été fournis.</li><li>Toute tentative de fraude, de substitution d’appareil ou de manipulation du produit peut entraîner le refus d’une demande commerciale non obligatoire, sans préjudice des droits légaux du client.</li><li>Les défauts couverts par une garantie légale seront traités conformément à la législation applicable.</li></ol>
+<h2>Article 8 – Livraison</h2><ol><li>Les délais de livraison sont communiqués au client lors de la commande.</li><li>Le client doit fournir une adresse et des coordonnées exactes.</li><li>Il doit être disponible pour réceptionner sa commande ou désigner un représentant.</li><li>Tout problème constaté à la réception doit être signalé rapidement à MTECHBENIN.</li><li>Les risques liés au transport restent soumis aux règles légales applicables et ne sont pas automatiquement transférés au client avant la livraison effective.</li></ol>
+<h2>Article 9 – Responsabilité du client</h2><p>Le client est tenu de fournir des informations exactes lors de la commande, de vérifier le modèle et les caractéristiques demandés, d’utiliser correctement son smartphone, de conserver sa facture comme preuve d’achat et de respecter les recommandations d’utilisation et de sécurité du fabricant.</p>
+<h2>Article 10 – Données et configuration</h2><p>Le client est responsable de ses comptes personnels, notamment Apple ID, compte Google et autres services.</p><p>MTECHBENIN ne demande pas au client de communiquer ses mots de passe personnels de manière permanente.</p><p>Le client doit s’assurer que le smartphone acheté est correctement configuré et que ses comptes personnels sont sécurisés.</p>
+<h2>Article 11 – Produits d’occasion et reconditionnés</h2><ol><li>Le client est informé de l’état général du produit.</li><li>Les éventuelles rayures, traces d’utilisation ou particularités sont signalées dans la mesure du possible.</li><li>L’état de la batterie, lorsqu’il est communiqué, correspond aux informations disponibles au moment de la vente.</li><li>Le client est invité à vérifier les fonctions essentielles avant réception.</li><li>Les défauts expressément signalés ne peuvent être présentés comme des défauts nouvellement découverts, sans préjudice des protections légales applicables.</li></ol>
+<h2>Article 12 – Force majeure</h2><p>MTECHBENIN ne pourra être tenue responsable des retards ou inexécutions résultant d’événements de force majeure reconnus par la législation applicable.</p>
+<h2>Article 13 – Réclamations et litiges</h2><p>Toute réclamation doit être adressée au service client de MTECHBENIN avec le justificatif d’achat.</p><p>Les parties privilégient une résolution amiable.</p><p>À défaut d’accord, les juridictions compétentes de la République du Bénin pourront être saisies.</p>
+<h2>Article 14 – Acceptation des conditions</h2><p>Toute commande ou vente implique la reconnaissance des présentes conditions générales de vente.</p><p>Le client confirme avoir reçu les informations essentielles relatives au smartphone acheté, notamment son modèle, son état, son prix et les éventuelles particularités signalées.</p>
+<p><strong>MTECHBENIN – Votre technologie, notre expertise.</strong><br>Site officiel : mtechbenin.com<br>Cotonou – République du Bénin.</p>`;
+
 async function fetchLegalPage(slug) {
-  const cgrFallback = slug === "conditions-reparation";
-  const cgrPublishedAt = Date.parse("2026-11-28T12:16:33.043Z");
+  const fallbackContent = slug === "conditions-reparation"
+    ? {
+        slug,
+        title: "Conditions générales de réparation",
+        content: CGR_CONTENT,
+        updatedAt: "2026-11-28T00:00:00.000Z",
+        publishedAt: Date.parse("2026-11-28T12:16:33.043Z"),
+      }
+    : slug === "cgv-smartphones"
+      ? {
+          slug,
+          title: "Conditions générales de vente – Smartphones",
+          content: CGV_SMARTPHONES_CONTENT,
+          updatedAt: "2026-11-28T00:00:00.000Z",
+          publishedAt: Date.parse("2026-11-28T12:50:10.797Z"),
+        }
+      : null;
 
   for (const origin of getApiOrigins()) {
     try {
@@ -44,23 +75,20 @@ async function fetchLegalPage(slug) {
       const page = data.page;
       if (!page?.content) continue;
 
-      // Keep the supplied CGR as baseline; later panel edits remain effective.
-      if (
-        !cgrFallback ||
-        (page.updatedAt && Date.parse(page.updatedAt) > cgrPublishedAt)
-      ) return page;
+      // Les textes fournis servent de base; les futures modifications du panel prennent le dessus.
+      if (!fallbackContent) return page;
+      const editedAt = Date.parse(page.updatedAt || "");
+      if (Number.isFinite(editedAt) && editedAt > fallbackContent.publishedAt) return page;
     } catch {}
   }
 
-  if (cgrFallback) {
-    return {
-      slug,
-      title: "Conditions générales de réparation",
-      content: CGR_CONTENT,
-      updatedAt: "2026-11-28T00:00:00.000Z",
-    };
-  }
-  return null;
+  if (!fallbackContent) return null;
+  return {
+    slug: fallbackContent.slug,
+    title: fallbackContent.title,
+    content: fallbackContent.content,
+    updatedAt: fallbackContent.updatedAt,
+  };
 }
 
 export async function generateMetadata({ params }) {
