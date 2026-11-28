@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import { productsApi, categoriesApi, variantsApi, characteristicsApi, uploadApi } from "@/lib/api";
+import { isIPhoneProduct } from "@/lib/iphoneProducts";
 import MediaUploader from "@/components/admin/MediaUploader";
 
 const statusOptions = ["En stock", "Stock limité", "Rupture"];
@@ -702,7 +703,11 @@ export default function AdminProduits({ smartphoneOnly = false }) {
     }
   };
 
+  // Les iPhone sont gérés dans leur catalogue dédié (/admin/iphone).
+  // Ils restent enregistrés dans la base, mais ne sont pas dupliqués ici,
+  // y compris dans la vue générale des smartphones.
   const filtered = products.filter((p) => {
+    if (isIPhoneProduct(p)) return false;
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase());
     const matchCat = smartphoneOnly
       ? (p.categorySlug || p.category) === "smartphone-tablette"
