@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, RotateCw } from "lucide-react";
-import useProductStore from "@/store/productStore";
+import { productsApi } from "@/lib/api";
 import { imageIphone } from "@/lib/reparationModeles";
 import { formatPrice } from "@/lib/format";
 import { compareIPhoneGeneration, isIPhoneProduct } from "@/lib/iphoneProducts";
@@ -15,19 +15,30 @@ function getImage(product) {
 }
 
 export default function IPhoneCatalogue() {
-  const { products, fetchProducts, loading, error } = useProductStore();
-  const [mounted, setMounted] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setMounted(true);
-    fetchProducts();
-  }, [fetchProducts]);
+    let cancelled = false;
+    productsApi.getAll({ limit: 500, includeInactive: true })
+      .then(({ products: list = [] }) => {
+        if (cancelled) return;
+        setProducts(list.filter(isIPhoneProduct).sort(compareIPhoneGeneration));
+        setError("");
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err.message || "Impossible de charger les modèles iPhone.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, []);
 
-  const iphones = useMemo(() => products
-    .filter((product) => product.active !== false && isIPhoneProduct(product))
-    .sort(compareIPhoneGeneration), [products]);
-
-  const isLoading = !mounted || (loading && products.length === 0);
+  const iphones = useMemo(() => products, [products]);
+  const isLoading = loading;
 
   return (
     <main className="mx-auto w-full max-w-7xl px-5 pb-16 pt-6 md:pt-10">
