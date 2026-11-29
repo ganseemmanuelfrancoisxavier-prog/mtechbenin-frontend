@@ -156,7 +156,7 @@ export default function CheckoutPage() {
 
   const [form, setForm] = useState({
     firstName: "",
-    referralCode: "",
+    renewalReference: "",
     whatsapp: "",
     dialCode: "+229",
     city: activeCities[0] || "",
@@ -178,6 +178,8 @@ export default function CheckoutPage() {
   // `refCommandeRef` porte la valeur qui fait foi — l'état ne sert qu'à
   // l'affichage, et un setState n'est pas lisible dans le même tour de boucle.
   const [orderRef, setOrderRef] = useState("");
+  const [renewalCheck, setRenewalCheck] = useState(null);
+  const [checkingRenewal, setCheckingRenewal] = useState(false);
   const refCommandeRef = useRef("");
 
   const updateForm = (key, value) =>
@@ -196,7 +198,9 @@ export default function CheckoutPage() {
     (total, item) => total + item.price * item.quantity,
     0,
   );
-  const discount = isRenewalCheckout ? renewalDiscount : getDiscountAmount();
+  const discount = isRenewalCheckout
+    ? renewalCheck?.eligible ? renewalDiscount : 0
+    : getDiscountAmount();
   const afterCoupon = isRenewalCheckout ? subtotal - discount : getFinalPrice();
 
   const hasPhysicalProduct = items.some((item) => item.category !== "abonnements");
@@ -279,7 +283,7 @@ export default function CheckoutPage() {
         giftWhatsapp: form.isGift ? fullGiftWhatsapp : "",
         coords: form.showMap ? coords : null,
         couponCode: appliedCoupon?.code || null,
-        referralCode: form.referralCode.trim().toUpperCase() || null,
+        renewalReference: renewalCheck?.eligible ? form.renewalReference.trim().toUpperCase() : null,
         discount,
         deliveryFee,
         feeAmount,
@@ -293,6 +297,21 @@ export default function CheckoutPage() {
   };
 
   // ── Ouvre le widget FedaPay (crée l'ordre en base avant d'ouvrir) ─────────
+  const verifyRenewal = async () => {
+    const reference = form.renewalReference.trim().toUpperCase();
+    if (!reference) return;
+    setCheckingRenewal(true);
+    setRenewalCheck(null);
+    try {
+      const result = await ordersApi.checkRenewalEligibility(reference);
+      setRenewalCheck(result);
+    } catch {
+      setRenewalCheck({ eligible: false, message: "Vérification impossible. Vérifiez la référence et réessayez." });
+    } finally {
+      setCheckingRenewal(false);
+    }
+  };
+
   const handlePayment = async () => {
     if (typeof window === "undefined" || !window.FedaPay) {
       alert(
@@ -496,8 +515,12 @@ export default function CheckoutPage() {
                       className={inputClass}
                     />
                   </Field>
-                  <Field label="Code de parrainage (facultatif)" hint="Le client qui vous a recommandé recevra une récompense après votre paiement.">
-                    <input value={form.referralCode} onChange={(e) => updateForm("referralCode", e.target.value.toUpperCase())} placeholder="Ex. MTB1A2B3C4" className={inputClass} autoCapitalize="characters" />
+                  <Field label="Numéro de votre commande précédente" hint="Ex. MTECH-2026-…">
+                    <div className="flex gap-2">
+                      <input value={form.renewalReference} onChange={(e) => { updateForm("renewalReference", e.target.value.toUpperCase()); setRenewalCheck(null); }} placeholder="MTECH-2026-XXXXX" className={inputClass} autoCapitalize="characters" />
+                      <button type="button" onClick={verifyRenewal} disabled={!form.renewalReference.trim() || checkingRenewal} className="px-4 rounded-2xl bg-black text-white text-sm disabled:opacity-40">{checkingRenewal ? "Vérification…" : "Vérifier"}</button>
+                    </div>
+                    {renewalCheck && <p className={`mt-2 text-sm ${renewalCheck.eligible ? "text-green-600" : "text-apple-mid"}`}>{renewalCheck.message}</p>}
                   </Field>
                   <Field label="Numéro WhatsApp" required hint="— sans le 01 si votre numéro n’en dispose pas">
                     <div className="flex gap-2">
@@ -763,7 +786,7 @@ export default function CheckoutPage() {
 
                 <button
                   onClick={handlePayment}
-                  disabled={!step1Valid || !fedapayReady || isSubmittingOrder}
+                  disabled={!step1Valid || !fedapayReady || isSubmittingOrder || (isRenewalCheckout && !renewalCheck?.eligible)}
                   className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-[14px] font-semibold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
                   style={{
                     background: step1Valid
