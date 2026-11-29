@@ -81,6 +81,7 @@ export const ordersApi = {
   create: (data) =>
     apiFetch("/api/orders", { method: "POST", body: JSON.stringify(data) }),
   getByRef: (reference) => apiFetch(`/api/orders/${reference}`),
+  checkRenewalEligibility: (reference) => apiFetch(`/api/orders/reabonnement/${encodeURIComponent(reference)}`),
   // Plafond serveur : 250 max (`limit` au-delà est ramené à 250 sans erreur)
   getAll: (params = {}) => apiFetch(`/api/orders${buildQuery(params)}`),
   updateStatus: (ref, status) =>
