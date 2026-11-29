@@ -914,18 +914,20 @@ export default function CheckoutPage() {
                       <span>-{formatPrice(discount)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-[13px] text-apple-mid">
-                    <span>Livraison</span>
-                    <span
-                      className={`font-medium ${!form.city ? "text-apple-mid" : deliveryFee > 0 ? "text-apple-black" : "text-green-600"}`}
-                    >
-                      {!form.city
-                        ? "—"
-                        : deliveryFee > 0
-                          ? formatPrice(deliveryFee)
-                          : "Gratuite"}
-                    </span>
-                  </div>
+                  {hasPhysicalProduct && (
+                    <div className="flex justify-between text-[13px] text-apple-mid">
+                      <span>Livraison</span>
+                      <span
+                        className={`font-medium ${!form.city ? "text-apple-mid" : deliveryFee > 0 ? "text-apple-black" : "text-green-600"}`}
+                      >
+                        {!form.city
+                          ? "—"
+                          : deliveryFee > 0
+                            ? formatPrice(deliveryFee)
+                            : "Gratuite"}
+                      </span>
+                    </div>
+                  )}
                   {feeAmount > 0 && (
                     <>
                       <div className="flex justify-between text-[13px] text-apple-mid">
