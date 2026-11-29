@@ -6,6 +6,7 @@ const useCartStore = create(
   persist(
     (set, get) => ({
       items: [],
+      directCheckoutItem: null,
       appliedCoupon: null,
 
       addItem: (product) => {
@@ -40,6 +41,9 @@ const useCartStore = create(
       },
 
       clearCart: () => set({ items: [], appliedCoupon: null }),
+      startDirectCheckout: (product) =>
+        set({ directCheckoutItem: { ...product, quantity: 1 } }),
+      clearDirectCheckout: () => set({ directCheckoutItem: null }),
 
       buyNow: (product, quantity = 1) =>
         set({ items: [{ ...product, quantity }], appliedCoupon: null }),
