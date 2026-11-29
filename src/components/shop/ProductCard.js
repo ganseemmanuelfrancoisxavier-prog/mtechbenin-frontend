@@ -55,6 +55,9 @@ export default function ProductCard({ product, animate = true }) {
   const image = getProductImage(product);
   const status = getProductStatus(product);
   const discount = getDiscount(product.price, product.comparePrice);
+  const description = typeof product.description === "string"
+    ? product.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
+    : "";
   const isRupture = status === "Rupture";
   // Certaines fiches nécessitent un choix de variante.
   const hasOptions = product.hasRequiredVariants === true;
@@ -87,9 +90,15 @@ export default function ProductCard({ product, animate = true }) {
       <div className="catalogue-card-info catalogue-card-depth p-4 flex flex-col flex-1">
 
 
-        <h3 className="min-h-[2.5rem] text-left font-bold text-apple-black text-[13px] leading-snug mb-2.5 flex-1 line-clamp-2">
+        <h3 className="min-h-[2.5rem] text-left font-bold text-apple-black text-[13px] leading-snug mb-2.5 line-clamp-2">
           {product.name}
         </h3>
+
+        {description && (
+          <p className="mb-3 min-h-[2rem] text-left text-[11px] leading-4 text-apple-mid line-clamp-2">
+            {description}
+          </p>
+        )}
 
         <div className="flex items-baseline gap-2 mb-3.5">
           <span className="font-display font-black text-apple-black text-[17px] tracking-tight">
