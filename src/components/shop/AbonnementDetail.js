@@ -55,7 +55,7 @@ const defaultBg = "from-[#1a1a2e] via-[#16213E] to-[#0f0f0f]";
 export default function AbonnementDetail({ slug }) {
   const staticService = getService(slug);
   const router = useRouter();
-  const addItem = useCartStore((state) => state.addItem);
+  const startDirectCheckout = useCartStore((state) => state.startDirectCheckout);
   const buyNow = useCartStore((state) => state.buyNow);
 
   const { getServiceBySlug, toggleServiceMute, fetchServices } =
@@ -65,7 +65,6 @@ export default function AbonnementDetail({ slug }) {
   const [selectedFormule, setSelectedFormule] = useState(null);
   const [durationMultiplier, setDurationMultiplier] = useState(1);
   const [openFaq, setOpenFaq] = useState(null);
-  const [added, setAdded] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -264,13 +263,20 @@ export default function AbonnementDetail({ slug }) {
     };
   };
 
-  const handleAddToCart = () => {
+  const handleRenewal = () => {
     const formule = getFormule();
     if (!formule) return;
-    addItem(buildCartItem(formule));
-    router.push("/checkout");
-    setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
+
+    const item = buildCartItem(formule);
+    const renewalOriginalPrice = item.price;
+    const renewalPrice = Math.round(renewalOriginalPrice * 0.9);
+    startDirectCheckout({
+      ...item,
+      name: `${item.name} — Réabonnement (-10%)`,
+      price: renewalPrice,
+      renewalOriginalPrice,
+    });
+    router.push("/checkout?flow=renewal");
   };
 
   const handleBuyNow = () => {
@@ -705,38 +711,28 @@ export default function AbonnementDetail({ slug }) {
               Commander
             </button>
             <button
-              onClick={handleAddToCart}
+              onClick={handleRenewal}
               disabled={!selectedFormule}
               className="flex-1 flex items-center justify-center gap-2 py-4 rounded-2xl text-[13px] font-semibold transition-all duration-200 disabled:opacity-35 disabled:cursor-not-allowed"
               style={
-                added
+                selectedFormule
                   ? {
-                      background: "rgba(52,199,89,0.12)",
-                      color: "#1A7F37",
-                      border: "1px solid rgba(52,199,89,0.22)",
+                      background: "rgba(255,255,255,0.22)",
+                      backdropFilter: "blur(24px) saturate(200%)",
+                      WebkitBackdropFilter: "blur(24px) saturate(200%)",
+                      border: "1px solid rgba(255,255,255,0.50)",
+                      color: "#1D1D1F",
+                      boxShadow:
+                        "0 2px 16px rgba(0,0,0,0.07), inset 0 1px 0 rgba(255,255,255,0.65)",
                     }
-                  : selectedFormule
-                    ? {
-                        background: "rgba(255,255,255,0.22)",
-                        backdropFilter: "blur(24px) saturate(200%)",
-                        WebkitBackdropFilter: "blur(24px) saturate(200%)",
-                        border: "1px solid rgba(255,255,255,0.50)",
-                        color: "#1D1D1F",
-                        boxShadow:
-                          "0 2px 16px rgba(0,0,0,0.07), inset 0 1px 0 rgba(255,255,255,0.65)",
-                      }
-                    : { background: "rgba(0,0,0,0.04)", color: "#6E6E73" }
+                  : { background: "rgba(0,0,0,0.04)", color: "#6E6E73" }
               }
             >
-              {added ? (
-                <>
-                  <Check className="w-4 h-4" /> Ajouté
-                </>
-              ) : !selectedFormule ? (
+              {!selectedFormule ? (
                 "Sélectionner"
               ) : (
                 <>
-                  <ArrowRight className="w-4 h-4" /> Se réabonner
+                  <ArrowRight className="w-4 h-4" /> Se réabonner (-10%)
                 </>
               )}
             </button>
