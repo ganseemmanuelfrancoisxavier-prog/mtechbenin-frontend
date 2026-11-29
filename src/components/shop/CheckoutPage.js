@@ -264,7 +264,7 @@ export default function CheckoutPage() {
         // widget au moment de l'init, alors que le setState n'a pas encore été
         // appliqué — l'état y vaudrait encore la chaîne vide.
         id: refCommandeRef.current,
-        client: { name: renewalCheck?.customerName || form.firstName, phone: fullWhatsapp },
+        client: { name: renewalCheck?.customerName || form.firstName, phone: renewalCheck?.customerWhatsapp || fullWhatsapp },
         items: items.map((item) => ({
           name: item.name,
           qty: item.quantity,
@@ -390,20 +390,34 @@ export default function CheckoutPage() {
       }
     }
 
-    // ── Parse le nom complet en prénom + nom ──────────────────────────────
-    const { firstname, lastname } = parseName(form.firstName);
+    // En réabonnement, FedaPay reprend les coordonnées de la commande vérifiée.
+    const paymentName = renewalCheck?.customerName || form.firstName;
+    const paymentWhatsapp = isRenewalCheckout
+      ? renewalCheck?.customerWhatsapp || ""
+      : fullWhatsapp;
+    const { firstname, lastname } = parseName(paymentName);
+    const phoneDigits = String(paymentWhatsapp).replace(/\D/g, "");
+    const matchedCountry = [...countryCodes]
+      .sort((a, b) => b.code.length - a.code.length)
+      .find((country) => phoneDigits.startsWith(country.code.replace(/\D/g, "")));
+    const nationalPhoneNumber = matchedCountry
+      ? phoneDigits.slice(matchedCountry.code.replace(/\D/g, "").length)
+      : phoneDigits;
 
-    // ── Construit le customer — email omis si absent ou invalide ──────────
+    // ── Construit le customer avec les coordonnées connues ─────────────────
     const customer = {
       firstname,
       lastname,
-      phone_number: {
-        number: form.whatsapp.replace(/\D/g, ""), // chiffres uniquement sans indicatif
-        country: getCountryCode(form.dialCode),
-      },
+      ...(nationalPhoneNumber
+        ? {
+            phone_number: {
+              number: nationalPhoneNumber,
+              country: matchedCountry?.country || getCountryCode(form.dialCode),
+            },
+          }
+        : {}),
     };
 
-    // N'ajoute l'email que s'il est renseigné et contient un @
     if (form.email && form.email.includes("@")) {
       customer.email = form.email;
     }
