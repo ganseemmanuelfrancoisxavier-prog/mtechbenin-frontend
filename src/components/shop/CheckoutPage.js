@@ -82,13 +82,22 @@ function getCountryCode(dialCode) {
 
 export default function CheckoutPage() {
   const {
-    items,
-    getTotalPrice,
+    items: cartItems,
     getFinalPrice,
     getDiscountAmount,
-    appliedCoupon,
+    appliedCoupon: cartAppliedCoupon,
     clearCart,
+    directCheckoutItem,
+    clearDirectCheckout,
   } = useCartStore();
+  const [checkoutMode, setCheckoutMode] = useState(null);
+  const isRenewalCheckout = checkoutMode === "renewal";
+  const items = isRenewalCheckout
+    ? directCheckoutItem
+      ? [directCheckoutItem]
+      : []
+    : cartItems;
+  const appliedCoupon = isRenewalCheckout ? null : cartAppliedCoupon;
 
   const {
     getZoneByCity,
@@ -102,6 +111,11 @@ export default function CheckoutPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const confirmationVideoRef = useRef(null);
+
+  useEffect(() => {
+    const flow = new URLSearchParams(window.location.search).get("flow");
+    setCheckoutMode(flow === "renewal" ? "renewal" : "cart");
+  }, []);
 
   useEffect(() => {
     if (step !== 2) return;
@@ -173,9 +187,12 @@ export default function CheckoutPage() {
   const fullGiftWhatsapp = `${form.giftDialCode}${form.giftWhatsapp}`;
 
   // ── Calculs prix ──────────────────────────────────────────────────────────
-  const subtotal = getTotalPrice();
-  const discount = getDiscountAmount();
-  const afterCoupon = getFinalPrice();
+  const subtotal = items.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0,
+  );
+  const discount = isRenewalCheckout ? 0 : getDiscountAmount();
+  const afterCoupon = isRenewalCheckout ? subtotal : getFinalPrice();
 
   const hasPhysicalProduct = items.some((item) => item.category !== "abonnements");
   const deliveryZone = hasPhysicalProduct ? getZoneByCity(form.city) : null;
@@ -264,7 +281,8 @@ export default function CheckoutPage() {
       });
 
       widgetRef.current = null;
-      clearCart();
+      if (isRenewalCheckout) clearDirectCheckout();
+      else clearCart();
       setStep(2);
     }
   };
@@ -390,10 +408,12 @@ export default function CheckoutPage() {
           <ShoppingBag className="w-7 h-7 text-apple-mid" strokeWidth={1.5} />
         </div>
         <h1 className="font-display font-black text-2xl text-apple-black mb-2 tracking-tight">
-          Votre panier est vide
+          {isRenewalCheckout ? "Offre de réabonnement introuvable" : "Votre panier est vide"}
         </h1>
         <p className="text-apple-mid text-[14px] mb-8">
-          Ajoutez des produits avant de passer commande
+          {isRenewalCheckout
+            ? "Retournez à l’abonnement choisi pour démarrer votre réabonnement."
+            : "Ajoutez des produits avant de passer commande"}
         </p>
         <Link
           href="/catalogue"
@@ -834,14 +854,26 @@ export default function CheckoutPage() {
                           × {item.quantity}
                         </span>
                       </div>
-                      <span className="font-semibold text-apple-black text-[13px] flex-shrink-0">
-                        {formatPrice(item.price * item.quantity)}
+                      <span className="text-right flex-shrink-0">
+                        {item.renewalOriginalPrice > item.price && (
+                          <span className="block text-[11px] text-apple-mid line-through">
+                            {formatPrice(item.renewalOriginalPrice * item.quantity)}
+                          </span>
+                        )}
+                        <span className="font-semibold text-apple-black text-[13px]">
+                          {formatPrice(item.price * item.quantity)}
+                        </span>
+                        {item.renewalOriginalPrice > item.price && (
+                          <span className="block text-[10px] font-semibold text-green-600">
+                            Remise réabonnement -10%
+                          </span>
+                        )}
                       </span>
                     </div>
                   ))}
                 </div>
 
-                {!appliedCoupon ? (
+                {!isRenewalCheckout && (!appliedCoupon ? (
                   <Link
                     href="/panier"
                     className="flex items-center gap-2 py-2.5 px-3.5 rounded-2xl text-[12px] text-apple-mid hover:text-apple-black transition-colors duration-200"
@@ -869,7 +901,7 @@ export default function CheckoutPage() {
                       {appliedCoupon.code} appliqué
                     </p>
                   </div>
-                )}
+                ))}
 
                 <div className="border-t border-black/[0.06] pt-4 space-y-2">
                   <div className="flex justify-between text-[13px] text-apple-mid">
