@@ -90,12 +90,12 @@ export default function ProductCard({ product, animate = true }) {
       <div className="catalogue-card-info catalogue-card-depth p-4 flex flex-col flex-1">
 
 
-        <h3 className="min-h-[2.5rem] text-left font-bold text-apple-black text-[13px] leading-snug mb-0.5 line-clamp-2">
+        <h3 className="text-left font-bold text-apple-black text-[13px] leading-snug mb-0 line-clamp-2">
           {product.name}
         </h3>
 
         {description && (
-          <p className="mb-3 min-h-[2rem] text-left text-[11px] leading-4 text-apple-mid line-clamp-2">
+          <p className="mb-3 mt-0 text-left text-[11px] leading-4 text-apple-mid line-clamp-2">
             {description}
           </p>
         )}
