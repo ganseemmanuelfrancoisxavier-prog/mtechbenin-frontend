@@ -188,11 +188,16 @@ export default function CheckoutPage() {
 
   // ── Calculs prix ──────────────────────────────────────────────────────────
   const subtotal = items.reduce(
+    (total, item) =>
+      total + (item.renewalOriginalPrice || item.price) * item.quantity,
+    0,
+  );
+  const renewalDiscount = subtotal - items.reduce(
     (total, item) => total + item.price * item.quantity,
     0,
   );
-  const discount = isRenewalCheckout ? 0 : getDiscountAmount();
-  const afterCoupon = isRenewalCheckout ? subtotal : getFinalPrice();
+  const discount = isRenewalCheckout ? renewalDiscount : getDiscountAmount();
+  const afterCoupon = isRenewalCheckout ? subtotal - discount : getFinalPrice();
 
   const hasPhysicalProduct = items.some((item) => item.category !== "abonnements");
   const deliveryZone = hasPhysicalProduct ? getZoneByCity(form.city) : null;
@@ -327,8 +332,8 @@ export default function CheckoutPage() {
           productSlug: item.slug || String(item.id),
           productName: item.name,
           quantity: item.quantity,
-          unitPrice: item.price,
-          totalPrice: item.price * item.quantity,
+          unitPrice: item.renewalOriginalPrice || item.price,
+          totalPrice: (item.renewalOriginalPrice || item.price) * item.quantity,
           variants: item.selectedVariants || [],
         })),
       };
@@ -905,7 +910,7 @@ export default function CheckoutPage() {
 
                 <div className="border-t border-black/[0.06] pt-4 space-y-2">
                   <div className="flex justify-between text-[13px] text-apple-mid">
-                    <span>Articles</span>
+                    <span>{isRenewalCheckout ? "Prix initial" : "Articles"}</span>
                     <span>{formatPrice(subtotal)}</span>
                   </div>
                   {discount > 0 && (
