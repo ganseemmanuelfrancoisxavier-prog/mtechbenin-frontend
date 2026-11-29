@@ -247,30 +247,30 @@ export default function AbonnementsHub() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <div className="relative bg-[#0A0A0A] py-24 px-5 overflow-hidden">
+      <div className="relative bg-white py-16 md:py-20 px-5 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute -top-40 left-1/4 w-[500px] h-[500px] bg-white/[0.02] rounded-full blur-3xl" />
-          <div className="absolute -bottom-40 right-1/4 w-[400px] h-[400px] bg-white/[0.015] rounded-full blur-3xl" />
+          <div className="absolute -top-40 left-1/4 w-[500px] h-[500px] bg-black/[0.025] rounded-full blur-3xl" />
+          <div className="absolute -bottom-40 right-1/4 w-[400px] h-[400px] bg-cta/[0.04] rounded-full blur-3xl" />
         </div>
         <div className="max-w-4xl mx-auto text-center relative z-10">
           <div
             className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 mb-6"
             style={{
-              background: "rgba(255,255,255,0.06)",
-              border: "1px solid rgba(255,255,255,0.08)",
+              background: "rgba(0,0,0,0.03)",
+              border: "1px solid rgba(0,0,0,0.07)",
             }}
           >
             <span className="w-1.5 h-1.5 bg-cta rounded-full animate-pulse" />
-            <span className="text-white/50 text-[11px] font-semibold tracking-widest uppercase">
+            <span className="text-apple-mid text-[11px] font-semibold tracking-widest uppercase">
               Service Digital
             </span>
           </div>
-          <h1 className="font-display font-black text-4xl md:text-6xl text-white mb-5 tracking-tight">
+          <h1 className="font-display font-black text-4xl md:text-6xl text-apple-black mb-5 tracking-tight">
             Abonnements
             <br />
-            <span className="text-white/40">Digitaux</span>
+            <span className="text-black/40">Digitaux</span>
           </h1>
-          <p className="text-white/40 text-[15px] md:text-lg max-w-xl mx-auto mb-10 leading-relaxed">
+          <p className="text-apple-mid text-[15px] md:text-lg max-w-xl mx-auto mb-10 leading-relaxed">
             Netflix, Spotify, Apple Music et plus encore — au meilleur prix en
             Afrique.
           </p>
@@ -285,15 +285,15 @@ export default function AbonnementsHub() {
                 key={f}
                 className="flex items-center gap-2 px-4 py-2 rounded-full text-[13px]"
                 style={{
-                  background: "rgba(255,255,255,0.05)",
-                  border: "1px solid rgba(255,255,255,0.07)",
+                  background: "rgba(0,0,0,0.03)",
+                  border: "1px solid rgba(0,0,0,0.06)",
                 }}
               >
                 <Check
                   className="w-3.5 h-3.5 text-green-400"
                   strokeWidth={2.5}
                 />
-                <span className="text-white/60 font-medium">{f}</span>
+                <span className="text-apple-mid font-medium">{f}</span>
               </div>
             ))}
           </div>
