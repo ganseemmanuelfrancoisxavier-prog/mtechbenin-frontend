@@ -268,6 +268,7 @@ export default function AbonnementDetail({ slug }) {
     const formule = getFormule();
     if (!formule) return;
     addItem(buildCartItem(formule));
+    router.push("/checkout");
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   };
