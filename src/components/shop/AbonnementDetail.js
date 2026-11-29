@@ -735,7 +735,7 @@ export default function AbonnementDetail({ slug }) {
                 "Sélectionner"
               ) : (
                 <>
-                  <ArrowRight className="w-4 h-4" /> Panier
+                  <ArrowRight className="w-4 h-4" /> Se réabonner
                 </>
               )}
             </button>
