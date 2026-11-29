@@ -215,11 +215,12 @@ export default function CheckoutPage() {
   // FedaPay reçoit toujours baseTotal (sans frais) — les frais restent chez MTECHBENIN
   const fedapayAmount = baseTotal;
 
-  const step1Valid =
-    form.firstName.trim() &&
-    form.whatsapp.replace(/\D/g, "").length >= 8 &&
-    form.email.trim().includes("@") &&
-    (hasPhysicalProduct ? !!form.city : true);
+  const step1Valid = isRenewalCheckout
+    ? !!renewalCheck?.eligible && form.email.trim().includes("@")
+    : form.firstName.trim() &&
+      form.whatsapp.replace(/\D/g, "").length >= 8 &&
+      form.email.trim().includes("@") &&
+      (hasPhysicalProduct ? !!form.city : true);
 
   const publicKey =
     fedapayPublicKey || process.env.NEXT_PUBLIC_FEDAPAY_PUBLIC_KEY || "";
@@ -263,7 +264,7 @@ export default function CheckoutPage() {
         // widget au moment de l'init, alors que le setState n'a pas encore été
         // appliqué — l'état y vaudrait encore la chaîne vide.
         id: refCommandeRef.current,
-        client: { name: form.firstName, phone: fullWhatsapp },
+        client: { name: renewalCheck?.customerName || form.firstName, phone: fullWhatsapp },
         items: items.map((item) => ({
           name: item.name,
           qty: item.quantity,
@@ -328,7 +329,7 @@ export default function CheckoutPage() {
     // FedaPay puisse le trouver et le passer automatiquement à CONFIRMED
     if (!orderSentRef.current) {
       const orderData = {
-        guestName: form.firstName,
+        guestName: renewalCheck?.customerName || form.firstName,
         guestWhatsapp: fullWhatsapp,
         guestEmail: form.email || null,
         city: hasPhysicalProduct ? form.city : null,
@@ -346,7 +347,9 @@ export default function CheckoutPage() {
         feeAmount,
         total: grandTotal,
         couponCode: appliedCoupon?.code || null,
-        referralCode: form.referralCode.trim().toUpperCase() || null,
+        renewalReference: isRenewalCheckout && renewalCheck?.eligible
+          ? form.renewalReference.trim().toUpperCase()
+          : null,
         items: items.map((item) => ({
           productSlug: item.slug || String(item.id),
           productName: item.name,
@@ -507,49 +510,77 @@ export default function CheckoutPage() {
                   <p className="text-[12px] font-semibold text-apple-mid uppercase tracking-widest">
                     Contact
                   </p>
-                  <Field label="Nom complet" required>
-                    <input
-                      value={form.firstName}
-                      onChange={(e) => updateForm("firstName", e.target.value)}
-                      placeholder="Jean Kouassi"
-                      className={inputClass}
-                    />
-                  </Field>
-                  <Field label="Numéro de votre commande précédente" hint="Ex. MTECH-2026-…">
-                    <div className="flex gap-2">
-                      <input value={form.renewalReference} onChange={(e) => { updateForm("renewalReference", e.target.value.toUpperCase()); setRenewalCheck(null); }} placeholder="MTECH-2026-XXXXX" className={inputClass} autoCapitalize="characters" />
-                      <button type="button" onClick={verifyRenewal} disabled={!form.renewalReference.trim() || checkingRenewal} className="px-4 rounded-2xl bg-black text-white text-sm disabled:opacity-40">{checkingRenewal ? "Vérification…" : "Vérifier"}</button>
-                    </div>
-                    {renewalCheck && <p className={`mt-2 text-sm ${renewalCheck.eligible ? "text-green-600" : "text-apple-mid"}`}>{renewalCheck.message}</p>}
-                  </Field>
-                  <Field label="Numéro WhatsApp" required hint="— sans le 01 si votre numéro n’en dispose pas">
-                    <div className="flex gap-2">
-                      <DialCodeSelect
-                        value={form.dialCode}
-                        onChange={(v) => updateForm("dialCode", v)}
-                      />
+                  {!isRenewalCheckout && (
+                    <Field label="Nom complet" required>
                       <input
-                        value={form.whatsapp}
-                        onChange={(e) =>
-                          updateForm(
-                            "whatsapp",
-                            e.target.value.replace(/\D/g, ""),
-                          )
-                        }
-                        placeholder="97 00 00 00"
-                        type="tel"
-                        className={`${inputClass} flex-1`}
+                        value={form.firstName}
+                        onChange={(e) => updateForm("firstName", e.target.value)}
+                        placeholder="Jean Kouassi"
+                        className={inputClass}
                       />
-                    </div>
-                    {form.whatsapp && (
-                      <p className="text-[11px] text-apple-mid mt-1.5 px-1">
-                        📱 Numéro complet :{" "}
-                        <span className="font-mono font-medium text-apple-black">
-                          {fullWhatsapp}
-                        </span>
-                      </p>
-                    )}
-                  </Field>
+                    </Field>
+                  )}
+                  {isRenewalCheckout && (
+                    <Field label="Numéro de votre commande précédente" hint="Ex. MTECH-2026-…">
+                      <div className="flex gap-2">
+                        <input
+                          value={form.renewalReference}
+                          onChange={(e) => {
+                            updateForm("renewalReference", e.target.value.toUpperCase());
+                            setRenewalCheck(null);
+                          }}
+                          placeholder="MTECH-2026-XXXXX"
+                          className={inputClass}
+                          autoCapitalize="characters"
+                        />
+                        <button
+                          type="button"
+                          onClick={verifyRenewal}
+                          disabled={!form.renewalReference.trim() || checkingRenewal}
+                          className="px-4 rounded-2xl bg-black text-white text-sm disabled:opacity-40"
+                        >
+                          {checkingRenewal ? "Vérification…" : "Vérifier"}
+                        </button>
+                      </div>
+                      {renewalCheck && (
+                        <p className={`mt-2 text-sm ${renewalCheck.eligible ? "text-green-600" : "text-apple-mid"}`}>
+                          {renewalCheck.eligible
+                            ? `Bienvenue à nouveau parmi nous, ${renewalCheck.customerName} !`
+                            : renewalCheck.message}
+                        </p>
+                      )}
+                    </Field>
+                  )}
+                  {!isRenewalCheckout && (
+                    <Field label="Numéro WhatsApp" required hint="— sans le 01 si votre numéro n’en dispose pas">
+                      <div className="flex gap-2">
+                        <DialCodeSelect
+                          value={form.dialCode}
+                          onChange={(v) => updateForm("dialCode", v)}
+                        />
+                        <input
+                          value={form.whatsapp}
+                          onChange={(e) =>
+                            updateForm(
+                              "whatsapp",
+                              e.target.value.replace(/\D/g, ""),
+                            )
+                          }
+                          placeholder="97 00 00 00"
+                          type="tel"
+                          className={`${inputClass} flex-1`}
+                        />
+                      </div>
+                      {form.whatsapp && (
+                        <p className="text-[11px] text-apple-mid mt-1.5 px-1">
+                          📱 Numéro complet :{" "}
+                          <span className="font-mono font-medium text-apple-black">
+                            {fullWhatsapp}
+                          </span>
+                        </p>
+                      )}
+                    </Field>
+                  )}
                   <Field
                     label="Email"
                     required
@@ -711,7 +742,7 @@ export default function CheckoutPage() {
                 </div>
                 )}
 
-                <button
+                {!isRenewalCheckout && <button
                   onClick={() => updateForm("isGift", !form.isGift)}
                   className="w-full glass-card rounded-3xl p-4 flex items-center justify-between hover:shadow-premium-sm transition-all duration-200"
                 >
@@ -738,9 +769,9 @@ export default function CheckoutPage() {
                       className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform duration-200 ${form.isGift ? "translate-x-4" : "translate-x-0.5"}`}
                     />
                   </div>
-                </button>
+                </button>}
 
-                {form.isGift && (
+                {!isRenewalCheckout && form.isGift && (
                   <div className="glass-card rounded-3xl p-5 space-y-4 animate-slide-down border border-black/[0.06]">
                     <p className="text-[12px] font-semibold text-apple-mid uppercase tracking-widest">
                       Destinataire
@@ -820,7 +851,7 @@ export default function CheckoutPage() {
                     Commande confirmée !
                   </h1>
                   <p className="mx-auto mt-2 max-w-[350px] text-[15px] leading-[1.4] text-black/60">
-                    Merci {form.firstName.trim()} — vous recevrez une confirmation sur WhatsApp.
+                    Merci {renewalCheck?.customerName || form.firstName.trim()} — vous recevrez une confirmation par e-mail et WhatsApp.
                   </p>
                 </section>
                 <div className="absolute left-1/2 top-[35%] aspect-[9/4] w-full max-w-[720px] -translate-x-1/2 overflow-hidden">
