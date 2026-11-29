@@ -648,15 +648,15 @@ export default function ProductPage({ slug }) {
                 return Number(bColor) - Number(aColor);
               }).map((vType) => (
                 <div key={vType.id}>
-                  <p className="text-[12px] font-semibold text-apple-mid uppercase tracking-widest mb-2.5">
+                  <p className={`mb-3 ${vType.options.length === 2 && !/couleur|color/i.test(vType.name) ? "text-[15px] font-bold text-apple-black" : "text-[12px] font-semibold text-apple-mid uppercase tracking-widest"}`}>
                     {vType.name}
                     {vType.required ? (
-                      <span className="text-cta ml-1">*</span>
+                      <span className={vType.options.length === 2 && !/couleur|color/i.test(vType.name) ? "text-cta ml-1" : "text-cta ml-1"}>*</span>
                     ) : (
                       <span className="normal-case font-normal text-apple-mid/60 ml-1.5">(optionnel)</span>
                     )}
                   </p>
-                  <div className={/couleur|color/i.test(vType.name) ? "flex gap-3 overflow-x-auto pb-2" : "flex flex-wrap gap-2"}>
+                  <div className={/couleur|color/i.test(vType.name) ? "flex gap-3 overflow-x-auto pb-2" : vType.options.length === 2 ? "grid grid-cols-2 gap-3" : "flex flex-wrap gap-2"}>
                     {vType.options.map((opt) => {
                       const isSelected = selectedVariants[vType.name] === opt.value;
                       const optionImage = product.colorImages.find((item) => item.typeName
@@ -681,12 +681,17 @@ export default function ProductPage({ slug }) {
                           }
                           className={showImage
                             ? "flex min-w-[76px] flex-col items-center gap-1.5 rounded-2xl p-1 text-[12px] font-medium transition-all duration-150"
-                            : "px-4 py-2 rounded-2xl text-[13px] font-semibold transition-all duration-150"}
+                            : vType.options.length === 2 && !/couleur|color/i.test(vType.name)
+                              ? "min-h-[88px] w-full rounded-[24px] border px-5 py-5 text-left text-[16px] font-bold transition-all duration-150"
+                              : "px-4 py-2 rounded-2xl text-[13px] font-semibold transition-all duration-150"}
                           style={showImage
                             ? { background: "transparent", color: "#1D1D1F", border: "2px solid transparent" }
                             : isSelected
                               ? { background: "rgba(29,29,31,0.92)", color: "#fff", border: "2px solid rgba(29,29,31,0.92)" }
-                              : { background: "rgba(0,0,0,0.03)", color: "#1D1D1F", border: "2px solid rgba(0,0,0,0.10)"}}
+                              : vType.options.length === 2 && !/couleur|color/i.test(vType.name)
+                                ? { background: "#fff", color: "#1D1D1F", border: "1.5px solid rgba(0,0,0,0.12)" }
+                                : { background: "rgba(0,0,0,0.03)", color: "#1D1D1F", border: "2px solid rgba(0,0,0,0.10)"}}
+                          aria-pressed={isSelected}
                         >
                           {showImage && (
                             <span className={`relative block h-[68px] w-[68px] overflow-hidden rounded-xl border-2 bg-neutral-50 ${isSelected ? "border-apple-black" : "border-black/[0.08]"}`}>
