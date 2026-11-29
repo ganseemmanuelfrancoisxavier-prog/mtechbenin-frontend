@@ -682,7 +682,7 @@ export default function ProductPage({ slug }) {
                           className={showImage
                             ? "flex min-w-[76px] flex-col items-center gap-1.5 rounded-2xl p-1 text-[12px] font-medium transition-all duration-150"
                             : vType.options.length === 2 && !/couleur|color/i.test(vType.name)
-                              ? "min-h-[64px] w-full rounded-[22px] border px-4 py-3 text-left text-[14px] font-bold transition-all duration-150"
+                              ? "min-h-[58px] w-full rounded-2xl border px-4 py-3 text-left text-[16px] font-bold transition-all duration-150"
                               : "px-4 py-2 rounded-2xl text-[13px] font-semibold transition-all duration-150"}
                           style={showImage
                             ? { background: "transparent", color: "#1D1D1F", border: "2px solid transparent" }
