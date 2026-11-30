@@ -18,11 +18,8 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 
 import useCartStore from "@/store/cartStore";
-import useCategoryStore from "@/store/categoryStore";
 import useSettingsStore from "@/store/settingsStore";
 import CartDrawer from "@/components/shop/CartDrawer";
-import { categories as staticCategories } from "@/lib/categories";
-import useScrollThreshold from "@/hooks/useScrollThreshold";
 
 const menuActions = [
   { label: "Mon compte", description: "Créer un compte ou retrouver mes commandes.", href: "/compte", icon: UserRound },
@@ -40,7 +37,6 @@ const menuActions = [
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const scrolled = useScrollThreshold(8);
   const [cartOpen, setCartOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -52,13 +48,11 @@ export default function Navbar() {
   const pathname = usePathname();
 
   const items = useCartStore((state) => state.items);
-  const { getActiveCategories, fetchCategories } = useCategoryStore();
   const { shopName } = useSettingsStore();
 
   useEffect(() => {
     setMounted(true);
-    fetchCategories();
-  }, [fetchCategories]);
+  }, []);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -115,28 +109,6 @@ export default function Navbar() {
     ? items.reduce((total, item) => total + (item.quantity || 0), 0)
     : 0;
 
-  const navCategories = mounted
-    ? [
-        ...getActiveCategories().map((category) => ({
-          name: category.label || category.name,
-          href: `/catalogue/${category.slug}`,
-        })),
-        { name: "Abonnements", href: "/abonnements" },
-        { name: "Réparation", href: "/reparation" },
-        { name: "Suivi commande", href: "/suivi" },
-      ]
-    : [
-        ...staticCategories
-          .filter((category) => category.active)
-          .map((category) => ({
-            name: category.label,
-            href: `/catalogue/${category.slug}`,
-          })),
-        { name: "Abonnements", href: "/abonnements" },
-        { name: "Réparation", href: "/reparation" },
-        { name: "Suivi commande", href: "/suivi" },
-      ];
-
   const isActive = (href) =>
     pathname === href || pathname.startsWith(`${href}/`);
 
@@ -161,14 +133,8 @@ export default function Navbar() {
 
   return (
     <>
-      <header
-        className={`fixed inset-x-0 top-0 z-50 border-b transition-all duration-300 ${
-          scrolled
-            ? "border-black/[0.06] bg-white/90 shadow-sm backdrop-blur-2xl"
-            : "border-transparent bg-white/80 backdrop-blur-xl"
-        }`}
-      >
-        <div className="mx-auto flex h-[56px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-transparent bg-white">
+        <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             href="/"
             aria-label="Accueil MTECHBENIN"
@@ -182,25 +148,6 @@ export default function Navbar() {
               {mounted && shopName ? shopName : "MTECHBENIN"}
             </span>
           </Link>
-
-          <nav
-            aria-label="Navigation principale"
-            className="hidden items-center gap-0.5 lg:flex"
-          >
-            {navCategories.map((category) => (
-              <Link
-                key={category.href}
-                href={category.href}
-                className={`rounded-full px-3 py-2 text-[12px] transition-colors xl:px-3.5 xl:text-[13px] ${
-                  isActive(category.href)
-                    ? "bg-black/[0.06] font-semibold text-neutral-950"
-                    : "font-medium text-neutral-600 hover:bg-black/[0.04] hover:text-neutral-950"
-                }`}
-              >
-                {category.name}
-              </Link>
-            ))}
-          </nav>
 
           <div className="flex shrink-0 items-center gap-1">
             <button
@@ -241,8 +188,8 @@ export default function Navbar() {
               onClick={handleToggleMenu}
               aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
               aria-expanded={menuOpen}
-              aria-controls="mobile-navigation-panel"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-700 transition hover:bg-black/[0.05] lg:hidden"
+              aria-controls="site-navigation-panel"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-700 transition hover:bg-black/[0.05]"
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
@@ -275,7 +222,7 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className="fixed inset-0 z-[60] lg:hidden"
+            className="fixed inset-0 z-[60]"
           >
             <motion.button
               type="button"
@@ -288,7 +235,7 @@ export default function Navbar() {
             />
 
             <motion.div
-              id="mobile-navigation-panel"
+              id="site-navigation-panel"
               role="dialog"
               aria-modal="true"
               aria-label="Accès rapides"
@@ -377,7 +324,7 @@ export default function Navbar() {
       </AnimatePresence>
 
       {/* Espace sous la barre fixe */}
-      <div aria-hidden="true" className="h-[56px]" />
+      <div aria-hidden="true" className="h-[64px]" />
 
       <CartDrawer
         isOpen={cartOpen}
