@@ -1,13 +1,21 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { SlidersHorizontal, X, ChevronDown } from "lucide-react";
+import { SlidersHorizontal, X, ChevronDown, Search } from "lucide-react";
 import ProductCard from "./ProductCard";
 import useProductStore from "@/store/productStore";
 import useCategoryStore from "@/store/categoryStore";
 import { categories as staticCategories } from "@/lib/categories";
 import { isCatalogueCategory } from "@/lib/catalogueCategories";
 import { isIPhoneProduct } from "@/lib/iphoneProducts";
+
+function normalizeSearchText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase()
+    .trim();
+}
 
 const sortOptions = [
   { value: "default", label: "Par défaut" },
@@ -48,6 +56,7 @@ export default function CataloguePage({ initialCategory = "tous" }) {
   ];
 
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("default");
   const [onlyInStock, setOnlyInStock] = useState(false);
   const [maxPrice, setMaxPrice] = useState(500000);
@@ -76,6 +85,19 @@ export default function CataloguePage({ initialCategory = "tous" }) {
 
   const filtered = useMemo(() => {
     let list = [...allProducts];
+    const query = normalizeSearchText(searchQuery);
+
+    if (query) {
+      list = list.filter((product) =>
+        normalizeSearchText([
+          product.name,
+          product.description,
+          product.slug,
+          product.categorySlug,
+          product.category,
+        ].join(" ")).includes(query),
+      );
+    }
 
     if (selectedCategory !== "tous") {
       list = list.filter(
@@ -116,7 +138,7 @@ export default function CataloguePage({ initialCategory = "tous" }) {
         break;
     }
     return list;
-  }, [allProducts, selectedCategory, sortBy, onlyInStock, maxPrice]);
+  }, [allProducts, selectedCategory, searchQuery, sortBy, onlyInStock, maxPrice]);
 
   const pageTitle =
     selectedCategory === "tous"
@@ -188,6 +210,7 @@ export default function CataloguePage({ initialCategory = "tous" }) {
       <button
         onClick={() => {
           setSelectedCategory("tous");
+          setSearchQuery("");
           setSortBy("default");
           setOnlyInStock(false);
           setMaxPrice(500000);
@@ -215,6 +238,18 @@ export default function CataloguePage({ initialCategory = "tous" }) {
             : `${filtered.length} produit${filtered.length > 1 ? "s" : ""}`}
         </p>
       </div>
+
+      <label className="relative mb-5 block">
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-apple-mid" />
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+          placeholder="Rechercher un produit..."
+          aria-label="Rechercher un produit"
+          className="h-12 w-full rounded-2xl border border-black/10 bg-white pl-12 pr-4 text-sm text-apple-black outline-none transition focus:border-primary/40 focus:ring-4 focus:ring-primary/10"
+        />
+      </label>
 
       <div className="flex gap-8">
         <aside className="hidden lg:block w-64 flex-shrink-0">
@@ -280,6 +315,7 @@ export default function CataloguePage({ initialCategory = "tous" }) {
               <button
                 onClick={() => {
                   setSelectedCategory("tous");
+                  setSearchQuery("");
                   setMaxPrice(500000);
                   setOnlyInStock(false);
                 }}
