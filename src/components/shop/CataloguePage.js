@@ -232,11 +232,6 @@ export default function CataloguePage({ initialCategory = "tous" }) {
         <h1 className="font-display font-black text-3xl md:text-4xl text-apple-black">
           {pageTitle}
         </h1>
-        <p className="text-apple-mid mt-2">
-          {!mounted
-            ? "Chargement..."
-            : `${filtered.length} produit${filtered.length > 1 ? "s" : ""}`}
-        </p>
       </div>
 
       <label className="relative mb-5 block">
