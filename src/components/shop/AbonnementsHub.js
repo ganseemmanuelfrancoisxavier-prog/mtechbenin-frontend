@@ -11,9 +11,6 @@ import {
   VolumeX,
   Wrench,
   Clock,
-  Zap,
-  LockKeyhole,
-  MessageCircle,
 } from "lucide-react";
 import { formatPrice, prixDepart } from "@/lib/format";
 import useAbonnementStore from "@/store/abonnementStore";
@@ -370,46 +367,7 @@ export default function AbonnementsHub() {
           </div>
         </div>
 
-        {/* Garanties */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-3">
-          {[
-            {
-              icon: Zap,
-              iconClass: "text-amber-500",
-              title: "Activation rapide",
-              desc: "Moins de 5 minutes après paiement",
-            },
-            {
-              icon: LockKeyhole,
-              iconClass: "text-emerald-600",
-              title: "Paiement sécurisé",
-              desc: "MTN MoMo, Moov Money, Wave",
-            },
-            {
-              icon: MessageCircle,
-              iconClass: "text-slate-600",
-              title: "Support 7j/7",
-              desc: "Disponible via WhatsApp",
-            },
-          ].map((g) => (
-            <div
-              key={g.title}
-              className="flex items-start gap-4 p-5 rounded-3xl"
-              style={{
-                background: "rgba(0,0,0,0.02)",
-                border: "1px solid rgba(0,0,0,0.05)",
-              }}
-            >
-              <g.icon className={`w-7 h-7 flex-shrink-0 ${g.iconClass}`} strokeWidth={1.8} aria-hidden="true" />
-              <div>
-                <p className="font-semibold text-apple-black text-[13px] mb-0.5">
-                  {g.title}
-                </p>
-                <p className="text-apple-mid text-[12px]">{g.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+
       </div>
     </div>
   );
