@@ -155,7 +155,7 @@ export default function ClientAccountPage() {
   const activeHistory = historyTab === "purchases" ? purchaseRows : referralRows;
   const visibleHistory = activeHistory.filter((row) => historyFilter === "all" || (historyFilter === "earned" ? row.gain > 0 : row.gain === 0));
   const displayedHistory = showAllHistory ? visibleHistory : visibleHistory.slice(0, 4);
-  const completedWithdrawals = (rewards?.withdrawals || []).filter((withdrawal) => withdrawal.status === "PAID");
+  const completedWithdrawals = (rewards?.withdrawals || []).filter((withdrawal) => ["PAID", "TRANSFERRED"].includes(withdrawal.status));
   const completedWithdrawalTotal = completedWithdrawals.reduce((total, withdrawal) => total + Number(withdrawal.amount || 0), 0);
   const copierCode = async () => {
     try {
@@ -245,9 +245,9 @@ export default function ClientAccountPage() {
                 <p className="text-xs text-neutral-500">Disponible : {formatPrice(rewards?.balance || 0)} · Minimum de retrait : 2 000 FCFA.</p>
                 <button disabled={withdrawalBusy || (rewards?.balance || 0) < 2000} className="w-full rounded-2xl bg-black px-5 py-4 text-sm font-extrabold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40">{withdrawalBusy ? "Envoi de la demande…" : "Demander le retrait"}</button>
               </form>
-              {!!rewards?.withdrawals?.length && <div className="mt-4 space-y-2 border-t border-neutral-200 pt-4">{rewards.withdrawals.map((w) => <div key={w.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-neutral-50 p-3 text-xs text-neutral-700"><span className="flex min-w-0 flex-col gap-1"><span className="font-semibold text-neutral-900">{formatPrice(w.amount)} · {w.payoutNumber}</span><span className="text-neutral-500">{formatDate(w.processedAt || w.requestedAt)}</span></span><strong className={`rounded-full px-2.5 py-1 ${w.status === "PAID" ? "bg-emerald-100 text-emerald-800" : w.status === "REQUESTED" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-700"}`}>{w.status === "REQUESTED" ? "En attente" : w.status === "PAID" ? "Livré" : "Refusé"}</strong></div>)}</div>}
+              {!!rewards?.withdrawals?.length && <div className="mt-4 space-y-2 border-t border-neutral-200 pt-4"><p className="pt-3 text-xs font-semibold uppercase tracking-wide text-neutral-500">Historique des paiements</p>{rewards.withdrawals.map((w) => { const transferred = ["PAID", "TRANSFERRED"].includes(w.status); return <div key={w.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-neutral-50 p-3 text-xs text-neutral-700"><span className="flex min-w-0 flex-col gap-1"><span className="font-semibold text-neutral-900">{formatPrice(w.amount)} · {w.payoutNumber}</span><span className="text-neutral-500">{formatDate(w.processedAt || w.requestedAt)}</span></span><strong className={`rounded-full px-2.5 py-1 ${transferred ? "bg-emerald-100 text-emerald-800" : w.status === "REQUESTED" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-700"}`}>{w.status === "REQUESTED" ? "En cours" : transferred ? "Transféré" : "Refusé"}</strong></div>; })}</div>}
               <div className="mt-4 rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3">
-                <p className="text-xs font-medium text-neutral-500">Retraits effectués</p>
+                <p className="text-xs font-medium text-neutral-500">Montants transférés</p>
                 <p className="mt-1 text-sm font-bold text-neutral-900">{completedWithdrawals.length} retrait{completedWithdrawals.length > 1 ? "s" : ""} · {formatPrice(completedWithdrawalTotal)}</p>
               </div>
             </section>
