@@ -713,6 +713,15 @@
   color: #85858c;
 }
 
+.client-account-dark .account-input-shell {
+  background-color: #0c0c0c !important;
+}
+
+.client-account-dark .account-input-shell input {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
 .client-account-dark .hover\:bg-neutral-50:hover {
   background-color: #191919 !important;
 }
