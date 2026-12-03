@@ -165,11 +165,11 @@ export default function ClientAccountPage() {
   };
 
   if (loading) {
-    return <main className="min-h-[65vh] px-4 py-16 text-center text-sm text-neutral-500">Chargement de votre compte…</main>;
+    return <main className="client-account-dark min-h-[65vh] px-4 py-16 text-center text-sm text-neutral-500">Chargement de votre compte…</main>;
   }
 
   return (
-    <main className="min-h-[70vh] bg-neutral-50 px-4 py-10 sm:py-16">
+    <main className="client-account-dark min-h-[70vh] bg-neutral-50 px-4 py-10 sm:py-16">
       <div className="mx-auto max-w-2xl">
         <div className="mb-6 flex items-center gap-3">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-900 text-white">
