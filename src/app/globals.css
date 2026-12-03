@@ -639,6 +639,120 @@
   }
 }
 
+/* Espace client en thème sombre, aligné sur les captures mobile. */
+.client-account-dark {
+  background: #050505 !important;
+  color: #f5f5f7;
+}
+
+.account-navbar {
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+  background: rgba(5, 5, 5, 0.96) !important;
+  color: #fff;
+}
+
+.client-account-dark .bg-white,
+.client-account-dark .bg-neutral-50,
+.client-account-dark .bg-neutral-100 {
+  background-color: #101010 !important;
+}
+
+.client-account-dark .bg-neutral-950,
+.client-account-dark .bg-black {
+  background-color: #f5f5f7 !important;
+  color: #080808 !important;
+}
+
+.client-account-dark .bg-green-50 {
+  background-color: rgba(20, 83, 45, 0.35) !important;
+}
+
+.client-account-dark .bg-red-50 {
+  background-color: rgba(127, 29, 29, 0.28) !important;
+}
+
+.client-account-dark .text-black,
+.client-account-dark .text-neutral-950,
+.client-account-dark .text-neutral-900,
+.client-account-dark .text-neutral-800,
+.client-account-dark .text-neutral-700 {
+  color: #f5f5f7 !important;
+}
+
+.client-account-dark .text-neutral-600,
+.client-account-dark .text-neutral-500 {
+  color: #a1a1aa !important;
+}
+
+.client-account-dark .text-neutral-400 {
+  color: #85858c !important;
+}
+
+.client-account-dark .text-green-700,
+.client-account-dark .text-green-800 {
+  color: #86efac !important;
+}
+
+.client-account-dark .border-neutral-200,
+.client-account-dark .border-neutral-300 {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.client-account-dark .divide-neutral-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.client-account-dark input,
+.client-account-dark select {
+  border-color: rgba(255, 255, 255, 0.22);
+  background-color: #0c0c0c;
+  color: #f5f5f7;
+}
+
+.client-account-dark input::placeholder {
+  color: #85858c;
+}
+
+.client-account-dark .hover\:bg-neutral-50:hover {
+  background-color: #191919 !important;
+}
+
+.client-account-dark .hover\:bg-neutral-800:hover {
+  background-color: #e5e5e7 !important;
+}
+
+.client-account-dark .bg-emerald-100 {
+  background-color: rgba(6, 78, 59, 0.5) !important;
+}
+
+.client-account-dark .text-emerald-800 {
+  color: #6ee7b7 !important;
+}
+
+.client-account-dark .bg-amber-100 {
+  background-color: rgba(120, 53, 15, 0.45) !important;
+}
+
+.client-account-dark .text-amber-800 {
+  color: #fcd34d !important;
+}
+
+.client-account-dark .bg-red-100 {
+  background-color: rgba(127, 29, 29, 0.4) !important;
+}
+
+.client-account-dark .text-red-700 {
+  color: #fca5a5 !important;
+}
+
+.client-account-dark .bg-violet-50 {
+  background-color: rgba(76, 29, 149, 0.4) !important;
+}
+
+.client-account-dark .text-violet-700 {
+  color: #c4b5fd !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .catalogue-card-float {
     animation: none;
