@@ -9,7 +9,7 @@ export default function ShopLayout({ children }) {
   const pathname = usePathname();
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className={`min-h-screen flex flex-col ${pathname === "/compte" ? "bg-[#050505]" : ""}`}>
       <Navbar />
       <motion.main
         key={pathname}
