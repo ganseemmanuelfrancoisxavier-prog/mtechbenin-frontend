@@ -55,6 +55,12 @@ export default function AdminClients() {
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [withdrawals, setWithdrawals] = useState([]);
   const [withdrawalBusy, setWithdrawalBusy] = useState("");
+  const [withdrawalFilter, setWithdrawalFilter] = useState("ALL");
+
+  const refreshWithdrawals = async (status = withdrawalFilter) => {
+    const data = await rewardsAdminApi.withdrawals(status);
+    setWithdrawals(data.withdrawals || []);
+  };
 
   const fetchClients = async (q = "") => {
     setLoading(true);
@@ -71,8 +77,11 @@ export default function AdminClients() {
 
   useEffect(() => {
     fetchClients();
-    rewardsAdminApi.withdrawals().then((data) => setWithdrawals(data.withdrawals || [])).catch((err) => console.error("Erreur retraits récompenses", err.message));
   }, []);
+
+  useEffect(() => {
+    rewardsAdminApi.withdrawals(withdrawalFilter).then((data) => setWithdrawals(data.withdrawals || [])).catch((err) => console.error("Erreur retraits récompenses", err.message));
+  }, [withdrawalFilter]);
 
   // Debounce recherche 400ms
   useEffect(() => {
@@ -138,13 +147,13 @@ export default function AdminClients() {
 
       <section className="glass-card rounded-3xl p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <div><h2 className="flex items-center gap-2 text-lg font-bold text-apple-black"><Wallet className="h-5 w-5" /> Retraits des récompenses</h2><p className="mt-1 text-xs text-apple-mid">Après avoir envoyé l’argent manuellement au client, marquez la demande comme payée.</p></div>
-          <button type="button" onClick={() => rewardsAdminApi.withdrawals().then((data) => setWithdrawals(data.withdrawals || []))} className="rounded-xl border px-3 py-2 text-xs">Actualiser</button>
+          <div><h2 className="flex items-center gap-2 text-lg font-bold text-apple-black"><Wallet className="h-5 w-5" /> Retraits des récompenses</h2><p className="mt-1 text-xs text-apple-mid">Les demandes sont liées au compte client. Après le transfert Mobile Money, passez leur statut à « Transféré ».</p></div>
+          <div className="flex items-center gap-2"><select aria-label="Filtrer les demandes de retrait" value={withdrawalFilter} onChange={(event) => setWithdrawalFilter(event.target.value)} className="rounded-xl border bg-white px-3 py-2 text-xs"><option value="ALL">Tous les paiements</option><option value="REQUESTED">En cours</option><option value="TRANSFERRED">Transférés</option><option value="REJECTED">Refusés</option></select><button type="button" onClick={() => refreshWithdrawals().catch((err) => alert(err.message))} className="rounded-xl border px-3 py-2 text-xs">Actualiser</button></div>
         </div>
         {!withdrawals.length ? <p className="rounded-xl bg-black/[0.03] p-4 text-sm text-apple-mid">Aucune demande en attente.</p> : <div className="space-y-3">
           {withdrawals.map((w) => <article key={w.id} className="flex flex-col justify-between gap-3 rounded-2xl border border-black/[0.06] bg-white p-4 sm:flex-row sm:items-center">
-            <div><p className="font-semibold text-apple-black">{w.client?.name || "Client"} · {Number(w.amount).toLocaleString("fr-FR")} F CFA</p><p className="mt-1 text-sm text-apple-mid">{w.clientWhatsapp} → {w.payoutNumber}</p><p className="mt-1 text-xs text-apple-mid">{new Date(w.requestedAt).toLocaleString("fr-FR")} · {w.status === "REQUESTED" ? "En attente" : w.status === "PAID" ? "Payé" : "Refusé"}</p></div>
-            {w.status === "REQUESTED" && <div className="flex gap-2"><button disabled={!!withdrawalBusy} onClick={async () => { setWithdrawalBusy(w.id); try { await rewardsAdminApi.processWithdrawal(w.id, "PAID"); setWithdrawals((await rewardsAdminApi.withdrawals("REQUESTED")).withdrawals || []); } catch (e) { alert(e.message); } finally { setWithdrawalBusy(""); } }} className="rounded-xl bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{withdrawalBusy === w.id ? "…" : "Marquer payé"}</button><button disabled={!!withdrawalBusy} onClick={async () => { const note = window.prompt("Motif du refus (facultatif)") || ""; setWithdrawalBusy(w.id); try { await rewardsAdminApi.processWithdrawal(w.id, "REJECTED", note); setWithdrawals((await rewardsAdminApi.withdrawals("REQUESTED")).withdrawals || []); } catch (e) { alert(e.message); } finally { setWithdrawalBusy(""); } }} className="rounded-xl border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 disabled:opacity-50">Refuser</button></div>}
+            <div><p className="font-semibold text-apple-black">{w.client?.name || "Client"} · {Number(w.amount).toLocaleString("fr-FR")} F CFA</p><p className="mt-1 text-sm text-apple-mid">Compte : {w.clientWhatsapp} · Versement vers : {w.payoutNumber}</p><p className="mt-1 text-xs text-apple-mid">Demandé le {new Date(w.requestedAt).toLocaleString("fr-FR")} · {w.status === "REQUESTED" ? "En cours" : ["PAID", "TRANSFERRED"].includes(w.status) ? "Transféré" : "Refusé"}{w.processedAt ? ` · traité le ${new Date(w.processedAt).toLocaleString("fr-FR")}` : ""}</p>{w.adminNote && <p className="mt-1 text-xs text-apple-mid">Note : {w.adminNote}</p>}</div>
+            {w.status === "REQUESTED" && <div className="flex gap-2"><button disabled={!!withdrawalBusy} onClick={async () => { setWithdrawalBusy(w.id); try { await rewardsAdminApi.processWithdrawal(w.id, "TRANSFERRED"); await refreshWithdrawals(); } catch (e) { alert(e.message); } finally { setWithdrawalBusy(""); } }} className="rounded-xl bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{withdrawalBusy === w.id ? "…" : "Marquer transféré"}</button><button disabled={!!withdrawalBusy} onClick={async () => { const note = window.prompt("Motif du refus (facultatif)") || ""; setWithdrawalBusy(w.id); try { await rewardsAdminApi.processWithdrawal(w.id, "REJECTED", note); await refreshWithdrawals(); } catch (e) { alert(e.message); } finally { setWithdrawalBusy(""); } }} className="rounded-xl border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 disabled:opacity-50">Refuser</button></div>}
           </article>)}
         </div>}
       </section>
