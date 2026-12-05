@@ -653,6 +653,10 @@
   letter-spacing: -0.025em !important;
 }
 
+#client-rewards-panel .client-rewards-image {
+  clip-path: inset(0 0 2px 0);
+}
+
 #reward-history {
   border-bottom: 0 !important;
 }
