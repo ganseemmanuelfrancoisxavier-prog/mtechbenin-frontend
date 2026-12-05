@@ -658,7 +658,7 @@
 }
 
 .account-navbar {
-  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+  border-bottom: 0 !important;
   background: rgba(5, 5, 5, 0.96) !important;
   color: #fff;
 }
