@@ -198,7 +198,7 @@ export default function ClientAccountPage() {
               </div>
             </div>
 
-            <section id="client-rewards-panel" aria-label="Mes récompenses" className="relative isolate overflow-hidden rounded-[28px] shadow-lg">
+            <section id="client-rewards-panel" aria-label="Mes récompenses" className="relative isolate overflow-hidden rounded-[28px]">
               <img src="/images/client-rewards-card.svg" alt="" aria-hidden="true" className="block h-auto w-full" />
               <span className="account-reward-code absolute left-[35.5%] top-[78%] flex h-[8%] w-[24.5%] items-center overflow-hidden whitespace-nowrap bg-white pl-[0.2%] font-sans text-[clamp(.75rem,3.6vw,1.35rem)] font-extrabold leading-none tracking-tight text-black sm:text-[clamp(.8rem,2.2vw,1.35rem)]">{rewards?.referralCode || "…"}</span>
               <button type="button" onClick={copierCode} disabled={!rewards?.referralCode} aria-label="Copier votre code de parrainage" className="absolute left-[71.5%] top-[71.5%] h-[20%] w-[24%] cursor-pointer rounded-2xl bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600 disabled:cursor-default" />
@@ -229,7 +229,7 @@ export default function ClientAccountPage() {
                 </div>)}
               </div>}
               {visibleHistory.length > 4 && (
-                <div className="border-t border-neutral-100 px-4 py-3 text-center">
+                <div className="px-4 py-3 text-center">
                   <button type="button" onClick={() => setShowAllHistory((value) => !value)} className="rounded-full border border-neutral-300 px-5 py-2 text-sm font-semibold text-neutral-800 transition hover:bg-neutral-50">
                     {showAllHistory ? "Voir moins" : "Voir plus"}
                   </button>
