@@ -649,6 +649,12 @@
 #client-rewards-panel .account-reward-code {
   background-color: #fff !important;
   color: #171717 !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  letter-spacing: -0.025em !important;
+}
+
+#reward-history {
+  border-bottom: 0 !important;
 }
 
 .account-navbar {
