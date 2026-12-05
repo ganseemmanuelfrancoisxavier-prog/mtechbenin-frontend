@@ -200,7 +200,7 @@ export default function ClientAccountPage() {
 
             <section id="client-rewards-panel" aria-label="Mes récompenses" className="relative isolate overflow-hidden rounded-[28px] shadow-lg">
               <img src="/images/client-rewards-card.svg" alt="" aria-hidden="true" className="block h-auto w-full" />
-              <span className="account-reward-code absolute left-[35%] top-[77%] flex h-[10%] w-[26%] items-center overflow-hidden whitespace-nowrap bg-white pl-[1%] font-mono text-[clamp(.55rem,3.2vw,1.35rem)] font-extrabold leading-none tracking-tight text-black sm:text-[clamp(.7rem,2.1vw,1.35rem)]">{rewards?.referralCode || "…"}</span>
+              <span className="account-reward-code absolute left-[35.5%] top-[78%] flex h-[8%] w-[24.5%] items-center overflow-hidden whitespace-nowrap bg-white pl-[0.2%] font-sans text-[clamp(.75rem,3.6vw,1.35rem)] font-extrabold leading-none tracking-tight text-black sm:text-[clamp(.8rem,2.2vw,1.35rem)]">{rewards?.referralCode || "…"}</span>
               <button type="button" onClick={copierCode} disabled={!rewards?.referralCode} aria-label="Copier votre code de parrainage" className="absolute left-[71.5%] top-[71.5%] h-[20%] w-[24%] cursor-pointer rounded-2xl bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600 disabled:cursor-default" />
             </section>
 
