@@ -240,11 +240,11 @@ export default function ClientAccountPage() {
               {copyNotice && <span role="status" aria-live="polite" className="absolute left-1/2 top-full z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-violet-600 px-3 py-0.5 text-[10px] font-semibold leading-3 text-white shadow-lg">{copyNotice}</span>}
               <section id="client-rewards-panel" aria-label="Mes récompenses" className="relative isolate overflow-hidden rounded-[28px] shadow-sm">
                 <img src="/images/client-rewards-card.svg" alt="" aria-hidden="true" className="client-rewards-image block h-auto w-full" />
-                <div className="absolute left-[2.5%] top-[69.5%] h-[26%] w-[95%] rounded-[clamp(14px,4vw,28px)] bg-white">
-                  <Tag aria-hidden="true" className="absolute left-[4%] top-[27%] h-[46%] w-[6%] text-black" />
-                  <span className="absolute left-[14%] top-1/2 -translate-y-1/2 whitespace-nowrap text-[clamp(.65rem,3.2vw,1rem)] text-neutral-600">Votre code :</span>
-                  <strong className="absolute left-[35.5%] top-1/2 flex h-[44%] w-[28%] -translate-y-1/2 items-center overflow-hidden whitespace-nowrap font-sans text-[clamp(.62rem,2.7vw,.9rem)] font-extrabold leading-none tracking-tight text-black">{rewards?.referralCode || "…"}</strong>
-                  <button type="button" onClick={copierCode} disabled={!rewards?.referralCode} aria-label="Copier votre code de parrainage" className="absolute left-[71.5%] top-[11%] flex h-[78%] w-[24%] items-center justify-center gap-2 rounded-full border border-violet-300 text-violet-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-black disabled:cursor-default">
+                <div className="absolute left-0 top-[68.5%] z-10 h-[28.5%] w-full bg-black">
+                  <Tag aria-hidden="true" className="absolute left-[6.5%] top-[27%] h-[46%] w-[6%] text-white" />
+                  <span className="absolute left-[16.5%] top-1/2 -translate-y-1/2 whitespace-nowrap text-[clamp(.65rem,3.2vw,1rem)] text-white">Votre code :</span>
+                  <strong className="absolute left-[38%] top-1/2 flex h-[44%] w-[28%] -translate-y-1/2 items-center overflow-hidden whitespace-nowrap font-sans text-[clamp(.62rem,2.7vw,.9rem)] font-extrabold leading-none tracking-tight text-white">{rewards?.referralCode || "…"}</strong>
+                  <button type="button" onClick={copierCode} disabled={!rewards?.referralCode} aria-label="Copier votre code de parrainage" className="absolute left-[73%] top-[11%] flex h-[78%] w-[24%] items-center justify-center gap-2 rounded-full border border-violet-300 text-violet-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:cursor-default">
                     <Copy aria-hidden="true" className="h-[42%] w-auto" />
                     <span className="text-[clamp(.65rem,3.2vw,1rem)] font-semibold">Copier</span>
                   </button>
