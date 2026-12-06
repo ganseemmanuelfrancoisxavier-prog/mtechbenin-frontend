@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CheckCircle2, Clock3, LogOut, ShieldCheck, UserRound, ChevronDown, ChevronRight, House, Coins, Smartphone } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock3, LogOut, ShieldCheck, UserRound, ChevronDown, ChevronRight, House, Coins, Smartphone, Tag, Copy } from "lucide-react";
 import { clientAccountApi } from "@/lib/clientAccountApi";
 
 const formatPrice = (value) => `${Number(value || 0).toLocaleString("fr-FR")} FCFA`;
@@ -240,8 +240,15 @@ export default function ClientAccountPage() {
               {copyNotice && <span role="status" aria-live="polite" className="absolute left-1/2 top-full z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-violet-600 px-3 py-0.5 text-[10px] font-semibold leading-3 text-white shadow-lg">{copyNotice}</span>}
               <section id="client-rewards-panel" aria-label="Mes récompenses" className="relative isolate overflow-hidden rounded-[28px] shadow-sm">
                 <img src="/images/client-rewards-card.svg" alt="" aria-hidden="true" className="client-rewards-image block h-auto w-full" />
-                <span className="account-reward-code absolute left-[35.5%] top-[78%] flex h-[8%] w-[24.5%] items-center overflow-hidden whitespace-nowrap bg-black pl-[0.2%] font-sans text-[clamp(.75rem,3.6vw,1.35rem)] font-extrabold leading-none tracking-tight text-white sm:text-[clamp(.8rem,2.2vw,1.35rem)]">{rewards?.referralCode || "…"}</span>
-                <button type="button" onClick={copierCode} disabled={!rewards?.referralCode} aria-label="Copier votre code de parrainage" className="absolute left-[71.5%] top-[71.5%] h-[20%] w-[24%] cursor-pointer rounded-2xl bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600 disabled:cursor-default" />
+                <div className="absolute left-[2.5%] top-[69.5%] h-[26%] w-[95%] rounded-[clamp(14px,4vw,28px)] bg-black">
+                  <Tag aria-hidden="true" className="absolute left-[4%] top-[27%] h-[46%] w-[6%] text-white" />
+                  <span className="absolute left-[14%] top-1/2 -translate-y-1/2 whitespace-nowrap text-[clamp(.65rem,3.2vw,1rem)] text-white">Votre code :</span>
+                  <strong className="absolute left-[35.5%] top-1/2 flex h-[44%] w-[28%] -translate-y-1/2 items-center overflow-hidden whitespace-nowrap font-sans text-[clamp(.62rem,2.7vw,.9rem)] font-extrabold leading-none tracking-tight text-white">{rewards?.referralCode || "…"}</strong>
+                  <button type="button" onClick={copierCode} disabled={!rewards?.referralCode} aria-label="Copier votre code de parrainage" className="absolute left-[71.5%] top-[11%] flex h-[78%] w-[24%] items-center justify-center gap-2 rounded-full border border-violet-300 text-violet-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:cursor-default">
+                    <Copy aria-hidden="true" className="h-[42%] w-auto" />
+                    <span className="text-[clamp(.65rem,3.2vw,1rem)] font-semibold">Copier</span>
+                  </button>
+                </div>
               </section>
             </div>
 
