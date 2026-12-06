@@ -645,6 +645,12 @@
   color: #f5f5f7;
 }
 
+/* Le visuel de récompenses ne laisse pas de bordure claire autour de la carte. */
+#client-rewards-panel {
+  background: #050505 !important;
+  border: 0 !important;
+}
+
 /* Le bandeau de récompenses utilise le noir et blanc du thème client. */
 #client-rewards-panel .account-reward-code {
   background-color: transparent !important;
@@ -655,6 +661,7 @@
 
 #client-rewards-panel .client-rewards-image {
   clip-path: inset(0 0 2px 0);
+  border-radius: 28px;
 }
 
 #reward-history {
