@@ -242,10 +242,10 @@ export default function ClientAccountPage() {
                 <div className="relative aspect-[2.45/1] overflow-hidden bg-[#101020]">
                   <img src="/images/client-rewards-card.svg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-top" />
                 </div>
-                <div className="flex min-h-12 items-center gap-2 bg-white px-3 py-2 sm:min-h-14 sm:gap-3 sm:px-5">
-                  <Tag aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-950 sm:h-6 sm:w-6" />
-                  <span className="shrink-0 whitespace-nowrap text-[11px] text-neutral-600 sm:text-sm">Votre code :</span>
-                  <strong className="min-w-0 flex-1 whitespace-nowrap font-sans text-[clamp(.62rem,2.7vw,.9rem)] font-extrabold leading-none tracking-tight text-neutral-950 sm:text-base">{rewards?.referralCode || "…"}</strong>
+                <div className="flex min-h-12 items-center gap-2 bg-black px-3 py-2 sm:min-h-14 sm:gap-3 sm:px-5">
+                  <Tag aria-hidden="true" className="h-5 w-5 shrink-0 text-white sm:h-6 sm:w-6" />
+                  <span className="shrink-0 whitespace-nowrap text-[11px] text-white sm:text-sm">Votre code :</span>
+                  <strong className="min-w-0 flex-1 whitespace-nowrap font-sans text-[clamp(.62rem,2.7vw,.9rem)] font-extrabold leading-none tracking-tight text-white sm:text-base">{rewards?.referralCode || "…"}</strong>
                   <button type="button" onClick={copierCode} disabled={!rewards?.referralCode} aria-label="Copier votre code de parrainage" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-violet-200 text-violet-700 transition hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600 disabled:cursor-default sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2.5">
                     <Copy aria-hidden="true" className="h-4 w-4" />
                     <span className="hidden text-sm font-semibold sm:inline">Copier</span>
