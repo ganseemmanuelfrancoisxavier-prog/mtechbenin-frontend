@@ -243,8 +243,8 @@ export default function ClientAccountPage() {
                 <div className="absolute left-[2.5%] top-[69.5%] h-[26%] w-[95%] rounded-[clamp(14px,4vw,28px)] bg-black">
                   <Tag aria-hidden="true" className="absolute left-[4%] top-[27%] h-[46%] w-[6%] text-white" />
                   <span className="absolute left-[14%] top-1/2 -translate-y-1/2 whitespace-nowrap text-[clamp(.65rem,3.2vw,1rem)] text-white">Votre code :</span>
-                  <strong className="account-reward-code absolute left-[35.5%] top-1/2 flex h-[44%] w-[28%] -translate-y-1/2 items-center overflow-hidden whitespace-nowrap bg-transparent font-sans text-[clamp(.62rem,2.7vw,.9rem)] font-extrabold leading-none tracking-tight text-white">{rewards?.referralCode || "…"}</strong>
-                  <button type="button" onClick={copierCode} disabled={!rewards?.referralCode} aria-label="Copier votre code de parrainage" className="absolute left-[71.5%] top-[11%] flex h-[78%] w-[24%] items-center justify-center gap-2 rounded-full border border-white text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:cursor-default">
+                  <strong className="absolute left-[35.5%] top-1/2 flex h-[44%] w-[28%] -translate-y-1/2 items-center overflow-hidden whitespace-nowrap font-sans text-[clamp(.62rem,2.7vw,.9rem)] font-extrabold leading-none tracking-tight text-white">{rewards?.referralCode || "…"}</strong>
+                  <button type="button" onClick={copierCode} disabled={!rewards?.referralCode} aria-label="Copier votre code de parrainage" className="absolute left-[71.5%] top-[11%] flex h-[78%] w-[24%] items-center justify-center gap-2 rounded-full border border-violet-300 text-violet-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:cursor-default">
                     <Copy aria-hidden="true" className="h-[42%] w-auto" />
                     <span className="text-[clamp(.65rem,3.2vw,1rem)] font-semibold">Copier</span>
                   </button>
