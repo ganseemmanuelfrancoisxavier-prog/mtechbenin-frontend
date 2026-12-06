@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CheckCircle2, Clock3, LogOut, ShieldCheck, UserRound, ChevronDown, ChevronRight, House, Coins, Smartphone, Tag, Copy } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock3, LogOut, ShieldCheck, UserRound, ChevronDown, ChevronRight, House, Coins, Smartphone } from "lucide-react";
 import { clientAccountApi } from "@/lib/clientAccountApi";
 
 const formatPrice = (value) => `${Number(value || 0).toLocaleString("fr-FR")} FCFA`;
@@ -239,18 +239,9 @@ export default function ClientAccountPage() {
             <div className="relative">
               {copyNotice && <span role="status" aria-live="polite" className="absolute left-1/2 top-full z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-violet-600 px-3 py-0.5 text-[10px] font-semibold leading-3 text-white shadow-lg">{copyNotice}</span>}
               <section id="client-rewards-panel" aria-label="Mes récompenses" className="relative isolate overflow-hidden rounded-[28px] shadow-sm">
-                <div className="relative aspect-[2.45/1] overflow-hidden bg-[#101020]">
-                  <img src="/images/client-rewards-card.svg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-top" />
-                </div>
-                <div className="flex min-h-12 items-center gap-2 bg-black px-3 py-2 sm:min-h-14 sm:gap-3 sm:px-5">
-                  <Tag aria-hidden="true" className="h-5 w-5 shrink-0 text-white sm:h-6 sm:w-6" />
-                  <span className="shrink-0 whitespace-nowrap text-[11px] text-white sm:text-sm">Votre code :</span>
-                  <strong className="min-w-0 flex-1 whitespace-nowrap font-sans text-[clamp(.62rem,2.7vw,.9rem)] font-extrabold leading-none tracking-tight text-white sm:text-base">{rewards?.referralCode || "…"}</strong>
-                  <button type="button" onClick={copierCode} disabled={!rewards?.referralCode} aria-label="Copier votre code de parrainage" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-violet-200 text-violet-700 transition hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600 disabled:cursor-default sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2.5">
-                    <Copy aria-hidden="true" className="h-4 w-4" />
-                    <span className="hidden text-sm font-semibold sm:inline">Copier</span>
-                  </button>
-                </div>
+                <img src="/images/client-rewards-card.svg" alt="" aria-hidden="true" className="client-rewards-image block h-auto w-full" />
+                <span className="account-reward-code absolute left-[35.5%] top-[78%] flex h-[8%] w-[24.5%] items-center overflow-hidden whitespace-nowrap bg-black pl-[0.2%] font-sans text-[clamp(.75rem,3.6vw,1.35rem)] font-extrabold leading-none tracking-tight text-white sm:text-[clamp(.8rem,2.2vw,1.35rem)]">{rewards?.referralCode || "…"}</span>
+                <button type="button" onClick={copierCode} disabled={!rewards?.referralCode} aria-label="Copier votre code de parrainage" className="absolute left-[71.5%] top-[71.5%] h-[20%] w-[24%] cursor-pointer rounded-2xl bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600 disabled:cursor-default" />
               </section>
             </div>
 
