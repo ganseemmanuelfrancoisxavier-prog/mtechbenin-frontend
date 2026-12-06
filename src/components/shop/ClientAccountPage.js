@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, Clock3, LogOut, ShieldCheck, UserRound, ChevronDown, ChevronRight, House, Coins, Smartphone } from "lucide-react";
 import { clientAccountApi } from "@/lib/clientAccountApi";
 
@@ -17,6 +17,9 @@ export default function ClientAccountPage() {
   const [withdrawalForm, setWithdrawalForm] = useState({ amount: "", payoutNumber: "" });
   const [withdrawalBusy, setWithdrawalBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [sessionTimedOut, setSessionTimedOut] = useState(false);
+  const sessionAttempt = useRef(0);
+  const mountedRef = useRef(false);
   const [sending, setSending] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
@@ -31,22 +34,51 @@ export default function ClientAccountPage() {
     setSubscriptions(data.subscriptions || []);
   };
 
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const { client } = await clientAccountApi.me();
-        if (!mounted) return;
-        setAccount(client);
-        try { setRewards(await clientAccountApi.rewards()); } catch { /* Recharge possible après connexion. */ }
-        try { await chargerHistorique(); } catch { /* Le compte reste accessible si l'historique ne répond pas. */ }
-      } catch {
-        // Le visiteur n'a pas encore ouvert de session.
-      } finally {
-        if (mounted) setLoading(false);
+  const verifierSession = async () => {
+    const attempt = ++sessionAttempt.current;
+    setLoading(true);
+    setSessionTimedOut(false);
+    let timeoutId;
+    const request = clientAccountApi.me();
+    try {
+      const result = await Promise.race([
+        request,
+        new Promise((resolve) => { timeoutId = window.setTimeout(() => resolve({ timedOut: true }), 12000); }),
+      ]);
+      if (!mountedRef.current || attempt !== sessionAttempt.current) return;
+      if (result?.timedOut) {
+        setSessionTimedOut(true);
+        // Si le serveur finit par répondre, afficher la session sans obliger
+        // le client à recharger la page.
+        request.then(({ client }) => {
+          if (!mountedRef.current || attempt !== sessionAttempt.current) return;
+          setAccount(client);
+          setSessionTimedOut(false);
+          clientAccountApi.rewards().then(setRewards).catch(() => {});
+          chargerHistorique().catch(() => {});
+        }).catch(() => {});
+        return;
       }
-    })();
-    return () => { mounted = false; };
+      setAccount(result.client);
+      // L'identité suffit à ouvrir le compte. Les appels plus lents se font
+      // en arrière-plan pour éviter de garder l'écran de chargement affiché.
+      clientAccountApi.rewards().then(setRewards).catch(() => {});
+      chargerHistorique().catch(() => {});
+    } catch {
+      if (mountedRef.current && attempt === sessionAttempt.current) setAccount(null);
+    } finally {
+      window.clearTimeout(timeoutId);
+      if (mountedRef.current && attempt === sessionAttempt.current) setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    mountedRef.current = true;
+    verifierSession();
+    return () => {
+      mountedRef.current = false;
+      sessionAttempt.current += 1;
+    };
   }, []);
 
   const mettreAJour = (field, value) => setForm((current) => ({ ...current, [field]: value }));
@@ -261,6 +293,14 @@ export default function ClientAccountPage() {
               </div>
             </section>
             {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+          </section>
+        ) : sessionTimedOut ? (
+          <section role="alert" className="rounded-3xl border border-neutral-200 bg-white p-6 text-center shadow-sm sm:p-8">
+            <h2 className="font-semibold text-neutral-950">Le serveur met plus de temps que prévu à répondre.</h2>
+            <p className="mt-2 text-sm text-neutral-500">Votre session n’est pas supprimée. Réessayez dans quelques secondes.</p>
+            <button type="button" onClick={verifierSession} disabled={loading} className="mt-5 rounded-xl bg-neutral-950 px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">
+              {loading ? "Vérification…" : "Réessayer"}
+            </button>
           </section>
         ) : (
           <section className="rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-8">
