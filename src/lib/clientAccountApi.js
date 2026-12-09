@@ -76,6 +76,7 @@ async function request(path, options = {}, retry = true, basePath = "/api/client
     throw error;
   }
   if (data.accessToken) setToken(data.accessToken);
+  if (data.client) cacheClient(data.client);
   return data;
 }
 
@@ -84,7 +85,10 @@ const post = (path, data) => request(path, { method: "POST", body: JSON.stringif
 export const clientAccountApi = {
   requestCode: (data) => post("/request-code", data),
   verifyCode: (data) => post("/verify-code", data),
-  me: () => request("/me"),\n  getCachedClient,\n  cacheClient,\n  clearCachedClient,
+  me: () => request("/me"),
+  getCachedClient,
+  cacheClient,
+  clearCachedClient,
   orders: () => request("/orders"),
   rewards: () => request("", {}, true, "/api/rewards"),
   requestWithdrawal: (data) => request("/withdrawals", { method: "POST", body: JSON.stringify(data) }, true, "/api/rewards"),
