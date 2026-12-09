@@ -25,13 +25,12 @@ export default function HomeDataBootstrap({ children }) {
   useEffect(() => {
     const preloadHomepage = () => preloadMediaInBackground(homepageMediaRecords());
 
-    // Les données mises en cache déclenchent le préchargement dès l'ouverture.
-    preloadHomepage();
-
     const heroRefresh = useHeroStore.getState().fetchHero().finally(() => {
-      // Le hero démarre dès que ses données réseau arrivent, sans attendre
-      // les autres appels ou le chargement du catalogue complet.
-      preloadMediaInBackground(useHeroStore.getState().getActiveMedias());
+      // Amorce en premier le média affiché. Les autres sections attendent un
+      // court instant pour ne pas concurrencer la première image vidéo.
+      const hero = useHeroStore.getState().getActiveMedias()[0];
+      preloadMediaInBackground(hero ? [hero] : []);
+      window.setTimeout(preloadHomepage, 1800);
     });
 
     const refreshes = [
@@ -54,7 +53,6 @@ export default function HomeDataBootstrap({ children }) {
     // Prépare les médias des sections dès que leurs données sont prêtes.
     // Le catalogue complet continue ensuite en arrière-plan et ajoute ses médias.
     void Promise.allSettled(refreshes).then(() => {
-      preloadHomepage();
       void useProductStore.getState().fetchProducts().finally(preloadHomepage);
     });
   }, []);
