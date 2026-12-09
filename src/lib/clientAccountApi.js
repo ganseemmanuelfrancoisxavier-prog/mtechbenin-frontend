@@ -2,6 +2,35 @@ const API_URL = process.env.NODE_ENV === "development"
   ? process.env.API_SERVER_URL || process.env.NEXT_PUBLIC_API_URL || "https://mtechbenin-backend-xp3i.onrender.com"
   : "";
 const ACCESS_TOKEN_KEY = "mtechbenin_client_access_token";
+const CLIENT_CACHE_KEY = "mtechbenin_client_account";
+
+function cacheClient(client) {
+  if (typeof window === "undefined" || !client?.name || !client?.whatsapp) return;
+  try {
+    // Keep only identity fields locally; orders and rewards always come from the API.
+    window.localStorage.setItem(CLIENT_CACHE_KEY, JSON.stringify({
+      name: client.name,
+      whatsapp: client.whatsapp,
+    }));
+  } catch {
+    // Storage can be disabled in private browsing; live authentication still works.
+  }
+}
+
+function getCachedClient() {
+  if (typeof window === "undefined") return null;
+  try {
+    const client = JSON.parse(window.localStorage.getItem(CLIENT_CACHE_KEY) || "null");
+    return client?.name && client?.whatsapp ? client : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearCachedClient() {
+  if (typeof window === "undefined") return;
+  try { window.localStorage.removeItem(CLIENT_CACHE_KEY); } catch {}
+}
 
 function getToken() {
   return typeof window === "undefined" ? null : window.sessionStorage.getItem(ACCESS_TOKEN_KEY);
@@ -55,11 +84,11 @@ const post = (path, data) => request(path, { method: "POST", body: JSON.stringif
 export const clientAccountApi = {
   requestCode: (data) => post("/request-code", data),
   verifyCode: (data) => post("/verify-code", data),
-  me: () => request("/me"),
+  me: () => request("/me"),\n  getCachedClient,\n  cacheClient,\n  clearCachedClient,
   orders: () => request("/orders"),
   rewards: () => request("", {}, true, "/api/rewards"),
   requestWithdrawal: (data) => request("/withdrawals", { method: "POST", body: JSON.stringify(data) }, true, "/api/rewards"),
   logout: async () => {
-    try { await post("/logout", {}); } finally { setToken(null); }
+    try { await post("/logout", {}); } finally { setToken(null); clearCachedClient(); }
   },
 };
