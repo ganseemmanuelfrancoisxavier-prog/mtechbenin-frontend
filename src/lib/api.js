@@ -110,13 +110,26 @@ export const couponsApi = {
   delete: (id) => apiFetch(`/api/coupons/${id}`, { method: "DELETE" }),
 };
 
+// Partage une seule requête de fiche produit entre le préchargement au survol
+// et la navigation qui suit.
+const productDetailRequests = new Map();
+function fetchProductDetailOnce(slug) {
+  const endpoint = `/api/products/${slug}`;
+  if (!productDetailRequests.has(endpoint)) {
+    const request = apiFetch(endpoint).finally(() => productDetailRequests.delete(endpoint));
+    productDetailRequests.set(endpoint, request);
+  }
+  return productDetailRequests.get(endpoint);
+}
+
 // ── Produits ──────────────────────────────────────────────────────────────────
 export const productsApi = {
   // Plafond serveur : 500 max, recherche : 50 max
   getAll: (params = {}) => apiFetch(`/api/products${buildQuery(params)}`),
   search: (q, limit = 10) =>
     apiFetch(`/api/products/search${buildQuery({ q, limit: Math.min(limit, 50) })}`),
-  getBySlug: (slug) => apiFetch(`/api/products/${slug}`),
+  getBySlug: (slug) => fetchProductDetailOnce(slug),
+  prefetchBySlug: (slug) => fetchProductDetailOnce(slug),
   create: (data) =>
     apiFetch("/api/products", { method: "POST", body: JSON.stringify(data) }),
   update: (id, data) =>
