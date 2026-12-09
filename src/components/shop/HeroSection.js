@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -8,12 +8,12 @@ import useCategoryStore from "@/store/categoryStore";
 import useAbonnementStore from "@/store/abonnementStore";
 import useHeroStore from "@/store/heroStore";
 import { urlVideoJouable, afficheVideo } from "@/lib/media";
-import useVisibleVideo from "@/hooks/useVisibleVideo";
 
 export default function HeroSection() {
   const [current, setCurrent] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const heroVideoRef = useRef(null);
 
   const { getActiveCategories } = useCategoryStore();
   const { getActiveServices } = useAbonnementStore();
@@ -40,11 +40,14 @@ export default function HeroSection() {
   // Ne pas remplacer ce contenu par l'ancien visuel de démonstration.
   const safeIndex = slides.length > 0 ? current % slides.length : 0;
   const activeSlide = slides[safeIndex];
-  const heroVideo = useVisibleVideo({
-    enabled: mounted && slides.length > 0 && activeSlide?.type === "video",
-    identity: activeSlide?.id ?? safeIndex,
-    preserveSourceWhenHidden: true,
-  });
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video || activeSlide?.type !== "video") return;
+    video.muted = true;
+    video.playsInline = true;
+    const playback = video.play();
+    playback?.catch(() => {});
+  }, [activeSlide?.id, activeSlide?.url, activeSlide?.type]);
 
   const goNext = useCallback(() => {
     if (isAnimating || slides.length <= 1) return;
@@ -97,12 +100,12 @@ export default function HeroSection() {
             // un élément neuf, dont le drapeau de lecture automatique est
             // remis à zéro.
             key={slide.id ?? safeIndex}
-            ref={heroVideo.ref}
+            ref={heroVideoRef}
             src={urlVideoJouable(slide.url)}
             // Première image servie en JPEG par Cloudinary : sans elle, le
             // hero reste noir le temps que la vidéo se décode.
             poster={afficheVideo(slide.url)}
-            autoPlay={heroVideo.selected && !heroVideo.reducedMotion}
+            autoPlay
             muted
             loop
             playsInline
