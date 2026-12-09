@@ -115,11 +115,25 @@ export const couponsApi = {
 const productDetailRequests = new Map();
 function fetchProductDetailOnce(slug) {
   const endpoint = `/api/products/${slug}`;
-  if (!productDetailRequests.has(endpoint)) {
-    const request = apiFetch(endpoint).finally(() => productDetailRequests.delete(endpoint));
-    productDetailRequests.set(endpoint, request);
+  const cached = productDetailRequests.get(endpoint);
+  if (cached?.data && cached.expiresAt > Date.now()) {
+    return Promise.resolve(cached.data);
   }
-  return productDetailRequests.get(endpoint);
+  if (cached?.promise) return cached.promise;
+
+  const entry = {};
+  entry.promise = apiFetch(endpoint).then((data) => {
+    productDetailRequests.set(endpoint, {
+      data,
+      expiresAt: Date.now() + 60_000,
+    });
+    return data;
+  }).catch((error) => {
+    productDetailRequests.delete(endpoint);
+    throw error;
+  });
+  productDetailRequests.set(endpoint, entry);
+  return entry.promise;
 }
 
 // ── Produits ──────────────────────────────────────────────────────────────────
