@@ -132,6 +132,7 @@ export default function ClientAccountPage() {
     try {
       const result = await clientAccountApi.verifyCode({ whatsapp: form.whatsapp, code: form.code });
       setAccount(result.client);
+      clientAccountApi.cacheClient(result.client);
       await clientAccountApi.rewards().then(setRewards).catch(() => {});
       await chargerHistorique().catch(() => {});
       setNotice("Votre compte est prêt. Votre numéro WhatsApp est vérifié.");
