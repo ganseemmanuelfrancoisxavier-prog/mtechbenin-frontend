@@ -43,6 +43,7 @@ export default function HeroSection() {
   const heroVideo = useVisibleVideo({
     enabled: mounted && slides.length > 0 && activeSlide?.type === "video",
     identity: activeSlide?.id ?? safeIndex,
+    preserveSourceWhenHidden: true,
   });
 
   const goNext = useCallback(() => {
@@ -97,7 +98,7 @@ export default function HeroSection() {
             // remis à zéro.
             key={slide.id ?? safeIndex}
             ref={heroVideo.ref}
-            src={heroVideo.selected ? urlVideoJouable(slide.url) : undefined}
+            src={urlVideoJouable(slide.url)}
             // Première image servie en JPEG par Cloudinary : sans elle, le
             // hero reste noir le temps que la vidéo se décode.
             poster={afficheVideo(slide.url)}
@@ -105,7 +106,7 @@ export default function HeroSection() {
             muted
             loop
             playsInline
-            preload="none"
+            preload="auto"
             className="absolute inset-0 w-full h-full object-cover"
           />
         )}
