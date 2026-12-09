@@ -21,7 +21,25 @@ function getCachedClient() {
   if (typeof window === "undefined") return null;
   try {
     const client = JSON.parse(window.localStorage.getItem(CLIENT_CACHE_KEY) || "null");
-    return client?.name && client?.whatsapp ? client : null;
+    if (client?.name && client?.whatsapp) return client;
+  } catch {
+    // Fall back to the current tab's signed session token.
+  }
+
+  // The access token carries the verified name and number. Use these only to
+  // render the account shell immediately; all protected data still comes from
+  // authenticated API requests.
+  try {
+    const token = getToken();
+    const payloadPart = token?.split(".")[1];
+    if (!payloadPart) return null;
+    const base64 = payloadPart.replace(/-/g, "+").replace(/_/g, "/");
+    const binary = window.atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "="));
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    const payload = JSON.parse(new TextDecoder().decode(bytes));
+    return payload.role === "CLIENT" && payload.name && payload.whatsapp
+      ? { name: payload.name, whatsapp: payload.whatsapp }
+      : null;
   } catch {
     return null;
   }
@@ -54,7 +72,8 @@ async function refresh() {
   }
   const data = await response.json();
   setToken(data.accessToken);
-  return true;
+  if (data.client) cacheClient(data.client);
+  return data;
 }
 
 async function request(path, options = {}, retry = true, basePath = "/api/client-account") {
@@ -66,8 +85,16 @@ async function request(path, options = {}, retry = true, basePath = "/api/client
     credentials: "include",
     headers,
   });
-  if (response.status === 401 && retry && await refresh()) {
-    return request(path, options, false, basePath);
+  if (response.status === 401 && retry) {
+    const refreshed = await refresh();
+    if (refreshed) {
+      // The refresh cookie already contains the verified identity; reuse it
+      // for /me instead of waiting for a second database round-trip.
+      if (path === "/me" && basePath === "/api/client-account" && refreshed.client) {
+        return { client: refreshed.client };
+      }
+      return request(path, options, false, basePath);
+    }
   }
   const data = await response.json();
   if (!response.ok) {
