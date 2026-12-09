@@ -1,6 +1,5 @@
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import "leaflet/dist/leaflet.css";
 import MaintenanceGuard from "@/components/MaintenanceGuard";
 import ScrollToTop from "@/components/layout/ScrollToTop";
 import SeasonalFavicon from "@/components/layout/SeasonalFavicon";
