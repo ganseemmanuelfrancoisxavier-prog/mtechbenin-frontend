@@ -62,8 +62,18 @@ export default function HeroSection() {
     return () => clearInterval(timer);
   }, [goNext, slides.length]);
 
-  const slide = activeSlide;
-  if (!slide) return null;
+  // Afficher un contenu local tout de suite pendant le chargement des données du VPS.
+  // Le bandeau configuré dans le panneau le remplacera automatiquement dès son arrivée.
+  const slide = activeSlide ?? {
+    id: "home-initial",
+    type: "image",
+    url: "/images/smartphone-hero.webp",
+    title: "MTECHBENIN",
+    subtitle: "La technologie à portée de main",
+    description: "Smartphones, accessoires, abonnements et réparations au Bénin.",
+    href: "/catalogue",
+    cta: "Découvrir",
+  };
 
   return (
     <section className="relative flex min-h-[clamp(520px,calc(100svh-56px),800px)] w-full items-center overflow-hidden">
