@@ -23,6 +23,7 @@ function prefetchImage(source, isHero = false) {
     });
     const image = new window.Image();
     image.decoding = "async";
+    image.fetchPriority = isHero ? "high" : "low";
     image.sizes = props.sizes || "";
     if (props.srcSet) image.srcset = props.srcSet;
     image.src = props.src;
@@ -31,10 +32,12 @@ function prefetchImage(source, isHero = false) {
   }
 }
 
-function prefetchVideo(source) {
+function prefetchVideo(source, isHero = false) {
   if (!source) return;
   const url = urlVideoJouable(source);
   if (videosPrefetched.has(url)) return;
+  // Prépare d'abord l'affiche haute résolution, puis amorce la vidéo.
+  prefetchImage(afficheVideo(source), isHero);
   const video = document.createElement("video");
   video.preload = "auto";
   video.muted = true;
@@ -52,7 +55,7 @@ function collectAssets(value, assets, hero = false) {
     return;
   }
   if (typeof value === "object") {
-    const isHero = hero || (value.type === "image" && ("title" in value || "href" in value));
+    const isHero = hero || ((value.type === "image" || value.type === "video") && ("title" in value || "href" in value));
     Object.values(value).forEach((item) => collectAssets(item, assets, isHero));
     return;
   }
@@ -67,21 +70,18 @@ function collectAssets(value, assets, hero = false) {
       // Continue with the source as a plain string.
     }
   }
-  if (VIDEO_ASSET.test(text)) assets.videos.add(text);
+  if (VIDEO_ASSET.test(text)) assets.videos.set(text, hero || assets.videos.get(text) === true);
   else if (IMAGE_ASSET.test(text)) assets.images.set(text, hero);
 }
 
 export function preloadMediaInBackground(records) {
   if (typeof window === "undefined") return;
-  const assets = { images: new Map(), videos: new Set() };
+  const assets = { images: new Map(), videos: new Map() };
   collectAssets(records, assets);
   const start = () => {
     assets.images.forEach((isHero, source) => prefetchImage(source, isHero));
-    assets.videos.forEach(prefetchVideo);
+    assets.videos.forEach((isHero, source) => prefetchVideo(source, isHero));
   };
-  if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(start, { timeout: 12000 });
-  } else {
-    window.setTimeout(start, 1500);
-  }
+  // Laisse le navigateur peindre la page avant de lancer les requêtes média.
+  window.setTimeout(start, 0);
 }
