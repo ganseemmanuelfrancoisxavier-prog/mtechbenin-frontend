@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { formatPrice, getDiscount } from "@/lib/format";
+import { productsApi } from "@/lib/api";
 import { useEffect, useRef } from "react";
 
 // ── Normalise l'image depuis l'API (images JSON array) ou local (image string)
@@ -66,6 +67,8 @@ export default function ProductCard({ product, animate = true }) {
     <Link
       ref={cardRef}
       href={`/produit/${product.slug}`}
+      onMouseEnter={() => { void productsApi.prefetchBySlug(product.slug).catch(() => {}); }}
+      onFocus={() => { void productsApi.prefetchBySlug(product.slug).catch(() => {}); }}
       className={`${animate ? "product-card-reveal catalogue-card-float" : ""} group relative glass-card rounded-3xl transition-all duration-300 flex flex-col`}
     >
       {/* Image */}
