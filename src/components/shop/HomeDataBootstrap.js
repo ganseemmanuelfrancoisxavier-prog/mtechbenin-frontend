@@ -10,21 +10,33 @@ import useAdStore from "@/store/adStore";
 import useClientMediaStore from "@/store/clientMediaStore";
 import { preloadMediaInBackground } from "@/lib/preloadAssets";
 
-function whenIdle(callback) {
-  if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(callback, { timeout: 8000 });
-  } else {
-    window.setTimeout(callback, 1000);
-  }
+function homepageMediaRecords() {
+  return [
+    useHeroStore.getState().medias,
+    useAbonnementStore.getState(),
+    useProductStore.getState().products,
+    useProductStore.getState().featuredProducts,
+    useAdStore.getState().ads,
+    useClientMediaStore.getState().medias,
+  ];
 }
 
 export default function HomeDataBootstrap({ children }) {
   useEffect(() => {
-    // Affiche la page sans attendre le réseau ; toutes les données publiques se
-    // rafraîchissent ensuite en parallèle, puis les pages et médias sont préparés.
+    const preloadHomepage = () => preloadMediaInBackground(homepageMediaRecords());
+
+    // Les données mises en cache déclenchent le préchargement dès l'ouverture.
+    preloadHomepage();
+
+    const heroRefresh = useHeroStore.getState().fetchHero().finally(() => {
+      // Le hero démarre dès que ses données réseau arrivent, sans attendre
+      // les autres appels ou le chargement du catalogue complet.
+      preloadMediaInBackground(useHeroStore.getState().getActiveMedias());
+    });
+
     const refreshes = [
       useCategoryStore.getState().fetchCategories(),
-      useHeroStore.getState().fetchHero(),
+      heroRefresh,
       useAbonnementStore.getState().fetchServices(),
       useProductStore.getState().fetchFeaturedProducts(),
       useReviewStore.getState().fetchFeaturedReviews(),
@@ -39,22 +51,11 @@ export default function HomeDataBootstrap({ children }) {
       })(),
     ];
 
-    // Le catalogue complet est préparé dès que le navigateur est au repos :
-    // sa prochaine page s'ouvre avec les données et les médias déjà en cache.
+    // Prépare les médias des sections dès que leurs données sont prêtes.
+    // Le catalogue complet continue ensuite en arrière-plan et ajoute ses médias.
     void Promise.allSettled(refreshes).then(() => {
-      whenIdle(() => {
-        void useProductStore.getState().fetchProducts().finally(() => {
-          const records = [
-            useHeroStore.getState().medias,
-            useAbonnementStore.getState(),
-            useProductStore.getState().products,
-            useProductStore.getState().featuredProducts,
-            useAdStore.getState().ads,
-            useClientMediaStore.getState().medias,
-          ];
-          preloadMediaInBackground(records);
-        });
-      });
+      preloadHomepage();
+      void useProductStore.getState().fetchProducts().finally(preloadHomepage);
     });
   }, []);
 
