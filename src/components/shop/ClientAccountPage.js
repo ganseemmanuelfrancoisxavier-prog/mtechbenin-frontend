@@ -34,25 +34,30 @@ export default function ClientAccountPage() {
     setSubscriptions(data.subscriptions || []);
   };
 
-  const verifierSession = async () => {
+  const verifierSession = async ({
+    showLoading = true,
+    hasCachedAccount = false,
+  } = {}) => {
     const attempt = ++sessionAttempt.current;
-    setLoading(true);
+    if (showLoading) setLoading(true);
     setSessionTimedOut(false);
     let timeoutId;
     const request = clientAccountApi.me();
     try {
       const result = await Promise.race([
         request,
-        new Promise((resolve) => { timeoutId = window.setTimeout(() => resolve({ timedOut: true }), 12000); }),
+        new Promise((resolve) => {
+          timeoutId = window.setTimeout(() => resolve({ timedOut: true }), 12000);
+        }),
       ]);
       if (!mountedRef.current || attempt !== sessionAttempt.current) return;
       if (result?.timedOut) {
-        setSessionTimedOut(true);
-        // Si le serveur finit par répondre, afficher la session sans obliger
-        // le client à recharger la page.
+        // Le compte déjà vérifié reste visible pendant que l'API termine.
+        setSessionTimedOut(!hasCachedAccount);
         request.then(({ client }) => {
           if (!mountedRef.current || attempt !== sessionAttempt.current) return;
           setAccount(client);
+          clientAccountApi.cacheClient(client);
           setSessionTimedOut(false);
           clientAccountApi.rewards().then(setRewards).catch(() => {});
           chargerHistorique().catch(() => {});
@@ -60,21 +65,38 @@ export default function ClientAccountPage() {
         return;
       }
       setAccount(result.client);
-      // L'identité suffit à ouvrir le compte. Les appels plus lents se font
-      // en arrière-plan pour éviter de garder l'écran de chargement affiché.
+      clientAccountApi.cacheClient(result.client);
       clientAccountApi.rewards().then(setRewards).catch(() => {});
       chargerHistorique().catch(() => {});
-    } catch {
-      if (mountedRef.current && attempt === sessionAttempt.current) setAccount(null);
+    } catch (err) {
+      if (mountedRef.current && attempt === sessionAttempt.current) {
+        if (err?.status === 401 || err?.status === 404) {
+          clientAccountApi.clearCachedClient();
+          setAccount(null);
+          setSessionTimedOut(false);
+        } else if (!hasCachedAccount) {
+          setSessionTimedOut(true);
+        }
+      }
     } finally {
       window.clearTimeout(timeoutId);
-      if (mountedRef.current && attempt === sessionAttempt.current) setLoading(false);
+      if (mountedRef.current && attempt === sessionAttempt.current) {
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
     mountedRef.current = true;
-    verifierSession();
+    const cachedClient = clientAccountApi.getCachedClient();
+    if (cachedClient) {
+      setAccount(cachedClient);
+      setLoading(false);
+    }
+    verifierSession({
+      showLoading: !cachedClient,
+      hasCachedAccount: Boolean(cachedClient),
+    });
     return () => {
       mountedRef.current = false;
       sessionAttempt.current += 1;
@@ -121,7 +143,7 @@ export default function ClientAccountPage() {
   };
 
   const handleDeconnexion = async () => {
-    await clientAccountApi.logout();
+    await clientAccountApi.logout().catch(() => {});
     setAccount(null);
     setOrders([]);
     setSubscriptions([]);
@@ -203,7 +225,17 @@ export default function ClientAccountPage() {
   };
 
   if (loading) {
-    return <main className="client-account-dark min-h-[65vh] px-4 py-16 text-center text-sm text-neutral-500">Chargement de votre compte…</main>;
+    return (
+      <main
+        aria-busy="true"
+        className="client-account-dark min-h-[65vh] px-4 py-16"
+      >
+        <div aria-hidden="true" className="mx-auto mt-6 max-w-2xl animate-pulse space-y-4">
+          <div className="h-8 w-40 rounded-xl bg-white/10" />
+          <div className="h-48 rounded-[28px] bg-white/[0.06]" />
+        </div>
+      </main>
+    );
   }
 
   return (
