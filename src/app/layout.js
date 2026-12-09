@@ -4,6 +4,7 @@ import MaintenanceGuard from "@/components/MaintenanceGuard";
 import ScrollToTop from "@/components/layout/ScrollToTop";
 import SeasonalFavicon from "@/components/layout/SeasonalFavicon";
 import VersionCacheCleanup from "@/components/layout/VersionCacheCleanup";
+import RoutePrefetcher from "@/components/layout/RoutePrefetcher";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
@@ -95,6 +96,7 @@ export default function RootLayout({ children }) {
         className={`${inter.variable} ${plusJakarta.variable} font-sans bg-white text-gray-900 antialiased`}
       >
         <VersionCacheCleanup />
+        <RoutePrefetcher />
         <ScrollToTop />
         <SeasonalFavicon />
         <MaintenanceGuard>{children}</MaintenanceGuard>
