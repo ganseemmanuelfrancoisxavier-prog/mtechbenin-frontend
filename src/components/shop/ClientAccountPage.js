@@ -10,13 +10,14 @@ const formatDate = (value) => value
   : "";
 
 export default function ClientAccountPage() {
-  const [account, setAccount] = useState(null);
+  const [initialClient] = useState(() => clientAccountApi.getCachedClient());
+  const [account, setAccount] = useState(initialClient);
   const [orders, setOrders] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
   const [rewards, setRewards] = useState(null);
   const [withdrawalForm, setWithdrawalForm] = useState({ amount: "", payoutNumber: "" });
   const [withdrawalBusy, setWithdrawalBusy] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialClient);
   const [sessionTimedOut, setSessionTimedOut] = useState(false);
   const sessionAttempt = useRef(0);
   const mountedRef = useRef(false);
@@ -88,14 +89,9 @@ export default function ClientAccountPage() {
 
   useEffect(() => {
     mountedRef.current = true;
-    const cachedClient = clientAccountApi.getCachedClient();
-    if (cachedClient) {
-      setAccount(cachedClient);
-      setLoading(false);
-    }
     verifierSession({
-      showLoading: !cachedClient,
-      hasCachedAccount: Boolean(cachedClient),
+      showLoading: !initialClient,
+      hasCachedAccount: Boolean(initialClient),
     });
     return () => {
       mountedRef.current = false;
