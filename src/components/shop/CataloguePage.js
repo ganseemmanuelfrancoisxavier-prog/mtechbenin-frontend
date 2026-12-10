@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { Search } from "lucide-react";
+import { SlidersHorizontal, ChevronDown, Search } from "lucide-react";
 import ProductCard from "./ProductCard";
 import useProductStore from "@/store/productStore";
 import useCategoryStore from "@/store/categoryStore";
@@ -16,6 +16,13 @@ function normalizeSearchText(value) {
     .toLocaleLowerCase()
     .trim();
 }
+
+const sortOptions = [
+  { value: "default", label: "Par défaut" },
+  { value: "price-asc", label: "Prix croissant" },
+  { value: "price-desc", label: "Prix décroissant" },
+  { value: "discount", label: "Meilleures promos" },
+];
 
 export default function CataloguePage({ initialCategory = "tous" }) {
   const [mounted, setMounted] = useState(false);
@@ -50,6 +57,8 @@ export default function CataloguePage({ initialCategory = "tous" }) {
 
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("default");
+  const [filtersOpen, setFiltersOpen] = useState(true);
   const [onlyInStock, setOnlyInStock] = useState(false);
   const [maxPrice, setMaxPrice] = useState(500000);
   const isAgeRestrictedCategory = ["vape", "vapes", "sextoy", "sextoys"].includes(
@@ -109,8 +118,27 @@ export default function CataloguePage({ initialCategory = "tous" }) {
 
     list = list.filter((p) => p.price <= maxPrice);
 
+    switch (sortBy) {
+      case "price-asc":
+        list.sort((a, b) => a.price - b.price);
+        break;
+      case "price-desc":
+        list.sort((a, b) => b.price - a.price);
+        break;
+      case "discount":
+        list.sort((a, b) => {
+          const da = a.comparePrice
+            ? (a.comparePrice - a.price) / a.comparePrice
+            : 0;
+          const db = b.comparePrice
+            ? (b.comparePrice - b.price) / b.comparePrice
+            : 0;
+          return db - da;
+        });
+        break;
+    }
     return list;
-  }, [allProducts, selectedCategory, searchQuery, onlyInStock, maxPrice]);
+  }, [allProducts, selectedCategory, searchQuery, sortBy, onlyInStock, maxPrice]);
 
   const pageTitle =
     selectedCategory === "tous"
@@ -182,6 +210,7 @@ export default function CataloguePage({ initialCategory = "tous" }) {
         onClick={() => {
           setSelectedCategory("tous");
           setSearchQuery("");
+          setSortBy("default");
           setOnlyInStock(false);
           setMaxPrice(500000);
         }}
@@ -217,13 +246,41 @@ export default function CataloguePage({ initialCategory = "tous" }) {
       </label>
 
       <div className="flex gap-8">
-        <aside className="hidden lg:block w-64 flex-shrink-0">
-          <div className="glass-card rounded-3xl p-6 sticky top-24">
-            <FilterPanel />
-          </div>
-        </aside>
+        {filtersOpen && (
+          <aside className="hidden lg:block w-64 flex-shrink-0">
+            <div className="glass-card rounded-3xl p-6 sticky top-24">
+              <FilterPanel />
+            </div>
+          </aside>
+        )}
 
         <div className="flex-1">
+          <div className="mb-6 hidden items-center justify-between gap-4 lg:flex">
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((open) => !open)}
+              aria-expanded={filtersOpen}
+              className="flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium text-apple-black glass-card"
+            >
+              <SlidersHorizontal className="h-4 w-4" /> Filtres
+            </button>
+            <div className="relative">
+              <select
+                value={sortBy}
+                onChange={(event) => setSortBy(event.target.value)}
+                aria-label="Trier les produits"
+                className="cursor-pointer appearance-none rounded-2xl border border-black/10 bg-white px-4 py-2.5 pr-10 text-sm text-apple-black focus:outline-none focus:ring-2 focus:ring-primary/20"
+              >
+                {sortOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-apple-mid" />
+            </div>
+          </div>
+
           {!mounted || (loading && products.length === 0) ? (
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
               {[...Array(8)].map((_, i) => (
