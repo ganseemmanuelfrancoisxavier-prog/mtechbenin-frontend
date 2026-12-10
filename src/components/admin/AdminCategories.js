@@ -79,6 +79,15 @@ export default function AdminCategories() {
     loadAll();
   }, []);
 
+  useEffect(() => {
+    if (!showModal) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [showModal]);
+
   const updateForm = (key, value) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
@@ -394,12 +403,12 @@ export default function AdminCategories() {
 
       {/* Modal Ajout / Édition */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain p-4 touch-pan-y sm:items-center">
           <div
             className="absolute inset-0 bg-black/50 backdrop-blur-sm"
             onClick={() => setShowModal(false)}
           />
-          <div className="relative bg-white rounded-3xl shadow-2xl w-full max-w-md">
+          <div className="relative my-auto max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl bg-white shadow-2xl touch-pan-y [-webkit-overflow-scrolling:touch]">
             <div className="px-6 py-5 border-b border-black/5 flex items-center justify-between">
               <h2 className="font-display font-bold text-lg text-apple-black">
                 {editingCat ? "Modifier la catégorie" : "Nouvelle catégorie"}
