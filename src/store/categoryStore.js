@@ -39,6 +39,7 @@ const useCategoryStore = create(
               icon: c.icon || "",
               sortOrder: c.sortOrder || 0,
               active: c.active,
+              subcategories: Array.isArray(c.subcategories) ? c.subcategories : [],
             }));
             set({ categories: normalized, _lastFetch: now });
           } catch (err) {
