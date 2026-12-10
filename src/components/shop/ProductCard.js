@@ -60,8 +60,6 @@ export default function ProductCard({ product, animate = true }) {
     ? product.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()
     : "";
   const isRupture = status === "Rupture";
-  // Certaines fiches nécessitent un choix de variante.
-  const hasOptions = product.hasRequiredVariants === true;
 
   return (
     <Link
@@ -116,7 +114,7 @@ export default function ProductCard({ product, animate = true }) {
               : "border-t border-black/[0.06] pt-3 text-neutral-500"
           }`}
         >
-          {isRupture ? "En rupture" : hasOptions ? "Voir les options" : "Commander"}
+          {isRupture ? "En rupture" : "Commander"}
         </span>
       </div>
     </Link>
