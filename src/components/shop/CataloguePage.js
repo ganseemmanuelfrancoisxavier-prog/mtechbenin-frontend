@@ -56,6 +56,7 @@ export default function CataloguePage({ initialCategory = "tous" }) {
   ];
 
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  const [selectedSubcategory, setSelectedSubcategory] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("default");
   const [filtersOpen, setFiltersOpen] = useState(true);
@@ -103,7 +104,8 @@ export default function CataloguePage({ initialCategory = "tous" }) {
       list = list.filter(
         (p) =>
           // Supporte les deux champs : categorySlug (API) et category (local)
-          (p.categorySlug || p.category) === selectedCategory,
+          (p.categorySlug || p.category) === selectedCategory &&
+          (!selectedSubcategory || p.subcategory === selectedSubcategory),
       );
     } else {
       list = list.filter((p) => {
@@ -138,7 +140,7 @@ export default function CataloguePage({ initialCategory = "tous" }) {
         break;
     }
     return list;
-  }, [allProducts, selectedCategory, searchQuery, sortBy, onlyInStock, maxPrice]);
+  }, [allProducts, selectedCategory, selectedSubcategory, searchQuery, sortBy, onlyInStock, maxPrice]);
 
   const pageTitle =
     selectedCategory === "tous"
@@ -157,6 +159,7 @@ export default function CataloguePage({ initialCategory = "tous" }) {
               key={cat.slug}
               onClick={() => {
                 setSelectedCategory(cat.slug);
+                setSelectedSubcategory("");
               }}
               className={`w-full text-left px-4 py-2.5 rounded-2xl text-sm transition-all ${
                 selectedCategory === cat.slug
@@ -209,6 +212,7 @@ export default function CataloguePage({ initialCategory = "tous" }) {
       <button
         onClick={() => {
           setSelectedCategory("tous");
+          setSelectedSubcategory("");
           setSearchQuery("");
           setSortBy("default");
           setOnlyInStock(false);
@@ -244,6 +248,14 @@ export default function CataloguePage({ initialCategory = "tous" }) {
           className="h-12 w-full rounded-2xl border border-black/10 bg-white pl-12 pr-4 text-sm text-apple-black outline-none transition focus:border-primary/40 focus:ring-4 focus:ring-primary/10"
         />
       </label>
+
+      {selectedCategory !== "tous" && (activeCategories.find((category) => category.slug === selectedCategory)?.subcategories || []).length > 0 && <section className="mb-6" aria-label="Sous-catégories du catalogue">
+        <h2 className="mb-3 text-sm font-semibold text-apple-black">Sous-catégories</h2>
+        <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-2 scrollbar-hide">
+          <button type="button" onClick={() => setSelectedSubcategory("")} className={`shrink-0 rounded-2xl border px-4 py-3 text-left transition ${!selectedSubcategory ? "border-primary bg-primary text-white" : "border-black/10 bg-white text-apple-black"}`}><span className="block text-sm font-semibold">Tout voir</span><span className={`mt-1 block text-xs ${!selectedSubcategory ? "text-white/75" : "text-apple-mid"}`}>{pageTitle}</span></button>
+          {activeCategories.find((category) => category.slug === selectedCategory).subcategories.map((subcategory) => <button type="button" key={subcategory} onClick={() => setSelectedSubcategory(subcategory)} className={`shrink-0 rounded-2xl border px-4 py-3 text-left transition ${selectedSubcategory === subcategory ? "border-primary bg-primary text-white" : "border-black/10 bg-white text-apple-black"}`}><span className="block text-sm font-semibold">{subcategory}</span><span className={`mt-1 block text-xs ${selectedSubcategory === subcategory ? "text-white/75" : "text-apple-mid"}`}>{allProducts.filter((product) => (product.categorySlug || product.category) === selectedCategory && product.subcategory === subcategory).length} produits</span></button>)}
+        </div>
+      </section>}
 
       <div className="flex gap-8">
         {filtersOpen && (
