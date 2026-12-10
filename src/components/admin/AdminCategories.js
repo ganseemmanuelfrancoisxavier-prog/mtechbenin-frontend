@@ -23,7 +23,7 @@ import {
   writeCatalogueCategoryMeta,
 } from "@/lib/catalogueCategoryMeta";
 
-const emptyForm = { label: "", slug: "", active: true, imageUrl: "", description: "" };
+const emptyForm = { label: "", slug: "", active: true, imageUrl: "", description: "", subcategoriesEnabled: false, subcategoriesText: "" };
 
 function generateSlug(label) {
   return label
@@ -63,6 +63,7 @@ export default function AdminCategories() {
           icon: category.icon || "",
           sortOrder: category.sortOrder || 0,
           active: category.active,
+          subcategories: category.subcategories || [],
         }));
       useCategoryStore.setState({
         categories: publicCategories,
@@ -96,6 +97,8 @@ export default function AdminCategories() {
       active: cat.active,
       imageUrl: meta.imageUrl,
       description: meta.description,
+      subcategoriesEnabled: Array.isArray(cat.subcategories) && cat.subcategories.length > 0,
+      subcategoriesText: Array.isArray(cat.subcategories) ? cat.subcategories.join("\n") : "",
     });
     setShowModal(true);
   };
@@ -103,9 +106,13 @@ export default function AdminCategories() {
   const handleSave = async () => {
     if (!form.label) return;
     setSaving(true);
-    const { imageUrl, description, ...categoryForm } = form;
+    const { imageUrl, description, subcategoriesEnabled, subcategoriesText, ...categoryForm } = form;
+    const subcategories = subcategoriesEnabled
+      ? [...new Set(subcategoriesText.split("\n").map((item) => item.trim()).filter(Boolean))]
+      : [];
     const data = {
       ...categoryForm,
+      subcategories,
       icon: writeCatalogueCategoryMeta({ imageUrl, description }),
       name: form.label,
       slug: form.slug || generateSlug(form.label),
@@ -445,6 +452,17 @@ export default function AdminCategories() {
                   rows={3}
                   className="w-full resize-y bg-apple-gray rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
+              </div>
+              <div className="rounded-2xl border border-black/[0.07] p-4 space-y-3">
+                <label className="flex items-center gap-3 cursor-pointer text-sm font-medium text-apple-black">
+                  <input type="checkbox" checked={form.subcategoriesEnabled} onChange={(e) => updateForm("subcategoriesEnabled", e.target.checked)} className="h-4 w-4 accent-primary" />
+                  Activer les sous-catégories pour ce catalogue
+                </label>
+                {form.subcategoriesEnabled && <div>
+                  <label className="text-xs font-medium text-apple-mid mb-1.5 block">Sous-catégories (une par ligne)</label>
+                  <textarea value={form.subcategoriesText} onChange={(e) => updateForm("subcategoriesText", e.target.value)} placeholder={"Câbles Apple\\nChargeurs USB-C\\nÉcouteurs"} rows={4} className="w-full resize-y bg-apple-gray rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20" />
+                  <p className="text-xs text-apple-mid mt-1">Les produits de ce catalogue pourront être associés à l’une de ces sous-catégories.</p>
+                </div>}
               </div>
               <MediaUploader
                 value={form.imageUrl}
