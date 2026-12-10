@@ -1089,7 +1089,7 @@ export default function AdminProduits({ smartphoneOnly = false }) {
                 <div className="relative">
                   <select
                     value={form.category}
-                    onChange={(e) => updateForm("category", e.target.value)}
+                    onChange={(e) => { updateForm("category", e.target.value); updateForm("subcategory", ""); }}
                     disabled={smartphoneOnly}
                     className={`${inputClass} appearance-none pr-10`}
                   >
