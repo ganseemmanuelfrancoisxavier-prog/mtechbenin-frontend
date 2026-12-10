@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { SlidersHorizontal, X, ChevronDown, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import ProductCard from "./ProductCard";
 import useProductStore from "@/store/productStore";
 import useCategoryStore from "@/store/categoryStore";
@@ -16,13 +16,6 @@ function normalizeSearchText(value) {
     .toLocaleLowerCase()
     .trim();
 }
-
-const sortOptions = [
-  { value: "default", label: "Par défaut" },
-  { value: "price-asc", label: "Prix croissant" },
-  { value: "price-desc", label: "Prix décroissant" },
-  { value: "discount", label: "Meilleures promos" },
-];
 
 export default function CataloguePage({ initialCategory = "tous" }) {
   const [mounted, setMounted] = useState(false);
@@ -57,10 +50,8 @@ export default function CataloguePage({ initialCategory = "tous" }) {
 
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState("default");
   const [onlyInStock, setOnlyInStock] = useState(false);
   const [maxPrice, setMaxPrice] = useState(500000);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const isAgeRestrictedCategory = ["vape", "vapes", "sextoy", "sextoys"].includes(
     String(selectedCategory).toLowerCase(),
   );
@@ -118,27 +109,8 @@ export default function CataloguePage({ initialCategory = "tous" }) {
 
     list = list.filter((p) => p.price <= maxPrice);
 
-    switch (sortBy) {
-      case "price-asc":
-        list.sort((a, b) => a.price - b.price);
-        break;
-      case "price-desc":
-        list.sort((a, b) => b.price - a.price);
-        break;
-      case "discount":
-        list.sort((a, b) => {
-          const da = a.comparePrice
-            ? (a.comparePrice - a.price) / a.comparePrice
-            : 0;
-          const db = b.comparePrice
-            ? (b.comparePrice - b.price) / b.comparePrice
-            : 0;
-          return db - da;
-        });
-        break;
-    }
     return list;
-  }, [allProducts, selectedCategory, searchQuery, sortBy, onlyInStock, maxPrice]);
+  }, [allProducts, selectedCategory, searchQuery, onlyInStock, maxPrice]);
 
   const pageTitle =
     selectedCategory === "tous"
@@ -157,7 +129,6 @@ export default function CataloguePage({ initialCategory = "tous" }) {
               key={cat.slug}
               onClick={() => {
                 setSelectedCategory(cat.slug);
-                setSidebarOpen(false);
               }}
               className={`w-full text-left px-4 py-2.5 rounded-2xl text-sm transition-all ${
                 selectedCategory === cat.slug
@@ -211,7 +182,6 @@ export default function CataloguePage({ initialCategory = "tous" }) {
         onClick={() => {
           setSelectedCategory("tous");
           setSearchQuery("");
-          setSortBy("default");
           setOnlyInStock(false);
           setMaxPrice(500000);
         }}
@@ -254,29 +224,6 @@ export default function CataloguePage({ initialCategory = "tous" }) {
         </aside>
 
         <div className="flex-1">
-          <div className="flex items-center justify-between mb-6 gap-4">
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="lg:hidden flex items-center gap-2 glass-card px-4 py-2.5 rounded-2xl text-sm font-medium text-apple-black"
-            >
-              <SlidersHorizontal className="w-4 h-4" /> Filtres
-            </button>
-            <div className="relative ml-auto">
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="appearance-none bg-white border border-black/10 text-apple-black text-sm px-4 py-2.5 pr-10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer"
-              >
-                {sortOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-apple-mid pointer-events-none" />
-            </div>
-          </div>
-
           {!mounted || (loading && products.length === 0) ? (
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
               {[...Array(8)].map((_, i) => (
@@ -329,26 +276,6 @@ export default function CataloguePage({ initialCategory = "tous" }) {
         </div>
       </div>
 
-      {/* Sidebar mobile */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-            onClick={() => setSidebarOpen(false)}
-          />
-          <div className="absolute right-0 top-0 bottom-0 w-80 bg-white shadow-2xl p-6 overflow-y-auto">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="font-display font-bold text-lg text-apple-black">
-                Filtres
-              </h2>
-              <button onClick={() => setSidebarOpen(false)}>
-                <X className="w-5 h-5 text-apple-mid" />
-              </button>
-            </div>
-            <FilterPanel />
-          </div>
-        </div>
-      )}
     </div>
     {showAgeGate && (
       <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-5 backdrop-blur-md">
