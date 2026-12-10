@@ -134,7 +134,7 @@ export default function AdminCategories() {
     if (!form.label) return;
     setSaving(true);
     setSaveError("");
-    const { imageUrl, description, subcategoriesEnabled, subcategoriesText, ...categoryForm } = form;
+    const { imageUrl, description, subcategoriesEnabled, subcategoriesText, subcategoryAssignments, ...categoryForm } = form;
     const subcategories = subcategoriesEnabled
       ? [...new Set(subcategoriesText.split("\n").map((item) => item.trim()).filter(Boolean))]
       : [];
