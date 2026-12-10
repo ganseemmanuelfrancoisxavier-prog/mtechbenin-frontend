@@ -47,6 +47,7 @@ const useProductStore = create(
                 comparePrice: p.comparePrice || null,
                 status: p.status || "En stock",
                 category: p.categorySlug,
+                subcategory: p.subcategory || null,
                 active: p.active,
                 featured: p.featured,
                 description: p.description || "",
@@ -82,6 +83,7 @@ const useProductStore = create(
             comparePrice: p.comparePrice || null,
             status: p.status || "En stock",
             category: p.categorySlug,
+            subcategory: p.subcategory || null,
             active: p.active,
             featured: p.featured,
             description: p.description || "",
@@ -146,7 +148,11 @@ const useProductStore = create(
     {
       name: "mtechbenin-products",
       // Bumped to v2 to clear old local product snapshots after catalog filtering changes.
-      version: 2,
+      version: 3,
+      migrate: (persistedState) => ({
+        ...persistedState,
+        _lastFetch: 0,
+      }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
       },
