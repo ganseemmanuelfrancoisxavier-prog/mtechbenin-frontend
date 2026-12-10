@@ -15,7 +15,7 @@ import {
   ArrowDown,
   Package,
 } from "lucide-react";
-import { categoriesApi } from "@/lib/api";
+import { categoriesApi, productsApi } from "@/lib/api";
 import useCategoryStore from "@/store/categoryStore";
 import MediaUploader from "@/components/admin/MediaUploader";
 import {
@@ -36,12 +36,14 @@ function generateSlug(label) {
 
 export default function AdminCategories() {
   const [categories, setCategories] = useState([]);
+  const [products, setProducts] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editingCat, setEditingCat] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [deleteError, setDeleteError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(false);
   const [orderingCategory, setOrderingCategory] = useState(null);
@@ -50,8 +52,15 @@ export default function AdminCategories() {
   const loadAll = async () => {
     setLoading(true);
     try {
-      const data = await categoriesApi.getAllAdmin();
+      const [data, productData] = await Promise.all([
+        categoriesApi.getAllAdmin(),
+        productsApi.getAll({ limit: 500, includeInactive: true }).catch((err) => {
+          console.error("Erreur chargement produits pour les sous-catégories", err.message);
+          return { products: [] };
+        }),
+      ]);
       const allCategories = data.categories || [];
+      setProducts(productData.products || []);
       setCategories(allCategories);
       const publicCategories = allCategories
         .filter((category) => category.active)
@@ -93,13 +102,21 @@ export default function AdminCategories() {
 
   const openAdd = () => {
     setEditingCat(null);
+    setSaveError("");
     setForm(emptyForm);
     setShowModal(true);
   };
 
   const openEdit = (cat) => {
     setEditingCat(cat);
+    setSaveError("");
     const meta = readCatalogueCategoryMeta(cat.icon);
+    const subcategories = Array.isArray(cat.subcategories) ? cat.subcategories : [];
+    const categoryProducts = products.filter((product) => (product.categorySlug || product.category) === cat.slug);
+    const subcategoryAssignments = Object.fromEntries(subcategories.map((subcategory) => [
+      subcategory,
+      categoryProducts.filter((product) => product.subcategory === subcategory).map((product) => product.id),
+    ]));
     setForm({
       label: cat.label || cat.name,
       slug: cat.slug,
@@ -107,7 +124,8 @@ export default function AdminCategories() {
       imageUrl: meta.imageUrl,
       description: meta.description,
       subcategoriesEnabled: Array.isArray(cat.subcategories) && cat.subcategories.length > 0,
-      subcategoriesText: Array.isArray(cat.subcategories) ? cat.subcategories.join("\n") : "",
+      subcategoriesText: subcategories.join("\n"),
+      subcategoryAssignments,
     });
     setShowModal(true);
   };
@@ -115,6 +133,7 @@ export default function AdminCategories() {
   const handleSave = async () => {
     if (!form.label) return;
     setSaving(true);
+    setSaveError("");
     const { imageUrl, description, subcategoriesEnabled, subcategoriesText, ...categoryForm } = form;
     const subcategories = subcategoriesEnabled
       ? [...new Set(subcategoriesText.split("\n").map((item) => item.trim()).filter(Boolean))]
@@ -131,6 +150,26 @@ export default function AdminCategories() {
         ? await categoriesApi.update(editingCat.id, data)
         : await categoriesApi.create(data);
       const category = result.category;
+      const savedCategory = category || editingCat;
+      if (editingCat && savedCategory) {
+        const assignedProducts = new Map();
+        for (const subcategory of subcategories) {
+          for (const productId of form.subcategoryAssignments?.[subcategory] || []) assignedProducts.set(productId, subcategory);
+        }
+        const previousSubcategories = Array.isArray(editingCat.subcategories) ? editingCat.subcategories : [];
+        const categoryProducts = products.filter((product) => (product.categorySlug || product.category) === editingCat.slug);
+        await Promise.all(categoryProducts.map((product) => {
+          const oldSubcategory = product.subcategory || null;
+          const nextSubcategory = assignedProducts.has(product.id)
+            ? assignedProducts.get(product.id)
+            : previousSubcategories.includes(oldSubcategory) || subcategories.includes(oldSubcategory)
+              ? null
+              : oldSubcategory;
+          return nextSubcategory === oldSubcategory
+            ? Promise.resolve()
+            : productsApi.update(product.id, { subcategory: nextSubcategory });
+        }));
+      }
       if (category) {
         useCategoryStore.setState((state) => {
           const savedCategory = {
@@ -141,6 +180,7 @@ export default function AdminCategories() {
             icon: category.icon || "",
             sortOrder: category.sortOrder || 0,
             active: category.active,
+            subcategories: category.subcategories || [],
           };
           const exists = state.categories.some((item) => item.id === category.id);
           return {
@@ -159,8 +199,10 @@ export default function AdminCategories() {
       }, 900);
     } catch (err) {
       console.error("Erreur save catégorie", err.message);
+      setSaveError(err.message || "La catégorie ou les produits n’ont pas pu être enregistrés.");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   };
 
   const handleDelete = async (id) => {
@@ -211,6 +253,12 @@ export default function AdminCategories() {
   const sortedCategories = [...categories].sort(
     (a, b) => (a.sortOrder || 0) - (b.sortOrder || 0),
   );
+  const draftSubcategories = form.subcategoriesEnabled
+    ? [...new Set((form.subcategoriesText || "").split("\n").map((item) => item.trim()).filter(Boolean))]
+    : [];
+  const productsForEditingCategory = editingCat
+    ? products.filter((product) => (product.categorySlug || product.category) === editingCat.slug)
+    : [];
 
   const moveCategory = async (category, direction) => {
     const currentIndex = sortedCategories.findIndex((item) => item.id === category.id);
@@ -420,6 +468,7 @@ export default function AdminCategories() {
                 <X className="w-5 h-5 text-apple-mid" />
               </button>
             </div>
+            {saveError && <p role="alert" className="mx-6 mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{saveError}</p>}
             <div className="p-6 space-y-4">
               <div>
                 <label className="text-xs font-medium text-apple-mid mb-1.5 block">
@@ -471,6 +520,32 @@ export default function AdminCategories() {
                   <label className="text-xs font-medium text-apple-mid mb-1.5 block">Sous-catégories (une par ligne)</label>
                   <textarea value={form.subcategoriesText} onChange={(e) => updateForm("subcategoriesText", e.target.value)} placeholder={"Câbles Apple\\nChargeurs USB-C\\nÉcouteurs"} rows={4} className="w-full resize-y bg-apple-gray rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20" />
                   <p className="text-xs text-apple-mid mt-1">Les produits de ce catalogue pourront être associés à l’une de ces sous-catégories.</p>
+                  {editingCat && draftSubcategories.length > 0 && <div className="mt-4 space-y-3">
+                    <p className="text-xs font-semibold text-apple-black">Choisis les produits de chaque sous-catégorie</p>
+                    {draftSubcategories.map((subcategory) => {
+                      const assignedIds = form.subcategoryAssignments?.[subcategory] || [];
+                      return <details key={subcategory} className="rounded-xl border border-black/[0.07] bg-white">
+                        <summary className="cursor-pointer list-none px-3 py-3 text-sm font-medium text-apple-black flex items-center justify-between gap-3">
+                          <span>{subcategory}</span><span className="text-xs text-apple-mid">{assignedIds.length} sélectionné{assignedIds.length === 1 ? "" : "s"}</span>
+                        </summary>
+                        <div className="max-h-52 overflow-y-auto border-t border-black/[0.06] p-3 space-y-2">
+                          {productsForEditingCategory.length === 0 ? <p className="text-xs text-apple-mid">Aucun produit dans ce catalogue pour le moment.</p> : productsForEditingCategory.map((product) => {
+                            const checked = assignedIds.includes(product.id);
+                            return <label key={product.id} className="flex items-start gap-2 text-xs text-apple-black">
+                              <input type="checkbox" checked={checked} onChange={(event) => {
+                                setForm((previous) => {
+                                  const assignments = Object.fromEntries(Object.entries(previous.subcategoryAssignments || {}).map(([name, ids]) => [name, ids.filter((id) => id !== product.id)]));
+                                  if (event.target.checked) assignments[subcategory] = [...(assignments[subcategory] || []), product.id];
+                                  return { ...previous, subcategoryAssignments: assignments };
+                                });
+                              }} className="mt-0.5 h-4 w-4 accent-primary" />
+                              <span className="min-w-0 flex-1">{product.name}<span className="ml-2 text-apple-mid">{Number(product.price || 0).toLocaleString("fr-FR")} FCFA</span></span>
+                            </label>;
+                          })}
+                        </div>
+                      </details>;
+                    })}
+                  </div>}
                 </div>}
               </div>
               <MediaUploader
