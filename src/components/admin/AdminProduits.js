@@ -38,6 +38,7 @@ const emptyForm = {
   name: "",
   slug: "",
   category: "ecouteurs",
+  subcategory: "",
   price: "",
   comparePrice: "",
   stock: "",
@@ -558,6 +559,7 @@ export default function AdminProduits({ smartphoneOnly = false }) {
       name: product.name,
       slug: product.slug,
       category: product.categorySlug || product.category || "ecouteurs",
+      subcategory: product.subcategory || "",
       price: product.price,
       comparePrice: product.comparePrice || "",
       stock: product.stock,
@@ -606,6 +608,7 @@ export default function AdminProduits({ smartphoneOnly = false }) {
       name: form.name,
       slug: form.slug || generateSlug(form.name),
       categorySlug: form.category,
+      subcategory: form.subcategory || null,
       price: Number(form.price),
       comparePrice: form.comparePrice ? Number(form.comparePrice) : null,
       stock: Number(form.stock),
@@ -1099,6 +1102,14 @@ export default function AdminProduits({ smartphoneOnly = false }) {
                   <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-apple-mid pointer-events-none" />
                 </div>
               </div>
+
+              {(categories.find((category) => category.slug === form.category)?.subcategories || []).length > 0 && <div>
+                <label className="text-[11px] font-semibold text-apple-mid uppercase tracking-widest mb-1.5 block">Sous-catégorie</label>
+                <div className="relative"><select value={form.subcategory || ""} onChange={(e) => updateForm("subcategory", e.target.value)} className={`${inputClass} appearance-none pr-10`}>
+                  <option value="">Aucune sous-catégorie</option>
+                  {categories.find((category) => category.slug === form.category).subcategories.map((subcategory) => <option key={subcategory} value={subcategory}>{subcategory}</option>)}
+                </select><ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-apple-mid pointer-events-none" /></div>
+              </div>}
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
