@@ -42,12 +42,9 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
-    // Images produit : elles changent rarement. Garder les variantes en cache
-    // 31 jours évite de les recalculer trop souvent.
-    minimumCacheTTL: 60 * 60 * 24 * 31,
-    // Tailles adaptées au catalogue mobile/desktop pour limiter les variantes.
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
-    imageSizes: [256, 384],
+    // Les images sont servies directement par leur hébergeur (Cloudinary, etc.).
+    // Cela évite de consommer le quota Vercel Image Optimization.
+    unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "cdsassets.apple.com" },
       { protocol: "https", hostname: "cdn.youcan.shop" },
