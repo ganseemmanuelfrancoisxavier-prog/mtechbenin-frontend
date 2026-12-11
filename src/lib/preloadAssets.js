@@ -1,6 +1,5 @@
 "use client";
 
-import { getImageProps } from "next/image";
 import { afficheVideo, urlVideoJouable } from "@/lib/media";
 
 const imagesPrefetched = new Set();
@@ -12,23 +11,12 @@ function prefetchImage(source, isHero = false) {
   if (!source || imagesPrefetched.has(source)) return;
   imagesPrefetched.add(source);
   try {
-    const width = isHero ? 1920 : 384;
-    const { props } = getImageProps({
-      src: source,
-      alt: "",
-      width,
-      height: isHero ? 1080 : 384,
-      sizes: isHero ? "100vw" : "(max-width: 768px) 50vw, 25vw",
-      quality: 75,
-    });
     const image = new window.Image();
     image.decoding = "async";
     image.fetchPriority = isHero ? "high" : "low";
-    image.sizes = props.sizes || "";
-    if (props.srcSet) image.srcset = props.srcSet;
-    image.src = props.src;
+    image.src = source;
   } catch {
-    // Une URL non prise en charge par l'optimiseur ne doit jamais bloquer la page.
+    // Une prélecture ne doit jamais bloquer le chargement de la page.
   }
 }
 
@@ -36,7 +24,7 @@ function prefetchVideo(source, isHero = false) {
   if (!source) return;
   const url = urlVideoJouable(source);
   if (videosPrefetched.has(url)) return;
-  // Prépare d'abord l'affiche haute résolution, puis amorce la vidéo.
+  // Prépare d'abord l'affiche, puis amorce la vidéo.
   prefetchImage(afficheVideo(source), isHero);
   const video = document.createElement("video");
   video.preload = "auto";
