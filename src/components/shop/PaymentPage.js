@@ -10,6 +10,28 @@ import { ordersApi, paymentsApi } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 
 const WAITING_STATES = ["PENDING", "VERIFYING"];
+const BENIN_NETWORK_PREFIXES = {
+  mtn_open: ["0142", "0146", "0150", "0151", "0152", "0153", "0154", "0156", "0157", "0159", "0161", "0162", "0166", "0167", "0169", "0190", "0191", "0196", "0197"],
+  moov: ["0145", "0155", "0158", "0160", "0163", "0164", "0165", "0168", "0194", "0195", "0198", "0199"],
+  sbin: ["0128", "0129", "0140", "0141", "0143", "0144", "0147", "0148", "0149", "0192", "0193"],
+};
+const TOGO_NETWORK_PREFIXES = {
+  togocel: ["70", "71", "72", "73", "90", "91", "92", "93"],
+  moov_tg: ["78", "79", "96", "97", "98", "99"],
+};
+
+function detectMobileMoneyMethod(countryCode, phone, methods) {
+  const prefixes = countryCode === "BJ" ? BENIN_NETWORK_PREFIXES : countryCode === "TG" ? TOGO_NETWORK_PREFIXES : null;
+  if (!prefixes) {
+    const mobileMethods = methods.filter((method) => method.kind === "mobile_money");
+    return mobileMethods.length === 1 ? mobileMethods[0] : null;
+  }
+  const prefixLength = countryCode === "BJ" ? 4 : 2;
+  if (phone.length < prefixLength) return null;
+  const prefix = phone.slice(0, prefixLength);
+  const methodId = Object.entries(prefixes).find(([, assignedPrefixes]) => assignedPrefixes.includes(prefix))?.[0];
+  return methods.find((method) => method.id === methodId) || null;
+}
 const BRAND_ASSETS = {
   mtn_open: "/images/payments/mtn.png",
   mtn_ci: "/images/payments/mtn.png",
@@ -111,6 +133,7 @@ export default function PaymentPage() {
   const mobileMoneyMethods = availableMethods.filter((method) => method.kind === "mobile_money");
   const cardMethod = availableMethods.find((method) => method.kind === "hosted_card");
   const selectedMethodDetails = availableMethods.find((method) => method.id === selectedMethod);
+  const detectedMethod = detectMobileMoneyMethod(countryCode, phone, mobileMoneyMethods);
   const normalizedPhone = phone.replace(/\D/g, "");
   const phoneValid = Boolean(selectedCountry && normalizedPhone.length === selectedCountry.phoneLength);
   const busy = WAITING_STATES.includes(paymentState.status);
@@ -185,6 +208,13 @@ export default function PaymentPage() {
       setSelectedMethod(availableMethods[0]?.id || "");
     }
   }, [availableMethods, selectedMethodDetails]);
+
+  useEffect(() => {
+    if (detectedMethod && selectedMethod !== detectedMethod.id) {
+      setSelectedMethod(detectedMethod.id);
+      setError("");
+    }
+  }, [detectedMethod, selectedMethod]);
 
   const startPayment = async () => {
     if (!orderRef || !selectedCountry || !selectedMethodDetails || !phoneValid || submitting || busy) return;
@@ -324,6 +354,7 @@ export default function PaymentPage() {
                   {mobileMoneyMethods.map((method) => <option className="bg-[#15191f]" key={method.id} value={method.id}>{method.label}</option>)}
                 </select>
                 <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/70" aria-hidden="true" />
+                <p className="mt-1 text-[10px] leading-4 text-white/60">{detectedMethod ? `Réseau détecté : ${detectedMethod.label}.` : "Saisis ton numéro pour détecter le réseau."} Tu peux le modifier si ce numéro utilise un autre opérateur.</p>
               </div>
             )}
 
