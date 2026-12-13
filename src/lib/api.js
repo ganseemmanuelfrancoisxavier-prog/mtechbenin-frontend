@@ -94,10 +94,10 @@ export const ordersApi = {
 // ── Paiements MTECH PAY ───────────────────────────────────────────────────────
 export const paymentsApi = {
   getMethods: () => apiFetch("/api/payments/methods"),
-  startCheckout: (orderRef, method) =>
+  startCheckout: (orderRef, method, country, phone) =>
     apiFetch("/api/payments/checkout", {
       method: "POST",
-      body: JSON.stringify({ orderRef, method }),
+      body: JSON.stringify({ orderRef, method, country, phone }),
     }),
   getCheckoutStatus: (orderRef) =>
     apiFetch(`/api/payments/status/${encodeURIComponent(orderRef)}`),

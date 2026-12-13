@@ -5,23 +5,18 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowRight,
-  MapPin,
   Check,
-  Clipboard,
+  MapPin,
   ShoppingBag,
   Tag,
   ChevronDown,
   Gift,
   Truck,
   Info,
-  Lock,
-  Smartphone,
-  CreditCard,
 } from "lucide-react";
 import useCartStore from "@/store/cartStore";
 import useSettingsStore from "@/store/settingsStore";
-import useOrderStore from "@/store/orderStore";
-import { ordersApi, paymentsApi } from "@/lib/api";
+import { ordersApi } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import dynamic from "next/dynamic";
 
@@ -43,10 +38,7 @@ const countryCodes = [
   { code: "+1", flag: "🇺🇸", name: "USA / Canada", country: "US" },
 ];
 
-const steps = [
-  { id: 1, label: "Paiement" },
-  { id: 2, label: "Confirmation" },
-];
+const steps = [{ id: 1, label: "Livraison" }, { id: 2, label: "Paiement" }];
 
 const slots = [
   "Matin (8h - 12h)",
@@ -76,9 +68,7 @@ export default function CheckoutPage() {
     getFinalPrice,
     getDiscountAmount,
     appliedCoupon: cartAppliedCoupon,
-    clearCart,
     directCheckoutItem,
-    clearDirectCheckout,
   } = useCartStore();
   const [checkoutMode, setCheckoutMode] = useState(null);
   const isRenewalCheckout = checkoutMode === "renewal";
@@ -95,50 +85,17 @@ export default function CheckoutPage() {
     paymentFeePercent,
   } = useSettingsStore();
 
-  const { addOrder } = useOrderStore();
   const router = useRouter();
-  const [step, setStep] = useState(1);
-  const confirmationVideoRef = useRef(null);
+  const step = 1;
 
   useEffect(() => {
     const flow = new URLSearchParams(window.location.search).get("flow");
     setCheckoutMode(flow === "renewal" ? "renewal" : "cart");
   }, []);
 
-  useEffect(() => {
-    if (step !== 2) return;
-
-    const video = confirmationVideoRef.current;
-    if (!video) return;
-
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-
-    const playVideo = () => {
-      const playRequest = video.play();
-      if (playRequest && typeof playRequest.catch === "function") {
-        playRequest.catch(() => {});
-      }
-    };
-
-    playVideo();
-    video.addEventListener("loadeddata", playVideo);
-    video.addEventListener("canplay", playVideo);
-
-    return () => {
-      video.removeEventListener("loadeddata", playVideo);
-      video.removeEventListener("canplay", playVideo);
-    };
-  }, [step]);
   const [coords, setCoords] = useState({ lat: 6.3654, lng: 2.4183 });
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
-  const [paymentMethods, setPaymentMethods] = useState([]);
-  const [selectedMethod, setSelectedMethod] = useState("");
-  const [paymentState, setPaymentState] = useState({ status: "IDLE" });
-  const [paymentError, setPaymentError] = useState("");
   const orderSentRef = useRef(false);
-  const successHandledRef = useRef(false);
   // Verrou synchrone (ref, pas un state — un double-clic déclenche deux appels
   // avant qu'un setState n'ait eu le temps de re-render) contre la double
   // soumission de commande.
@@ -168,81 +125,9 @@ export default function CheckoutPage() {
   // (`Math.random()` sur 5 chiffres) était devinable et entrait en collision.
   // `refCommandeRef` porte la valeur qui fait foi — l'état ne sert qu'à
   // l'affichage, et un setState n'est pas lisible dans le même tour de boucle.
-  const [orderRef, setOrderRef] = useState("");
   const [renewalCheck, setRenewalCheck] = useState(null);
   const [checkingRenewal, setCheckingRenewal] = useState(false);
   const refCommandeRef = useRef("");
-
-  useEffect(() => {
-    let active = true;
-    paymentsApi.getMethods()
-      .then(({ methods = [] }) => {
-        if (!active) return;
-        setPaymentMethods(methods);
-        setSelectedMethod(methods[0]?.id || "");
-      })
-      .catch(() => { if (active) setPaymentMethods([]); });
-    return () => { active = false; };
-  }, []);
-
-  useEffect(() => {
-    const returnedOrderRef = new URLSearchParams(window.location.search).get("orderRef");
-    if (!returnedOrderRef) return;
-    refCommandeRef.current = returnedOrderRef;
-    setOrderRef(returnedOrderRef);
-    orderSentRef.current = true;
-    setPaymentState({ status: "PENDING" });
-  }, []);
-
-  useEffect(() => {
-    if (!orderRef || !["PENDING", "VERIFYING"].includes(paymentState.status)) return;
-    let active = true;
-    let timer;
-    const pollStatus = async () => {
-      try {
-        const result = await paymentsApi.getCheckoutStatus(orderRef);
-        if (!active) return;
-        setPaymentState(result);
-        if (result.status === "CONFIRMED" && !successHandledRef.current) {
-          successHandledRef.current = true;
-          const detail = await ordersApi.getByRef(orderRef).catch(() => null);
-          if (!active) return;
-          const order = detail?.order;
-          addOrder({
-            id: orderRef,
-            client: { name: order?.guestName || renewalCheck?.customerName || form.firstName, phone: order?.guestWhatsapp || fullWhatsapp },
-            items: (order?.items || items).map((item) => ({ name: item.productName || item.name, qty: item.quantity || item.qty, price: item.unitPrice || item.price })),
-            total: order?.total || grandTotal,
-            status: "confirmed",
-            paymentMethod: result.method || selectedMethod,
-            paymentStatus: "paid",
-            address: [form.neighborhood, form.city].filter(Boolean).join(", "),
-            note: form.instructions || "",
-            date: new Date().toISOString(),
-            email: form.email || "",
-            slot: form.slot,
-            isGift: form.isGift,
-            giftName: form.giftName || "",
-            giftWhatsapp: form.isGift ? fullGiftWhatsapp : "",
-            coords: form.showMap ? coords : null,
-            couponCode: appliedCoupon?.code || null,
-            renewalReference: renewalCheck?.eligible ? form.renewalReference.trim().toUpperCase() : null,
-            discount,
-            deliveryFee,
-            feeAmount,
-          });
-          if (isRenewalCheckout) clearDirectCheckout(); else clearCart();
-          setStep(2);
-        }
-        if (["FAILED", "REFUNDED"].includes(result.status)) setPaymentError("Le paiement n’a pas été confirmé. Vous pouvez réessayer.");
-      } catch {
-        if (active) setPaymentState({ status: "VERIFYING" });
-      }
-      if (active) timer = setTimeout(pollStatus, 5000);
-    };
-    pollStatus();
-    return () => { active = false; clearTimeout(timer); };
-  }, [orderRef, paymentState.status]);
 
   const updateForm = (key, value) =>
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -299,7 +184,7 @@ export default function CheckoutPage() {
     </div>
   );
 
-  // ── Crée la commande puis démarre le moyen choisi côté serveur ────────────
+  // ── Crée la commande puis ouvre la page de paiement dédiée ───────────────
   const verifyRenewal = async () => {
     const reference = form.renewalReference.trim().toUpperCase();
     if (!reference) return;
@@ -316,15 +201,9 @@ export default function CheckoutPage() {
   };
 
   const handlePayment = async () => {
-    if (!selectedMethod) {
-      setPaymentError("Aucun moyen de paiement n’est disponible pour le moment.");
-      return;
-    }
-
     if (submittingRef.current) return; // double-clic ignoré
     submittingRef.current = true;
     setIsSubmittingOrder(true);
-    setPaymentError("");
 
     // Crée l'ordre en statut PENDING avant le paiement pour que le webhook
     // FedaPay puisse le retrouver et le confirmer après vérification serveur.
@@ -372,7 +251,6 @@ export default function CheckoutPage() {
           return;
         }
         refCommandeRef.current = reference;
-        setOrderRef(reference);
         orderSentRef.current = true;
       } catch (err) {
         console.error("❌ Erreur création commande", err.message);
@@ -391,22 +269,9 @@ export default function CheckoutPage() {
       }
     }
 
-    try {
-      const result = await paymentsApi.startCheckout(refCommandeRef.current, selectedMethod);
-      setPaymentState(result);
-      if (result.checkoutUrl) {
-        window.location.assign(result.checkoutUrl);
-        return;
-      }
-      if (["FAILED", "REFUNDED"].includes(result.status)) {
-        setPaymentError("Le paiement n’a pas été confirmé. Vous pouvez réessayer.");
-      }
-    } catch (err) {
-      setPaymentError(err?.data?.error || "Impossible de démarrer le paiement. Réessayez.");
-    } finally {
-      submittingRef.current = false;
-      setIsSubmittingOrder(false);
-    }
+    router.push(`/paiement?orderRef=${encodeURIComponent(refCommandeRef.current)}`);
+    submittingRef.current = false;
+    setIsSubmittingOrder(false);
   };
 
   if (items.length === 0 && step !== 2) {
@@ -790,48 +655,9 @@ export default function CheckoutPage() {
                   </div>
                 )}
 
-                <section className="rounded-3xl bg-[#101310] p-5 text-white shadow-[0_16px_40px_rgba(0,0,0,0.16)]">
-                  <div className="mb-4 flex items-start justify-between gap-3">
-                    <div>
-                      <h2 className="text-[15px] font-semibold">Choisissez votre moyen de paiement</h2>
-                      <p className="mt-1 text-[11px] leading-relaxed text-white/60">Vous ne serez débité qu’après confirmation du paiement.</p>
-                    </div>
-                    <Lock className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
-                  </div>
-                  {paymentMethods.length ? (
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                      {paymentMethods.map((method) => {
-                        const Icon = method.kind === "hosted_card" ? CreditCard : Smartphone;
-                        const selected = selectedMethod === method.id;
-                        return (
-                          <button
-                            key={method.id}
-                            type="button"
-                            onClick={() => setSelectedMethod(method.id)}
-                            aria-pressed={selected}
-                            className={`flex min-h-[60px] items-center gap-2 rounded-2xl border px-3 py-2.5 text-left transition-colors ${selected ? "border-emerald-300 bg-emerald-400/15" : "border-white/15 bg-white/[0.04] hover:bg-white/[0.09]"}`}
-                          >
-                            <Icon className={`h-4 w-4 shrink-0 ${selected ? "text-emerald-300" : "text-white/70"}`} aria-hidden="true" />
-                            <span className="text-[11px] font-medium leading-tight">{method.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <p className="rounded-2xl border border-amber-200/20 bg-amber-100/5 px-3 py-2.5 text-[12px] text-amber-100/80">Aucun moyen de paiement n’est encore activé. Réessayez plus tard.</p>
-                  )}
-                  {paymentError && <p role="alert" className="mt-3 text-[12px] text-rose-200">{paymentError}</p>}
-                  {["PENDING", "VERIFYING"].includes(paymentState.status) && (
-                    <p className="mt-3 rounded-2xl bg-white/[0.06] px-3 py-2.5 text-[12px] text-white/80" aria-live="polite">
-                      {paymentState.status === "VERIFYING" ? "Nous vérifions votre paiement…" : "Demande envoyée. Confirmez le paiement sur votre téléphone ou dans la page sécurisée ouverte."}
-                    </p>
-                  )}
-                  <p className="mt-4 flex items-center justify-center gap-1.5 text-[10px] text-white/50"><Lock className="h-3 w-3" aria-hidden="true" /> Paiement sécurisé et chiffré</p>
-                </section>
-
                 <button
                   onClick={handlePayment}
-                  disabled={!step1Valid || !selectedMethod || isSubmittingOrder || ["PENDING", "VERIFYING"].includes(paymentState.status) || (isRenewalCheckout && !renewalCheck?.eligible)}
+                  disabled={!step1Valid || isSubmittingOrder || (isRenewalCheckout && !renewalCheck?.eligible)}
                   className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-[14px] font-semibold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
                   style={{
                     background: step1Valid
@@ -845,55 +671,11 @@ export default function CheckoutPage() {
                       : "none",
                   }}
                 >
-                  {isSubmittingOrder ? "Préparation du paiement…" : ["PENDING", "VERIFYING"].includes(paymentState.status) ? "Vérification en cours…" : <>Payer {formatPrice(grandTotal)} <ArrowRight className="w-4 h-4" /></>}
+                  {isSubmittingOrder ? "Préparation de la commande…" : <>Continuer vers le paiement <ArrowRight className="w-4 h-4" /></>}
                 </button>
               </>
             )}
 
-            {/* ═══════ CONFIRMATION ═══════ */}
-            {step === 2 && (
-              <main className="fixed inset-0 z-40 overflow-hidden bg-white text-black">
-                <div className="absolute inset-x-0 top-[12%] flex justify-center" aria-hidden="true">
-                  <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-black/[0.025] shadow-[0_0_0_14px_rgba(0,0,0,0.02)]">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-[15px] bg-black shadow-[0_8px_22px_rgba(0,0,0,0.2)]">
-                      <Check className="h-7 w-7 text-white" strokeWidth={3} />
-                    </span>
-                  </span>
-                </div>
-                <section className="absolute inset-x-0 top-[21%] px-5 text-center">
-                  <h1 className="font-display text-[28px] font-bold leading-tight tracking-tight text-black">
-                    Commande confirmée !
-                  </h1>
-                  <p className="mx-auto mt-2 max-w-[350px] text-[15px] leading-[1.4] text-black/60">
-                    Merci {renewalCheck?.customerName || form.firstName.trim()} — vous recevrez une confirmation par e-mail et WhatsApp.
-                  </p>
-                </section>
-                <div className="absolute left-1/2 top-[35%] aspect-[9/4] w-full max-w-[720px] -translate-x-1/2 overflow-hidden">
-                  <video
-                    ref={confirmationVideoRef}
-                    src="/confirmation-screen-reference.MP4"
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="auto"
-                    className="h-full w-full object-cover object-[center_54%]"
-                    aria-label="Animation de confirmation"
-                  />
-                </div>
-                <section className="absolute left-1/2 top-[70%] flex min-h-[60px] w-[80vw] max-w-[420px] -translate-x-1/2 items-center gap-4 rounded-[22px] border border-[#eeeeee] bg-white px-4 py-3 text-left shadow-[0_8px_22px_rgba(0,0,0,0.05)]">
-                  <Clipboard className="h-10 w-10 shrink-0 text-[#4a4a4a]" strokeWidth={1.8} aria-hidden="true" />
-                  <div className="min-w-0">
-                    <p className="text-[8px] font-semibold uppercase tracking-[0.13em] text-black/60">
-                      Référence de commande
-                    </p>
-                    <p className="mt-0.5 break-all text-[16px] font-bold tracking-tight text-black">
-                      {orderRef}
-                    </p>
-                  </div>
-                </section>
-              </main>
-            )}
           </div>
 
           {/* ── Récapitulatif sticky ─────────────────────────────────────── */}
