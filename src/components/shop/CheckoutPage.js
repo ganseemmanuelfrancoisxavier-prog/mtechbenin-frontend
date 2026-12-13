@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -170,6 +171,7 @@ export default function CheckoutPage() {
   const DialCodeSelect = ({ value, onChange }) => (
     <div className="relative flex-shrink-0">
       <select
+        aria-label="Choisir l’indicatif du numéro WhatsApp"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="appearance-none bg-black/[0.03] text-apple-black text-[13px] rounded-2xl pl-3 pr-7 py-3 border border-black/[0.07] focus:outline-none focus:border-black/20 transition-all duration-200 cursor-pointer h-full"
@@ -392,7 +394,7 @@ export default function CheckoutPage() {
                     </Field>
                   )}
                   {!isRenewalCheckout && (
-                    <Field label="Numéro WhatsApp" required hint="— sans le 01 si votre numéro n’en dispose pas">
+                    <Field label={<span className="inline-flex items-center gap-1.5"><Image src="/images/payments/whatsapp-icon.jpg" width={18} height={18} alt="" className="h-[18px] w-[18px] object-contain" />Numéro WhatsApp</span>} required hint="— sans le 01 si votre numéro n’en dispose pas">
                       <div className="flex gap-2">
                         <DialCodeSelect
                           value={form.dialCode}
