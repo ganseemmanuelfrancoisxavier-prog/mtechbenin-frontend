@@ -265,49 +265,47 @@ export default function PaymentPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#080b10] px-3 pb-7 pt-[78px] text-white sm:px-5 sm:pb-8 sm:pt-20">
+    <main className="min-h-screen bg-white px-3 pb-7 pt-[78px] text-neutral-950 sm:px-5 sm:pb-8 sm:pt-20">
       <div className="mx-auto max-w-[410px]">
-        <button onClick={() => router.back()} className="mb-3 inline-flex min-h-8 items-center gap-1.5 text-sm font-medium text-white transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+        <button onClick={() => router.back()} className="mb-3 inline-flex min-h-8 items-center gap-1.5 text-sm font-medium text-neutral-700 transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
           <ArrowLeft className="h-4 w-4" /> Retour à la commande
         </button>
 
-        <section className="rounded-2xl border border-white/20 bg-gradient-to-br from-[#11161d] to-[#0e1218] p-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.2)] sm:p-4">
+        <section className="rounded-2xl border border-neutral-200 bg-white p-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.06)] sm:p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold tracking-wide text-emerald-400">MTECH PAY</p>
-              <h1 className="mt-3 text-xl font-bold leading-tight tracking-tight sm:text-2xl">Paiement sécurisé</h1>
-              <p className="mt-1.5 text-xs leading-[1.15rem] text-white/75 sm:text-sm">Choisis ton pays, ton moyen de paiement et le numéro associé à ton compte mobile money.</p>
+              <p className="text-sm font-bold tracking-wide text-emerald-700">MTECH PAY</p>
+              <h1 className="mt-3 text-xl font-bold leading-tight tracking-tight text-neutral-950 sm:text-2xl">Paiement sécurisé</h1>
+              <p className="mt-1.5 text-xs leading-[1.15rem] text-neutral-600 sm:text-sm">Choisis ton pays, ton moyen de paiement et le numéro associé à ton compte mobile money.</p>
             </div>
-            <Lock className="mt-1 h-4 w-4 shrink-0 text-emerald-400" strokeWidth={2.5} aria-hidden="true" />
+            <Lock className="mt-1 h-5 w-5 shrink-0 text-emerald-700" strokeWidth={2.5} aria-hidden="true" />
           </div>
         </section>
 
-        {countries.length === 0 && <p className="mt-4 rounded-xl border border-amber-200/20 bg-amber-100/5 p-3 text-xs text-amber-100">Aucun moyen de paiement n’est activé actuellement.</p>}
+        {countries.length === 0 && <p className="mt-4 rounded-xl border border-amber-200/20 bg-amber-100/5 p-3 text-xs text-amber-800">Aucun moyen de paiement n’est activé actuellement.</p>}
 
         {selectedCountry && (
           <section className="mt-4">
-            <label htmlFor="payment-country" className="mb-1.5 block text-xs font-medium text-white sm:text-sm">Pays du compte de paiement</label>
-            <div className="relative h-10 overflow-hidden rounded-lg border border-white/20 bg-[#15191f]">
-              <select
-                id="payment-country"
-                aria-label="Pays du compte de paiement"
-                value={selectedCountry.code}
-                onChange={(event) => { setCountryCode(event.target.value); setPhone(""); setError(""); }}
-                className="h-full w-full appearance-none bg-transparent pl-3 pr-9 text-sm text-white outline-none focus:border-emerald-400"
-              >
-                {countries.map((country) => <option className="bg-[#15191f]" key={country.code} value={country.code}>{country.flag}  {country.name} ({country.dialCode})</option>)}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/80" aria-hidden="true" />
-            </div>
-
-            <label htmlFor="payment-phone" className="mb-1.5 mt-3 block text-xs font-medium text-white sm:text-sm">Numéro qui recevra la demande de paiement</label>
-            <div className="flex min-h-[50px] overflow-hidden rounded-lg border border-white/20 bg-[#15191f] transition-colors focus-within:border-emerald-400">
-              <div className="relative flex shrink-0 items-center gap-1 border-r border-white/15 px-2 sm:px-2.5">
-                <span className="text-base" aria-hidden="true">{selectedCountry.flag}</span>
-                <span className="text-sm font-semibold text-white sm:text-base">{selectedCountry.dialCode}</span>
+            <label htmlFor="payment-phone" className="mb-1.5 block text-xs font-medium text-neutral-800 sm:text-sm">Numéro qui recevra la demande de paiement</label>
+            <div className="flex min-h-[50px] overflow-hidden rounded-lg border border-neutral-300 bg-neutral-50 transition-colors focus-within:border-emerald-600">
+              <div className="relative flex shrink-0 items-center border-r border-neutral-300">
+                <span className="flex items-center gap-1.5 px-2.5 text-sm font-semibold text-neutral-900 sm:px-3">
+                  <span aria-hidden="true">{selectedCountry.flag}</span>
+                  <span>{selectedCountry.dialCode}</span>
+                  <ChevronDown className="h-3.5 w-3.5 text-neutral-500" aria-hidden="true" />
+                </span>
+                <select
+                  id="payment-country"
+                  aria-label="Choisir le pays et l’indicatif téléphonique"
+                  value={selectedCountry.code}
+                  onChange={(event) => { setCountryCode(event.target.value); setPhone(""); setError(""); }}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                >
+                  {countries.map((country) => <option key={country.code} value={country.code}>{country.flag}  {country.name} ({country.dialCode})</option>)}
+                </select>
               </div>
               <div className="min-w-0 flex-1 px-2.5 py-1.5 sm:px-3">
-                <label htmlFor="payment-phone" className="block text-[10px] text-white/60 sm:text-[11px]">Votre numéro ({selectedCountry.phoneLength} chiffres)</label>
+                <label htmlFor="payment-phone" className="block text-[10px] text-neutral-500 sm:text-[11px]">Votre numéro ({selectedCountry.phoneLength} chiffres)</label>
                 <input
                   id="payment-phone"
                   type="tel"
@@ -315,13 +313,13 @@ export default function PaymentPage() {
                   autoComplete="tel-national"
                   value={phone}
                   onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, selectedCountry.phoneLength))}
-                  placeholder={selectedCountry.code === "BJ" ? "97 00 00 00" : "00 00 00 00"}
-                  className="mt-0.5 w-full bg-transparent text-sm font-medium text-white outline-none placeholder:text-white sm:text-base"
+                  placeholder={selectedCountry.code === "BJ" ? "01 42 12 34 56" : "00 00 00 00"}
+                  className="mt-0.5 w-full bg-transparent text-sm font-medium text-neutral-950 outline-none placeholder:text-neutral-400 sm:text-base"
                   aria-describedby="payment-phone-help"
                 />
               </div>
             </div>
-            <p id="payment-phone-help" className="mt-1 text-[10px] leading-4 text-white/65 sm:text-[11px]">Entrez le numéro relié au compte de paiement. Mtechpay enverra une demande à valider sur ce téléphone.</p>
+            <p id="payment-phone-help" className="mt-1 text-[10px] leading-4 text-neutral-600 sm:text-[11px]">Le numéro doit être relié à un compte de paiement Mobile Money.</p>
           </section>
         )}
 
@@ -329,37 +327,22 @@ export default function PaymentPage() {
           <legend className="mb-2 text-xs font-medium text-white sm:text-sm">Moyen de paiement</legend>
           <div className="space-y-2">
             {mobileMoneyMethods.length > 0 && (
-              <div className={`flex min-h-[58px] items-center gap-1 rounded-lg border px-2 py-1.5 transition-colors sm:gap-2 sm:px-2.5 ${selectedMethodDetails?.kind === "mobile_money" ? "border-emerald-400 bg-emerald-500/[0.08]" : "border-white/15 bg-white/[0.035]"}`}>
+              <div className={`flex min-h-[58px] items-center gap-1 rounded-lg border px-2 py-1.5 transition-colors sm:gap-2 sm:px-2.5 ${selectedMethodDetails?.kind === "mobile_money" ? "border-emerald-600 bg-emerald-50" : "border-neutral-200 bg-white"}`}>
                 <button type="button" aria-pressed={selectedMethodDetails?.kind === "mobile_money"} onClick={() => { setSelectedMethod(mobileMoneyMethods[0].id); setError(""); }} className="flex min-h-10 min-w-0 flex-1 items-center gap-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:gap-2">
-                  <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${selectedMethodDetails?.kind === "mobile_money" ? "border-emerald-400" : "border-white/40"}`}><span className={`h-2 w-2 rounded-full ${selectedMethodDetails?.kind === "mobile_money" ? "bg-emerald-400" : ""}`} /></span>
-                  <Smartphone className="h-5 w-5 shrink-0 text-white" strokeWidth={1.6} aria-hidden="true" />
-                  <span className="min-w-0"><span className="block text-xs font-semibold text-white sm:text-sm">Mobile Money</span><span className="mt-0.5 block truncate text-[10px] text-white/65 sm:text-xs">{mobileMoneyMethods.map((method) => method.label.replace(/ (Mobile Money|Money|Cash)$/, "")).join(", ")}</span></span>
+                  <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${selectedMethodDetails?.kind === "mobile_money" ? "border-emerald-400" : "border-neutral-400"}`}><span className={`h-2 w-2 rounded-full ${selectedMethodDetails?.kind === "mobile_money" ? "bg-emerald-400" : ""}`} /></span>
+                  <Smartphone className="h-5 w-5 shrink-0 text-neutral-800" strokeWidth={1.6} aria-hidden="true" />
+                  <span className="min-w-0"><span className="block text-xs font-semibold text-neutral-950 sm:text-sm">Mobile Money</span><span className="mt-0.5 block truncate text-[10px] text-neutral-600 sm:text-xs">{mobileMoneyMethods.map((method) => method.label.replace(/ (Mobile Money|Money|Cash)$/, "")).join(", ")}</span></span>
                 </button>
                 <div className="flex max-w-[44%] flex-wrap items-center justify-end gap-0.5 sm:gap-1" role="img" aria-label="Réseaux mobiles disponibles">
                   {mobileMoneyMethods.map((method) => <BrandMark key={method.id} method={method} compact />)}
                 </div>
-                {selectedMethodDetails?.kind === "mobile_money" && <Check className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />}
+                {selectedMethodDetails?.kind === "mobile_money" && <Check className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />}
               </div>
             )}
 
-            {selectedMethodDetails?.kind === "mobile_money" && mobileMoneyMethods.length > 1 && (
-              <div className="relative">
-                <label htmlFor="payment-operator" className="sr-only">Choisir le réseau Mobile Money</label>
-                <select
-                  id="payment-operator"
-                  value={selectedMethod}
-                  onChange={(event) => { setSelectedMethod(event.target.value); setError(""); }}
-                  className="h-9 w-full appearance-none rounded-lg border border-white/15 bg-[#15191f] pl-3 pr-9 text-xs font-medium text-white outline-none focus:border-emerald-400"
-                >
-                  {mobileMoneyMethods.map((method) => <option className="bg-[#15191f]" key={method.id} value={method.id}>{method.label}</option>)}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/70" aria-hidden="true" />
-                <p className="mt-1 text-[10px] leading-4 text-white/60">{detectedMethod ? `Réseau détecté : ${detectedMethod.label}.` : "Saisis ton numéro pour détecter le réseau."} Tu peux le modifier si ce numéro utilise un autre opérateur.</p>
-              </div>
-            )}
 
             {cardMethod && (
-              <button type="button" aria-pressed={selectedMethod === cardMethod.id} onClick={() => { setSelectedMethod(cardMethod.id); setError(""); }} className={`flex min-h-[58px] w-full items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left transition-colors sm:gap-2 sm:px-2.5 ${selectedMethod === cardMethod.id ? "border-emerald-400 bg-emerald-500/[0.08]" : "border-white/15 bg-white/[0.035] hover:bg-white/[0.07]"}`}>
+              <button type="button" aria-pressed={selectedMethod === cardMethod.id} onClick={() => { setSelectedMethod(cardMethod.id); setError(""); }} className={`flex min-h-[58px] w-full items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left transition-colors sm:gap-2 sm:px-2.5 ${selectedMethod === cardMethod.id ? "border-emerald-600 bg-emerald-50" : "border-neutral-200 bg-white hover:bg-neutral-50"}`}>
                 <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${selectedMethod === cardMethod.id ? "border-emerald-400" : "border-white/40"}`}><span className={`h-2 w-2 rounded-full ${selectedMethod === cardMethod.id ? "bg-emerald-400" : ""}`} /></span>
                 <CreditCard className="h-5 w-5 shrink-0 text-white" strokeWidth={1.6} aria-hidden="true" />
                 <span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-white sm:text-sm">Carte bancaire</span><span className="mt-0.5 block text-[10px] text-white/65 sm:text-xs">Visa, Mastercard</span></span>
@@ -371,19 +354,19 @@ export default function PaymentPage() {
         </fieldset>
 
         {error && <p role="alert" className="mt-4 rounded-lg bg-rose-500/10 px-3 py-2.5 text-xs text-rose-200">{error}</p>}
-        {busy && <p aria-live="polite" className="mt-4 rounded-lg bg-white/[0.06] px-3 py-2.5 text-xs text-white/75">{paymentState.status === "VERIFYING" ? "Nous vérifions ton paiement…" : "Demande envoyée. Valide le paiement sur le téléphone indiqué."}</p>}
+        {busy && <p aria-live="polite" className="mt-4 rounded-lg bg-neutral-100 px-3 py-2.5 text-xs text-neutral-700">{paymentState.status === "VERIFYING" ? "Nous vérifions ton paiement…" : "Demande envoyée. Valide le paiement sur le téléphone indiqué."}</p>}
 
-        <div className="mt-4 border-t border-white/25 pt-3">
-          <div className="flex items-center justify-between gap-3 text-xs text-white sm:text-sm"><span>Montant à payer :</span><strong className="text-base font-bold text-white sm:text-lg">{formatPrice(order?.total || 0)}</strong></div>
+        <div className="mt-4 border-t border-neutral-200 pt-3">
+          <div className="flex items-center justify-between gap-3 text-xs text-neutral-800 sm:text-sm"><span>Montant à payer :</span><strong className="text-base font-bold text-neutral-950 sm:text-lg">{formatPrice(order?.total || 0)}</strong></div>
           <button
             type="button"
             onClick={startPayment}
             disabled={!order || !selectedCountry || !selectedMethodDetails || !phoneValid || submitting || busy}
-            className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-emerald-700 to-green-600 px-3 py-2.5 text-sm font-bold text-white shadow-[0_8px_28px_rgba(0,180,75,0.18)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-45"
+            className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-emerald-700 to-green-600 px-3 py-2.5 text-sm font-bold text-white shadow-[0_8px_28px_rgba(0,180,75,0.18)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:cursor-not-allowed disabled:opacity-45"
           >
-            {submitting ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Préparation…</> : busy ? "Vérification en cours…" : <><Lock className="h-4 w-4" strokeWidth={2.4} /> Payer avec Mtechpay</>}
+            {submitting ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Préparation…</> : busy ? "Vérification en cours…" : "Payer"}
           </button>
-          <p className="mt-3 text-center text-[10px] text-white/65">Paiement traité de manière sécurisée par Mtechpay.</p>
+          <p className="mt-3 text-center text-[10px] text-neutral-600">Paiement traité de manière sécurisée par Mtechpay.</p>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5" aria-label="Moyens de paiement disponibles">
             {mobileMoneyMethods.map((method) => <BrandMark key={method.id} method={method} compact />)}
             {cardMethod && <BrandMark method={cardMethod} compact />}
