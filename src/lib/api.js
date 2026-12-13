@@ -91,6 +91,18 @@ export const ordersApi = {
     }),
 };
 
+// ── Paiements MTECH PAY ───────────────────────────────────────────────────────
+export const paymentsApi = {
+  getMethods: () => apiFetch("/api/payments/methods"),
+  startCheckout: (orderRef, method) =>
+    apiFetch("/api/payments/checkout", {
+      method: "POST",
+      body: JSON.stringify({ orderRef, method }),
+    }),
+  getCheckoutStatus: (orderRef) =>
+    apiFetch(`/api/payments/status/${encodeURIComponent(orderRef)}`),
+};
+
 // ── Coupons ───────────────────────────────────────────────────────────────────
 export const couponsApi = {
   validate: (code, cartTotal) =>

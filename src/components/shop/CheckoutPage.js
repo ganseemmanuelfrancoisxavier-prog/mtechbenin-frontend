@@ -3,7 +3,6 @@
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Script from "next/script";
 import {
   ArrowRight,
   MapPin,
@@ -15,11 +14,14 @@ import {
   Gift,
   Truck,
   Info,
+  Lock,
+  Smartphone,
+  CreditCard,
 } from "lucide-react";
 import useCartStore from "@/store/cartStore";
 import useSettingsStore from "@/store/settingsStore";
 import useOrderStore from "@/store/orderStore";
-import { ordersApi } from "@/lib/api";
+import { ordersApi, paymentsApi } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import dynamic from "next/dynamic";
 
@@ -68,18 +70,6 @@ function Field({ label, required, children, hint }) {
 const inputClass =
   "w-full bg-black/[0.03] text-apple-black text-[14px] placeholder-apple-mid/50 rounded-2xl px-4 py-3 border border-black/[0.07] focus:outline-none focus:border-black/20 focus:bg-white focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)] transition-all duration-200";
 
-// ── Parse "Jean Kouassi" → { firstname: "Jean", lastname: "Kouassi" } ─────────
-function parseName(fullName) {
-  const parts = fullName.trim().split(/\s+/);
-  if (parts.length === 1) return { firstname: parts[0], lastname: parts[0] };
-  return { firstname: parts[0], lastname: parts.slice(1).join(" ") };
-}
-
-// ── Récupère le code pays ISO depuis l'indicatif ──────────────────────────────
-function getCountryCode(dialCode) {
-  return countryCodes.find((c) => c.code === dialCode)?.country || "BJ";
-}
-
 export default function CheckoutPage() {
   const {
     items: cartItems,
@@ -102,8 +92,6 @@ export default function CheckoutPage() {
   const {
     getZoneByCity,
     getActiveCities,
-    fedapayPublicKey,
-    fedapayEnv,
     paymentFeePercent,
   } = useSettingsStore();
 
@@ -144,10 +132,13 @@ export default function CheckoutPage() {
     };
   }, [step]);
   const [coords, setCoords] = useState({ lat: 6.3654, lng: 2.4183 });
-  const [fedapayReady, setFedapayReady] = useState(false);
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
-  const widgetRef = useRef(null);
+  const [paymentMethods, setPaymentMethods] = useState([]);
+  const [selectedMethod, setSelectedMethod] = useState("");
+  const [paymentState, setPaymentState] = useState({ status: "IDLE" });
+  const [paymentError, setPaymentError] = useState("");
   const orderSentRef = useRef(false);
+  const successHandledRef = useRef(false);
   // Verrou synchrone (ref, pas un state — un double-clic déclenche deux appels
   // avant qu'un setState n'ait eu le temps de re-render) contre la double
   // soumission de commande.
@@ -182,6 +173,77 @@ export default function CheckoutPage() {
   const [checkingRenewal, setCheckingRenewal] = useState(false);
   const refCommandeRef = useRef("");
 
+  useEffect(() => {
+    let active = true;
+    paymentsApi.getMethods()
+      .then(({ methods = [] }) => {
+        if (!active) return;
+        setPaymentMethods(methods);
+        setSelectedMethod(methods[0]?.id || "");
+      })
+      .catch(() => { if (active) setPaymentMethods([]); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const returnedOrderRef = new URLSearchParams(window.location.search).get("orderRef");
+    if (!returnedOrderRef) return;
+    refCommandeRef.current = returnedOrderRef;
+    setOrderRef(returnedOrderRef);
+    orderSentRef.current = true;
+    setPaymentState({ status: "PENDING" });
+  }, []);
+
+  useEffect(() => {
+    if (!orderRef || !["PENDING", "VERIFYING"].includes(paymentState.status)) return;
+    let active = true;
+    let timer;
+    const pollStatus = async () => {
+      try {
+        const result = await paymentsApi.getCheckoutStatus(orderRef);
+        if (!active) return;
+        setPaymentState(result);
+        if (result.status === "CONFIRMED" && !successHandledRef.current) {
+          successHandledRef.current = true;
+          const detail = await ordersApi.getByRef(orderRef).catch(() => null);
+          if (!active) return;
+          const order = detail?.order;
+          addOrder({
+            id: orderRef,
+            client: { name: order?.guestName || renewalCheck?.customerName || form.firstName, phone: order?.guestWhatsapp || fullWhatsapp },
+            items: (order?.items || items).map((item) => ({ name: item.productName || item.name, qty: item.quantity || item.qty, price: item.unitPrice || item.price })),
+            total: order?.total || grandTotal,
+            status: "confirmed",
+            paymentMethod: result.method || selectedMethod,
+            paymentStatus: "paid",
+            address: [form.neighborhood, form.city].filter(Boolean).join(", "),
+            note: form.instructions || "",
+            date: new Date().toISOString(),
+            email: form.email || "",
+            slot: form.slot,
+            isGift: form.isGift,
+            giftName: form.giftName || "",
+            giftWhatsapp: form.isGift ? fullGiftWhatsapp : "",
+            coords: form.showMap ? coords : null,
+            couponCode: appliedCoupon?.code || null,
+            renewalReference: renewalCheck?.eligible ? form.renewalReference.trim().toUpperCase() : null,
+            discount,
+            deliveryFee,
+            feeAmount,
+          });
+          if (isRenewalCheckout) clearDirectCheckout(); else clearCart();
+          setStep(2);
+        }
+        if (["FAILED", "REFUNDED"].includes(result.status)) setPaymentError("Le paiement n’a pas été confirmé. Vous pouvez réessayer.");
+      } catch {
+        if (active) setPaymentState({ status: "VERIFYING" });
+      }
+      if (active) timer = setTimeout(pollStatus, 5000);
+    };
+    pollStatus();
+    return () => { active = false; clearTimeout(timer); };
+  }, [orderRef, paymentState.status]);
+
   const updateForm = (key, value) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
@@ -212,8 +274,6 @@ export default function CheckoutPage() {
   const feeRate = (paymentFeePercent || 0) / 100;
   const feeAmount = Math.ceil(baseTotal * feeRate);
   const grandTotal = baseTotal + feeAmount; // affiché au client
-  // FedaPay reçoit toujours baseTotal (sans frais) — les frais restent chez MTECHBENIN
-  const fedapayAmount = baseTotal;
 
   const step1Valid = isRenewalCheckout
     ? !!renewalCheck?.eligible && form.email.trim().includes("@")
@@ -221,11 +281,6 @@ export default function CheckoutPage() {
       form.whatsapp.replace(/\D/g, "").length >= 8 &&
       form.email.trim().includes("@") &&
       (hasPhysicalProduct ? !!form.city : true);
-
-  const publicKey =
-    fedapayPublicKey || process.env.NEXT_PUBLIC_FEDAPAY_PUBLIC_KEY || "";
-  const environment =
-    process.env.NEXT_PUBLIC_FEDAPAY_ENV || fedapayEnv || "sandbox";
 
   const DialCodeSelect = ({ value, onChange }) => (
     <div className="relative flex-shrink-0">
@@ -244,60 +299,7 @@ export default function CheckoutPage() {
     </div>
   );
 
-  // ── Callback après paiement FedaPay ──────────────────────────────────────
-  // onComplete reçoit un seul objet { reason, transaction }
-  const handlePaymentComplete = async (result) => {
-    const FedaPay = window["FedaPay"];
-    const reason = result?.reason;
-
-    if (reason === FedaPay.DIALOG_DISMISSED) {
-      widgetRef.current = null;
-      return;
-    }
-
-    if (reason === FedaPay.CHECKOUT_COMPLETED) {
-      // L'ordre existe déjà en base (créé avant l'ouverture du widget).
-      // Le webhook FedaPay se charge de passer le statut à CONFIRMED
-      // et d'envoyer les notifications au client et à l'admin.
-      addOrder({
-        // `refCommandeRef` plutôt que l'état : ce callback est capturé par le
-        // widget au moment de l'init, alors que le setState n'a pas encore été
-        // appliqué — l'état y vaudrait encore la chaîne vide.
-        id: refCommandeRef.current,
-        client: { name: renewalCheck?.customerName || form.firstName, phone: renewalCheck?.customerWhatsapp || fullWhatsapp },
-        items: items.map((item) => ({
-          name: item.name,
-          qty: item.quantity,
-          price: item.price,
-        })),
-        total: grandTotal,
-        status: "confirmed",
-        paymentMethod: "Mobile Money",
-        paymentStatus: "paid",
-        address: [form.neighborhood, form.city].filter(Boolean).join(", "),
-        note: form.instructions || "",
-        date: new Date().toISOString(),
-        email: form.email || "",
-        slot: form.slot,
-        isGift: form.isGift,
-        giftName: form.giftName || "",
-        giftWhatsapp: form.isGift ? fullGiftWhatsapp : "",
-        coords: form.showMap ? coords : null,
-        couponCode: appliedCoupon?.code || null,
-        renewalReference: renewalCheck?.eligible ? form.renewalReference.trim().toUpperCase() : null,
-        discount,
-        deliveryFee,
-        feeAmount,
-      });
-
-      widgetRef.current = null;
-      if (isRenewalCheckout) clearDirectCheckout();
-      else clearCart();
-      setStep(2);
-    }
-  };
-
-  // ── Ouvre le widget FedaPay (crée l'ordre en base avant d'ouvrir) ─────────
+  // ── Crée la commande puis démarre le moyen choisi côté serveur ────────────
   const verifyRenewal = async () => {
     const reference = form.renewalReference.trim().toUpperCase();
     if (!reference) return;
@@ -314,23 +316,22 @@ export default function CheckoutPage() {
   };
 
   const handlePayment = async () => {
-    if (typeof window === "undefined" || !window.FedaPay) {
-      alert(
-        "Le système de paiement est en cours de chargement. Réessayez dans quelques secondes.",
-      );
+    if (!selectedMethod) {
+      setPaymentError("Aucun moyen de paiement n’est disponible pour le moment.");
       return;
     }
 
     if (submittingRef.current) return; // double-clic ignoré
     submittingRef.current = true;
     setIsSubmittingOrder(true);
+    setPaymentError("");
 
     // Crée l'ordre en statut PENDING avant le paiement pour que le webhook
-    // FedaPay puisse le trouver et le passer automatiquement à CONFIRMED
+    // FedaPay puisse le retrouver et le confirmer après vérification serveur.
     if (!orderSentRef.current) {
       const orderData = {
         guestName: renewalCheck?.customerName || form.firstName,
-        guestWhatsapp: fullWhatsapp,
+        guestWhatsapp: isRenewalCheckout ? renewalCheck?.customerWhatsapp || fullWhatsapp : fullWhatsapp,
         guestEmail: form.email || null,
         city: hasPhysicalProduct ? form.city : null,
         neighborhood: hasPhysicalProduct ? form.neighborhood || null : null,
@@ -390,56 +391,22 @@ export default function CheckoutPage() {
       }
     }
 
-    // En réabonnement, FedaPay reprend les coordonnées de la commande vérifiée.
-    const paymentName = renewalCheck?.customerName || form.firstName;
-    const paymentWhatsapp = isRenewalCheckout
-      ? renewalCheck?.customerWhatsapp || ""
-      : fullWhatsapp;
-    const { firstname, lastname } = parseName(paymentName);
-    const phoneDigits = String(paymentWhatsapp).replace(/\D/g, "");
-    const matchedCountry = [...countryCodes]
-      .sort((a, b) => b.code.length - a.code.length)
-      .find((country) => phoneDigits.startsWith(country.code.replace(/\D/g, "")));
-    const nationalPhoneNumber = matchedCountry
-      ? phoneDigits.slice(matchedCountry.code.replace(/\D/g, "").length)
-      : phoneDigits;
-
-    // ── Construit le customer avec les coordonnées connues ─────────────────
-    const customer = {
-      firstname,
-      lastname,
-      ...(nationalPhoneNumber
-        ? {
-            phone_number: {
-              number: nationalPhoneNumber,
-              country: matchedCountry?.country || getCountryCode(form.dialCode),
-            },
-          }
-        : {}),
-    };
-
-    if (form.email && form.email.includes("@")) {
-      customer.email = form.email;
+    try {
+      const result = await paymentsApi.startCheckout(refCommandeRef.current, selectedMethod);
+      setPaymentState(result);
+      if (result.checkoutUrl) {
+        window.location.assign(result.checkoutUrl);
+        return;
+      }
+      if (["FAILED", "REFUNDED"].includes(result.status)) {
+        setPaymentError("Le paiement n’a pas été confirmé. Vous pouvez réessayer.");
+      }
+    } catch (err) {
+      setPaymentError(err?.data?.error || "Impossible de démarrer le paiement. Réessayez.");
+    } finally {
+      submittingRef.current = false;
+      setIsSubmittingOrder(false);
     }
-
-    if (!widgetRef.current) {
-      widgetRef.current = window.FedaPay.init({
-        public_key: publicKey,
-        environment,
-        transaction: {
-          amount: fedapayAmount,
-          description: `Commande MTECHBENIN ${refCommandeRef.current}`,
-          custom_metadata: { orderRef: refCommandeRef.current },
-        },
-        customer,
-        currency: { iso: "XOF" },
-        onComplete: handlePaymentComplete,
-      });
-    }
-
-    widgetRef.current.open();
-    submittingRef.current = false;
-    setIsSubmittingOrder(false);
   };
 
   if (items.length === 0 && step !== 2) {
@@ -468,12 +435,6 @@ export default function CheckoutPage() {
 
   return (
     <>
-      <Script
-        src="https://cdn.fedapay.com/checkout.js?v=1.1.7"
-        strategy="lazyOnload"
-        onLoad={() => setFedapayReady(true)}
-      />
-
       <div className="max-w-5xl mx-auto px-5 py-10">
         {/* Indicateur étapes */}
         <div className="flex items-center justify-center gap-0 mb-12">
@@ -829,9 +790,48 @@ export default function CheckoutPage() {
                   </div>
                 )}
 
+                <section className="rounded-3xl bg-[#101310] p-5 text-white shadow-[0_16px_40px_rgba(0,0,0,0.16)]">
+                  <div className="mb-4 flex items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-[15px] font-semibold">Choisissez votre moyen de paiement</h2>
+                      <p className="mt-1 text-[11px] leading-relaxed text-white/60">Vous ne serez débité qu’après confirmation du paiement.</p>
+                    </div>
+                    <Lock className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />
+                  </div>
+                  {paymentMethods.length ? (
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {paymentMethods.map((method) => {
+                        const Icon = method.kind === "hosted_card" ? CreditCard : Smartphone;
+                        const selected = selectedMethod === method.id;
+                        return (
+                          <button
+                            key={method.id}
+                            type="button"
+                            onClick={() => setSelectedMethod(method.id)}
+                            aria-pressed={selected}
+                            className={`flex min-h-[60px] items-center gap-2 rounded-2xl border px-3 py-2.5 text-left transition-colors ${selected ? "border-emerald-300 bg-emerald-400/15" : "border-white/15 bg-white/[0.04] hover:bg-white/[0.09]"}`}
+                          >
+                            <Icon className={`h-4 w-4 shrink-0 ${selected ? "text-emerald-300" : "text-white/70"}`} aria-hidden="true" />
+                            <span className="text-[11px] font-medium leading-tight">{method.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="rounded-2xl border border-amber-200/20 bg-amber-100/5 px-3 py-2.5 text-[12px] text-amber-100/80">Aucun moyen de paiement n’est encore activé. Réessayez plus tard.</p>
+                  )}
+                  {paymentError && <p role="alert" className="mt-3 text-[12px] text-rose-200">{paymentError}</p>}
+                  {["PENDING", "VERIFYING"].includes(paymentState.status) && (
+                    <p className="mt-3 rounded-2xl bg-white/[0.06] px-3 py-2.5 text-[12px] text-white/80" aria-live="polite">
+                      {paymentState.status === "VERIFYING" ? "Nous vérifions votre paiement…" : "Demande envoyée. Confirmez le paiement sur votre téléphone ou dans la page sécurisée ouverte."}
+                    </p>
+                  )}
+                  <p className="mt-4 flex items-center justify-center gap-1.5 text-[10px] text-white/50"><Lock className="h-3 w-3" aria-hidden="true" /> Paiement sécurisé et chiffré</p>
+                </section>
+
                 <button
                   onClick={handlePayment}
-                  disabled={!step1Valid || !fedapayReady || isSubmittingOrder || (isRenewalCheckout && !renewalCheck?.eligible)}
+                  disabled={!step1Valid || !selectedMethod || isSubmittingOrder || ["PENDING", "VERIFYING"].includes(paymentState.status) || (isRenewalCheckout && !renewalCheck?.eligible)}
                   className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl text-[14px] font-semibold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
                   style={{
                     background: step1Valid
@@ -845,7 +845,7 @@ export default function CheckoutPage() {
                       : "none",
                   }}
                 >
-                  {isSubmittingOrder ? "Création de la commande..." : fedapayReady ? <>Payer {formatPrice(grandTotal)} <ArrowRight className="w-4 h-4" /></> : "Chargement du paiement..."}
+                  {isSubmittingOrder ? "Préparation du paiement…" : ["PENDING", "VERIFYING"].includes(paymentState.status) ? "Vérification en cours…" : <>Payer {formatPrice(grandTotal)} <ArrowRight className="w-4 h-4" /></>}
                 </button>
               </>
             )}
