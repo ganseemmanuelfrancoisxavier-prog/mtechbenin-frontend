@@ -87,6 +87,9 @@ export default function PaymentPage() {
   const [countryCode, setCountryCode] = useState("BJ");
   const [selectedMethod, setSelectedMethod] = useState("");
   const [phone, setPhone] = useState("");
+  const [cardCheckout, setCardCheckout] = useState(null);
+  const [cardCheckoutUrl, setCardCheckoutUrl] = useState("");
+  const [cardCheckoutLoading, setCardCheckoutLoading] = useState(false);
   const [paymentState, setPaymentState] = useState({ status: "IDLE" });
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -209,7 +212,70 @@ export default function PaymentPage() {
   }, [availableMethods, selectedMethodDetails]);
 
 
+  const prepareCardPayment = async () => {
+    if (!orderRef || !selectedCountry || !cardMethod || cardCheckoutLoading || cardCheckout || cardCheckoutUrl) return;
+    setSelectedMethod(cardMethod.id);
+    setCardCheckoutLoading(true);
+    setError("");
+    try {
+      const result = await paymentsApi.startCheckout(orderRef, cardMethod.id, countryCode, "");
+      setPaymentState(result);
+      if (result.publicKey && result.transactionId) {
+        setCardCheckout({ transactionId: result.transactionId, publicKey: result.publicKey, environment: result.environment || "live" });
+      } else if (result.checkoutUrl) {
+        setCardCheckoutUrl(result.checkoutUrl);
+      } else if (result.status === "FAILED") {
+        setError("Le paiement par carte n’a pas pu être préparé. Réessaie.");
+      }
+    } catch (err) {
+      setError(err?.data?.error || "Impossible de préparer le paiement par carte. Réessaie.");
+    } finally {
+      setCardCheckoutLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!cardCheckout?.publicKey || !cardCheckout?.transactionId) return;
+    let cancelled = false;
+    let script = document.querySelector('script[data-fedapay-checkout]');
+    const mountCheckout = () => {
+      if (cancelled || !window.FedaPay) return;
+      const container = document.getElementById("fedapay-card-checkout");
+      if (!container) return;
+      container.replaceChildren();
+      try {
+        window.FedaPay.init({
+          public_key: cardCheckout.publicKey,
+          environment: cardCheckout.environment,
+          locale: "fr",
+          transaction: { id: Number(cardCheckout.transactionId) },
+          container: "#fedapay-card-checkout",
+          onComplete: () => setPaymentState({ status: "VERIFYING" }),
+        });
+      } catch {
+        setError("Le formulaire sécurisé FedaPay n’a pas pu être chargé. Réessaie.");
+      }
+    };
+    if (window.FedaPay) mountCheckout();
+    else if (script) script.addEventListener("load", mountCheckout, { once: true });
+    else {
+      script = document.createElement("script");
+      script.src = "https://cdn.fedapay.com/checkout.js?v=1.1.7";
+      script.async = true;
+      script.dataset.fedapayCheckout = "true";
+      script.onload = mountCheckout;
+      script.onerror = () => setError("Le formulaire sécurisé FedaPay n’a pas pu être chargé. Vérifie ta connexion puis réessaie.");
+      document.head.appendChild(script);
+    }
+    return () => { cancelled = true; };
+  }, [cardCheckout]);
+
   const startPayment = async () => {
+    if (selectedMethodDetails?.kind === "hosted_card") {
+      if (cardCheckoutUrl) window.location.assign(cardCheckoutUrl);
+      else if (!cardCheckout) await prepareCardPayment();
+      return;
+    }
     if (!orderRef || !selectedCountry || !selectedMethodDetails || !phoneValid || submitting || busy) return;
     setSubmitting(true);
     setError("");
@@ -226,6 +292,7 @@ export default function PaymentPage() {
       setSubmitting(false);
     }
   };
+
 
   if (loading) {
     return <main className="flex min-h-screen items-center justify-center bg-white pt-16 text-neutral-950"><LoaderCircle className="h-6 w-6 animate-spin text-emerald-700" aria-label="Chargement" /></main>;
@@ -277,7 +344,7 @@ export default function PaymentPage() {
 
         {countries.length === 0 && <p className="mt-4 rounded-xl border border-amber-200/20 bg-amber-100/5 p-3 text-xs text-amber-800">Aucun moyen de paiement n’est activé actuellement.</p>}
 
-        {selectedCountry && (
+        {selectedCountry && selectedMethodDetails?.kind === "mobile_money" && (
           <section className="mt-4">
             <label htmlFor="payment-phone" className="mb-1.5 block text-xs font-medium text-neutral-800 sm:text-sm">Numéro qui recevra la demande de paiement</label>
             <div className="flex min-h-[50px] overflow-hidden rounded-lg border border-neutral-300 bg-neutral-50 transition-colors focus-within:border-emerald-600">
@@ -316,12 +383,23 @@ export default function PaymentPage() {
           </section>
         )}
 
+        {selectedMethodDetails?.kind === "hosted_card" && (
+          <section className="mt-4 rounded-xl border border-neutral-200 bg-white p-3">
+            <h2 className="text-sm font-semibold text-neutral-900">Paiement sécurisé par carte</h2>
+            <p className="mt-1 text-xs text-neutral-600">Saisis les informations de ta carte dans le formulaire sécurisé FedaPay.</p>
+            {cardCheckoutLoading && <p className="mt-3 flex items-center gap-2 text-xs text-neutral-600"><LoaderCircle className="h-4 w-4 animate-spin" />Préparation du formulaire sécurisé…</p>}
+            {cardCheckout?.publicKey && <div id="fedapay-card-checkout" className="mt-3 min-h-[260px] w-full overflow-hidden rounded-lg" />}
+            {cardCheckoutUrl && <p className="mt-3 text-xs text-neutral-600">Le formulaire sécurisé va s’ouvrir sur FedaPay quand tu appuieras sur « Payer ».</p>}
+            {!cardCheckoutLoading && !cardCheckout && !cardCheckoutUrl && <p className="mt-3 text-xs text-neutral-600">Le numéro, la date d’expiration et le cryptogramme seront demandés dans le formulaire FedaPay.</p>}
+          </section>
+        )}
+
         <fieldset className="mt-4">
           <legend className="mb-2 text-xs font-medium text-white sm:text-sm">Moyen de paiement</legend>
           <div className="space-y-2">
             {mobileMoneyMethods.length > 0 && (
               <div className={`flex min-h-[58px] items-center gap-1 rounded-lg border px-2 py-1.5 transition-colors sm:gap-2 sm:px-2.5 ${selectedMethodDetails?.kind === "mobile_money" ? "border-emerald-600 bg-emerald-50" : "border-neutral-200 bg-white"}`}>
-                <button type="button" aria-pressed={selectedMethodDetails?.kind === "mobile_money"} onClick={() => { setSelectedMethod(mobileMoneyMethods[0].id); setError(""); }} className="flex min-h-10 min-w-0 flex-1 items-center gap-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:gap-2">
+                <button type="button" aria-pressed={selectedMethodDetails?.kind === "mobile_money"} onClick={() => { const detected = detectMobileMoneyMethod(countryCode, phone, mobileMoneyMethods); setSelectedMethod(detected?.id || mobileMoneyMethods[0].id); setCardCheckout(null); setCardCheckoutUrl(""); setError(""); }} className="flex min-h-10 min-w-0 flex-1 items-center gap-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:gap-2">
                   <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${selectedMethodDetails?.kind === "mobile_money" ? "border-emerald-400" : "border-neutral-400"}`}><span className={`h-2 w-2 rounded-full ${selectedMethodDetails?.kind === "mobile_money" ? "bg-emerald-400" : ""}`} /></span>
                   <Smartphone className="h-5 w-5 shrink-0 text-neutral-800" strokeWidth={1.6} aria-hidden="true" />
                   <span className="min-w-0"><span className="block text-xs font-semibold text-neutral-950 sm:text-sm">Mobile Money</span><span className="mt-0.5 block truncate text-[10px] text-neutral-600 sm:text-xs">{mobileMoneyMethods.map((method) => method.label.replace(/ (Mobile Money|Money|Cash)$/, "")).join(", ")}</span></span>
@@ -335,7 +413,7 @@ export default function PaymentPage() {
 
 
             {cardMethod && (
-              <button type="button" aria-pressed={selectedMethod === cardMethod.id} onClick={() => { setSelectedMethod(cardMethod.id); setError(""); }} className={`flex min-h-[58px] w-full items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left transition-colors sm:gap-2 sm:px-2.5 ${selectedMethod === cardMethod.id ? "border-emerald-600 bg-emerald-50" : "border-neutral-300 bg-white hover:bg-neutral-50"}`}>
+              <button type="button" aria-pressed={selectedMethod === cardMethod.id} onClick={() => { if (selectedMethod !== cardMethod.id) { setSelectedMethod(cardMethod.id); setError(""); setCardCheckout(null); setCardCheckoutUrl(""); void prepareCardPayment(); } }} className={`flex min-h-[58px] w-full items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left transition-colors sm:gap-2 sm:px-2.5 ${selectedMethod === cardMethod.id ? "border-emerald-600 bg-emerald-50" : "border-neutral-300 bg-white hover:bg-neutral-50"}`}>
                 <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${selectedMethod === cardMethod.id ? "border-emerald-600" : "border-neutral-400"}`}><span className={`h-2 w-2 rounded-full ${selectedMethod === cardMethod.id ? "bg-emerald-600" : ""}`} /></span>
                 <CreditCard className="h-5 w-5 shrink-0 text-neutral-800" strokeWidth={1.6} aria-hidden="true" />
                 <span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-neutral-950 sm:text-sm">Carte bancaire</span><span className="mt-0.5 block text-[10px] text-neutral-600 sm:text-xs">Visa, Mastercard</span></span>
@@ -354,10 +432,10 @@ export default function PaymentPage() {
           <button
             type="button"
             onClick={startPayment}
-            disabled={!order || !selectedCountry || !selectedMethodDetails || !phoneValid || submitting || busy}
+            disabled={!order || !selectedCountry || !selectedMethodDetails || (selectedMethodDetails?.kind === "mobile_money" && !phoneValid) || submitting || busy || cardCheckoutLoading || Boolean(cardCheckout?.publicKey)}
             className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-emerald-700 to-green-600 px-3 py-2.5 text-sm font-bold text-white shadow-[0_8px_28px_rgba(0,180,75,0.18)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:cursor-not-allowed disabled:opacity-45"
           >
-            {submitting ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Préparation…</> : busy ? "Vérification en cours…" : "Payer"}
+            {submitting ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Préparation…</> : busy ? "Vérification en cours…" : cardCheckoutLoading ? "Préparation du formulaire…" : "Payer"}
           </button>
           <p className="mt-3 text-center text-[10px] text-neutral-600">Paiement traité de manière sécurisée par Mtechpay.</p>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5" aria-label="Moyens de paiement disponibles">
