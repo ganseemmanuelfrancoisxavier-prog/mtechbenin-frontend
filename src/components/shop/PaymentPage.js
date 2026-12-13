@@ -192,17 +192,17 @@ export default function PaymentPage() {
   };
 
   if (loading) {
-    return <main className="flex min-h-screen items-center justify-center bg-black text-white"><LoaderCircle className="h-7 w-7 animate-spin text-emerald-400" aria-label="Chargement" /></main>;
+    return <main className="flex min-h-screen items-center justify-center bg-black pt-16 text-white"><LoaderCircle className="h-6 w-6 animate-spin text-emerald-400" aria-label="Chargement" /></main>;
   }
 
   if (paymentState.status === "CONFIRMED") {
     return (
-      <main className="mx-auto flex min-h-screen max-w-xl items-center bg-white px-5 py-12">
-        <section className="w-full rounded-[32px] bg-white p-8 text-center shadow-[0_20px_70px_rgba(0,0,0,0.09)] sm:p-12">
-          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-emerald-700 text-emerald-700"><Check className="h-8 w-8" /></span>
-          <h1 className="mt-6 text-2xl font-bold text-neutral-950">Paiement confirmé</h1>
+      <main className="mx-auto flex min-h-screen max-w-xl items-center bg-white px-4 pb-8 pt-20">
+        <section className="w-full rounded-[26px] bg-white p-5 text-center shadow-[0_20px_70px_rgba(0,0,0,0.09)] sm:p-8">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-emerald-700 text-emerald-700"><Check className="h-6 w-6" /></span>
+          <h1 className="mt-4 text-xl font-bold text-neutral-950">Paiement confirmé</h1>
           <p className="mt-2 text-sm leading-6 text-neutral-600">Ta commande {orderRef} est confirmée. Tu recevras les détails par e-mail et WhatsApp.</p>
-          <div className="mt-6 aspect-[9/4] w-full overflow-hidden rounded-2xl bg-neutral-100">
+          <div className="mt-5 aspect-[9/4] w-full overflow-hidden rounded-2xl bg-neutral-100">
             <video
               ref={confirmationVideoRef}
               src="/confirmation-screen-reference.MP4"
@@ -215,40 +215,40 @@ export default function PaymentPage() {
               aria-label="Animation de confirmation du paiement"
             />
           </div>
-          <button onClick={() => router.push("/catalogue")} className="mt-8 w-full rounded-2xl bg-emerald-800 px-5 py-4 font-semibold text-white hover:bg-emerald-900">Retour à la boutique</button>
+          <button onClick={() => router.push("/catalogue")} className="mt-5 w-full rounded-2xl bg-emerald-800 px-4 py-3.5 text-sm font-semibold text-white hover:bg-emerald-900">Retour à la boutique</button>
         </section>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#050505] px-5 pb-10 pt-5 text-white sm:px-7 sm:pt-8">
+    <main className="min-h-screen bg-[#050505] px-4 pb-8 pt-[82px] text-white sm:px-6 sm:pb-10 sm:pt-24">
       <div className="mx-auto max-w-3xl">
-        <button onClick={() => router.back()} className="mb-6 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-white transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
-          <ArrowLeft className="h-5 w-5" /> Retour à la commande
+        <button onClick={() => router.back()} className="mb-4 inline-flex min-h-9 items-center gap-2 text-[13px] font-medium text-white transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+          <ArrowLeft className="h-4 w-4" /> Retour à la commande
         </button>
 
-        <section className="rounded-[24px] border border-white/20 bg-gradient-to-br from-[#111] to-[#080808] p-5 sm:p-7">
+        <section className="rounded-[20px] border border-white/20 bg-gradient-to-br from-[#111] to-[#080808] p-4 sm:p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="inline-flex rounded-xl bg-emerald-800 px-3.5 py-2 text-sm font-bold tracking-wide text-white">MTECH PAY</p>
-              <h1 className="mt-5 text-[28px] font-bold leading-tight tracking-tight sm:text-4xl">Paiement sécurisé</h1>
-              <p className="mt-3 text-[15px] leading-6 text-white/75 sm:text-lg">Choisis ton moyen de paiement et le numéro associé à ton compte mobile money.</p>
+              <h1 className="mt-4 text-2xl font-bold leading-tight tracking-tight sm:text-3xl">Paiement sécurisé</h1>
+              <p className="mt-2 text-sm leading-5 text-white/75 sm:text-base">Choisis ton moyen de paiement et le numéro associé à ton compte mobile money.</p>
             </div>
-            <Lock className="mt-1 h-6 w-6 shrink-0 fill-white text-white" aria-hidden="true" />
+            <Lock className="mt-1 h-5 w-5 shrink-0 fill-white text-white" aria-hidden="true" />
           </div>
         </section>
 
         {countries.length === 0 && <p className="mt-5 rounded-2xl border border-amber-200/20 bg-amber-100/5 p-4 text-sm text-amber-100/90">Aucun moyen de paiement n’est activé actuellement.</p>}
 
         {selectedCountry && (
-          <section className="mt-7">
-            <label htmlFor="payment-phone" className="mb-3 block text-base font-medium sm:text-lg">Numéro qui recevra la demande de paiement</label>
-            <div className="flex min-h-[76px] overflow-hidden rounded-2xl border border-white/25 bg-[#101112] transition-colors focus-within:border-emerald-400">
-              <div className="relative flex shrink-0 items-center gap-2 border-r border-white/20 px-3 sm:px-4">
-                <span className="text-xl" aria-hidden="true">{selectedCountry.flag}</span>
-                <span className="text-base font-semibold sm:text-lg">{selectedCountry.dialCode}</span>
-                <ChevronDown className="h-4 w-4 text-white/85" aria-hidden="true" />
+          <section className="mt-5">
+            <label htmlFor="payment-phone" className="mb-2 block text-sm font-medium sm:text-base">Numéro qui recevra la demande de paiement</label>
+            <div className="flex min-h-[64px] overflow-hidden rounded-xl border border-white/25 bg-[#101112] transition-colors focus-within:border-emerald-400">
+              <div className="relative flex shrink-0 items-center gap-1.5 border-r border-white/20 px-2.5 sm:gap-2 sm:px-3">
+                <span className="text-lg" aria-hidden="true">{selectedCountry.flag}</span>
+                <span className="text-sm font-semibold sm:text-base">{selectedCountry.dialCode}</span>
+                <ChevronDown className="h-3.5 w-3.5 text-white/85" aria-hidden="true" />
                 <select
                   id="payment-country"
                   aria-label="Choisir le pays et l’indicatif téléphonique"
@@ -259,8 +259,8 @@ export default function PaymentPage() {
                   {countries.map((country) => <option key={country.code} value={country.code}>{country.name} ({country.dialCode})</option>)}
                 </select>
               </div>
-              <div className="min-w-0 flex-1 px-3 py-2.5 sm:px-4">
-                <label htmlFor="payment-phone" className="block text-xs text-white/55 sm:text-sm">Votre numéro ({selectedCountry.phoneLength} chiffres)</label>
+              <div className="min-w-0 flex-1 px-3 py-2 sm:px-3.5">
+                <label htmlFor="payment-phone" className="block text-[11px] text-white/55 sm:text-xs">Votre numéro ({selectedCountry.phoneLength} chiffres)</label>
                 <input
                   id="payment-phone"
                   type="tel"
@@ -269,43 +269,43 @@ export default function PaymentPage() {
                   value={phone}
                   onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, selectedCountry.phoneLength))}
                   placeholder={selectedCountry.code === "BJ" ? "97 00 00 00" : "00 00 00 00"}
-                  className="mt-0.5 w-full bg-transparent text-lg font-medium text-white outline-none placeholder:text-white/85 sm:text-xl"
+                  className="mt-0.5 w-full bg-transparent text-base font-medium text-white outline-none placeholder:text-white/85 sm:text-lg"
                   aria-describedby="payment-phone-help"
                 />
               </div>
             </div>
-            <p id="payment-phone-help" className="mt-2 text-sm leading-5 text-white/65">Entrez le numéro relié à un compte de paiement. mtechpay enverra une demande à valider sur ce téléphone.</p>
+            <p id="payment-phone-help" className="mt-1.5 text-xs leading-[1.4rem] text-white/65">Entrez le numéro relié à un compte de paiement. mtechpay enverra une demande à valider sur ce téléphone.</p>
           </section>
         )}
 
-        <fieldset className="mt-7">
-          <legend className="mb-3 text-base font-medium sm:text-lg">Moyen de paiement</legend>
-          <div className="space-y-3">
+        <fieldset className="mt-5">
+          <legend className="mb-2.5 text-sm font-medium sm:text-base">Moyen de paiement</legend>
+          <div className="space-y-2.5">
             {mobileMoneyMethods.length > 0 && (
-              <div className={`flex min-h-[84px] items-center gap-2 rounded-2xl border-2 px-3 py-3 transition-colors sm:gap-3 sm:px-4 ${selectedMethodDetails?.kind === "mobile_money" ? "border-emerald-400 bg-emerald-500/[0.08]" : "border-white/20 bg-white/[0.035]"}`}>
-                <button type="button" aria-pressed={selectedMethodDetails?.kind === "mobile_money"} onClick={() => { setSelectedMethod(mobileMoneyMethods[0].id); setError(""); }} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
-                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${selectedMethodDetails?.kind === "mobile_money" ? "border-emerald-400" : "border-white/40"}`}><span className={`h-3 w-3 rounded-full ${selectedMethodDetails?.kind === "mobile_money" ? "bg-emerald-400" : ""}`} /></span>
-                  <Smartphone className="h-7 w-7 shrink-0 text-white" aria-hidden="true" />
-                  <span className="min-w-0"><span className="block text-base font-semibold sm:text-lg">Mobile Money</span><span className="mt-0.5 block text-sm text-white/65">{mobileMoneyMethods.map((method) => method.label.replace(/ (Mobile Money|Money|Cash)$/, "")).join(", ")}</span></span>
+              <div className={`flex min-h-[68px] items-center gap-1.5 rounded-xl border-2 px-2.5 py-2 transition-colors sm:gap-2.5 sm:px-3 ${selectedMethodDetails?.kind === "mobile_money" ? "border-emerald-400 bg-emerald-500/[0.08]" : "border-white/20 bg-white/[0.035]"}`}>
+                <button type="button" aria-pressed={selectedMethodDetails?.kind === "mobile_money"} onClick={() => { setSelectedMethod(mobileMoneyMethods[0].id); setError(""); }} className="flex min-h-12 min-w-0 flex-1 items-center gap-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:gap-2.5">
+                  <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${selectedMethodDetails?.kind === "mobile_money" ? "border-emerald-400" : "border-white/40"}`}><span className={`h-2.5 w-2.5 rounded-full ${selectedMethodDetails?.kind === "mobile_money" ? "bg-emerald-400" : ""}`} /></span>
+                  <Smartphone className="h-6 w-6 shrink-0 text-white" aria-hidden="true" />
+                  <span className="min-w-0"><span className="block text-sm font-semibold sm:text-base">Mobile Money</span><span className="mt-0.5 block truncate text-xs text-white/65 sm:text-sm">{mobileMoneyMethods.map((method) => method.label.replace(/ (Mobile Money|Money|Cash)$/, "")).join(", ")}</span></span>
                 </button>
-                <div className="flex max-w-[45%] flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+                <div className="flex max-w-[44%] flex-wrap items-center justify-end gap-1 sm:gap-1.5">
                   {mobileMoneyMethods.map((method) => (
                     <button key={method.id} type="button" aria-label={`Choisir ${method.label}`} aria-pressed={selectedMethod === method.id} onClick={() => { setSelectedMethod(method.id); setError(""); }} className={`rounded-lg p-0.5 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedMethod === method.id ? "scale-105 ring-2 ring-white" : "opacity-90 hover:opacity-100"}`}>
                       <BrandMark method={method} compact />
                     </button>
                   ))}
                 </div>
-                {selectedMethodDetails?.kind === "mobile_money" && <Check className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden="true" />}
+                {selectedMethodDetails?.kind === "mobile_money" && <Check className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />}
               </div>
             )}
 
             {cardMethod && (
-              <button type="button" aria-pressed={selectedMethod === cardMethod.id} onClick={() => { setSelectedMethod(cardMethod.id); setError(""); }} className={`flex min-h-[84px] w-full items-center gap-3 rounded-2xl border-2 px-3 py-3 text-left transition-colors sm:px-4 ${selectedMethod === cardMethod.id ? "border-emerald-400 bg-emerald-500/[0.08]" : "border-white/20 bg-white/[0.035] hover:bg-white/[0.07]"}`}>
-                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${selectedMethod === cardMethod.id ? "border-emerald-400" : "border-white/40"}`}><span className={`h-3 w-3 rounded-full ${selectedMethod === cardMethod.id ? "bg-emerald-400" : ""}`} /></span>
-                <CreditCard className="h-7 w-7 shrink-0 text-white" aria-hidden="true" />
-                <span className="min-w-0 flex-1"><span className="block text-base font-semibold sm:text-lg">Carte bancaire</span><span className="mt-0.5 block text-sm text-white/65">Visa, Mastercard</span></span>
+              <button type="button" aria-pressed={selectedMethod === cardMethod.id} onClick={() => { setSelectedMethod(cardMethod.id); setError(""); }} className={`flex min-h-[68px] w-full items-center gap-2 rounded-xl border-2 px-2.5 py-2 text-left transition-colors sm:gap-2.5 sm:px-3 ${selectedMethod === cardMethod.id ? "border-emerald-400 bg-emerald-500/[0.08]" : "border-white/20 bg-white/[0.035] hover:bg-white/[0.07]"}`}>
+                <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${selectedMethod === cardMethod.id ? "border-emerald-400" : "border-white/40"}`}><span className={`h-2.5 w-2.5 rounded-full ${selectedMethod === cardMethod.id ? "bg-emerald-400" : ""}`} /></span>
+                <CreditCard className="h-6 w-6 shrink-0 text-white" aria-hidden="true" />
+                <span className="min-w-0 flex-1"><span className="block text-sm font-semibold sm:text-base">Carte bancaire</span><span className="mt-0.5 block text-xs text-white/65 sm:text-sm">Visa, Mastercard</span></span>
                 <BrandMark method={cardMethod} />
-                {selectedMethod === cardMethod.id && <Check className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden="true" />}
+                {selectedMethod === cardMethod.id && <Check className="h-4 w-4 shrink-0 text-emerald-300" aria-hidden="true" />}
               </button>
             )}
           </div>
@@ -314,18 +314,18 @@ export default function PaymentPage() {
         {error && <p role="alert" className="mt-5 rounded-xl bg-rose-500/10 px-3 py-2.5 text-sm text-rose-200">{error}</p>}
         {busy && <p aria-live="polite" className="mt-5 rounded-xl bg-white/[0.06] px-3 py-3 text-sm text-white/75">{paymentState.status === "VERIFYING" ? "Nous vérifions ton paiement…" : "Demande envoyée. Valide le paiement sur le téléphone indiqué."}</p>}
 
-        <div className="mt-8 border-t border-white/35 pt-5">
-          <div className="flex items-center justify-between gap-3 text-base sm:text-lg"><span>Montant à payer :</span><strong className="text-xl font-bold sm:text-2xl">{formatPrice(order?.total || 0)}</strong></div>
+        <div className="mt-6 border-t border-white/35 pt-4">
+          <div className="flex items-center justify-between gap-3 text-sm sm:text-base"><span>Montant à payer :</span><strong className="text-lg font-bold sm:text-xl">{formatPrice(order?.total || 0)}</strong></div>
           <button
             type="button"
             onClick={startPayment}
             disabled={!order || !selectedCountry || !selectedMethodDetails || !phoneValid || submitting || busy}
-            className="mt-6 flex min-h-[68px] w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-green-500 px-5 py-4 text-xl font-bold text-white shadow-[0_8px_28px_rgba(0,180,75,0.18)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-45"
+            className="mt-4 flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-500 px-4 py-3 text-lg font-bold text-white shadow-[0_8px_28px_rgba(0,180,75,0.18)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-45"
           >
             {submitting ? <><LoaderCircle className="h-5 w-5 animate-spin" /> Préparation…</> : busy ? "Vérification en cours…" : <><Lock className="h-5 w-5 fill-white" /> Payer</>}
           </button>
-          <p className="mt-5 text-center text-sm text-white/75">Paiement traité de manière sécurisée par mtechpay.</p>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5" aria-label="Moyens de paiement disponibles">
+          <p className="mt-4 text-center text-xs text-white/75">Paiement traité de manière sécurisée par mtechpay.</p>
+          <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2" aria-label="Moyens de paiement disponibles">
             {mobileMoneyMethods.map((method) => <BrandMark key={method.id} method={method} compact />)}
             {cardMethod && <BrandMark method={cardMethod} compact />}
           </div>
