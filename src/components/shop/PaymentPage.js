@@ -221,9 +221,9 @@ export default function PaymentPage() {
       const result = await paymentsApi.startCheckout(orderRef, cardMethod.id, countryCode, "");
       setPaymentState(result);
       if (result.publicKey && result.transactionId) {
-        setCardCheckout({ transactionId: result.transactionId, publicKey: result.publicKey, environment: result.environment || "live" });
+        setCardCheckout({ transactionId: result.transactionId, publicKey: result.publicKey, environment: result.environment || "live", fallbackUrl: result.checkoutUrl });
       } else if (result.checkoutUrl) {
-        setCardCheckoutUrl(result.checkoutUrl);
+        window.location.assign(result.checkoutUrl);
       } else if (result.status === "FAILED") {
         setError("Le paiement par carte n’a pas pu être préparé. Réessaie.");
       }
@@ -253,7 +253,8 @@ export default function PaymentPage() {
           onComplete: () => setPaymentState({ status: "VERIFYING" }),
         });
       } catch {
-        setError("Le formulaire sécurisé FedaPay n’a pas pu être chargé. Réessaie.");
+        if (cardCheckout.fallbackUrl) window.location.assign(cardCheckout.fallbackUrl);
+        else setError("Le formulaire sécurisé FedaPay n’a pas pu être chargé. Réessaie.");
       }
     };
     if (window.FedaPay) mountCheckout();
@@ -264,7 +265,7 @@ export default function PaymentPage() {
       script.async = true;
       script.dataset.fedapayCheckout = "true";
       script.onload = mountCheckout;
-      script.onerror = () => setError("Le formulaire sécurisé FedaPay n’a pas pu être chargé. Vérifie ta connexion puis réessaie.");
+      script.onerror = () => { if (cardCheckout.fallbackUrl) window.location.assign(cardCheckout.fallbackUrl); else setError("Le formulaire sécurisé FedaPay n’a pas pu être chargé. Vérifie ta connexion puis réessaie."); };
       document.head.appendChild(script);
     }
     return () => { cancelled = true; };
