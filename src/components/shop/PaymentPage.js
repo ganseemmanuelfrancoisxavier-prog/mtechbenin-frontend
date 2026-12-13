@@ -133,7 +133,6 @@ export default function PaymentPage() {
   const mobileMoneyMethods = availableMethods.filter((method) => method.kind === "mobile_money");
   const cardMethod = availableMethods.find((method) => method.kind === "hosted_card");
   const selectedMethodDetails = availableMethods.find((method) => method.id === selectedMethod);
-  const detectedMethod = detectMobileMoneyMethod(countryCode, phone, mobileMoneyMethods);
   const normalizedPhone = phone.replace(/\D/g, "");
   const phoneValid = Boolean(selectedCountry && normalizedPhone.length === selectedCountry.phoneLength);
   const busy = WAITING_STATES.includes(paymentState.status);
@@ -209,12 +208,6 @@ export default function PaymentPage() {
     }
   }, [availableMethods, selectedMethodDetails]);
 
-  useEffect(() => {
-    if (detectedMethod && selectedMethod !== detectedMethod.id) {
-      setSelectedMethod(detectedMethod.id);
-      setError("");
-    }
-  }, [detectedMethod, selectedMethod]);
 
   const startPayment = async () => {
     if (!orderRef || !selectedCountry || !selectedMethodDetails || !phoneValid || submitting || busy) return;
@@ -312,7 +305,7 @@ export default function PaymentPage() {
                   inputMode="numeric"
                   autoComplete="tel-national"
                   value={phone}
-                  onChange={(event) => setPhone(event.target.value.replace(/\D/g, "").slice(0, selectedCountry.phoneLength))}
+                  onChange={(event) => { const nextPhone = event.target.value.replace(/\D/g, "").slice(0, selectedCountry.phoneLength); setPhone(nextPhone); const nextMethod = detectMobileMoneyMethod(countryCode, nextPhone, mobileMoneyMethods); if (nextMethod) setSelectedMethod(nextMethod.id); }}
                   placeholder={selectedCountry.code === "BJ" ? "01 42 12 34 56" : "00 00 00 00"}
                   className="mt-0.5 w-full bg-transparent text-sm font-medium text-neutral-950 outline-none placeholder:text-neutral-400 sm:text-base"
                   aria-describedby="payment-phone-help"
@@ -342,10 +335,10 @@ export default function PaymentPage() {
 
 
             {cardMethod && (
-              <button type="button" aria-pressed={selectedMethod === cardMethod.id} onClick={() => { setSelectedMethod(cardMethod.id); setError(""); }} className={`flex min-h-[58px] w-full items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left transition-colors sm:gap-2 sm:px-2.5 ${selectedMethod === cardMethod.id ? "border-emerald-600 bg-emerald-50" : "border-neutral-200 bg-white hover:bg-neutral-50"}`}>
-                <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${selectedMethod === cardMethod.id ? "border-emerald-400" : "border-white/40"}`}><span className={`h-2 w-2 rounded-full ${selectedMethod === cardMethod.id ? "bg-emerald-400" : ""}`} /></span>
-                <CreditCard className="h-5 w-5 shrink-0 text-white" strokeWidth={1.6} aria-hidden="true" />
-                <span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-white sm:text-sm">Carte bancaire</span><span className="mt-0.5 block text-[10px] text-white/65 sm:text-xs">Visa, Mastercard</span></span>
+              <button type="button" aria-pressed={selectedMethod === cardMethod.id} onClick={() => { setSelectedMethod(cardMethod.id); setError(""); }} className={`flex min-h-[58px] w-full items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left transition-colors sm:gap-2 sm:px-2.5 ${selectedMethod === cardMethod.id ? "border-emerald-600 bg-emerald-50" : "border-neutral-300 bg-white hover:bg-neutral-50"}`}>
+                <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${selectedMethod === cardMethod.id ? "border-emerald-600" : "border-neutral-400"}`}><span className={`h-2 w-2 rounded-full ${selectedMethod === cardMethod.id ? "bg-emerald-600" : ""}`} /></span>
+                <CreditCard className="h-5 w-5 shrink-0 text-neutral-800" strokeWidth={1.6} aria-hidden="true" />
+                <span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-neutral-950 sm:text-sm">Carte bancaire</span><span className="mt-0.5 block text-[10px] text-neutral-600 sm:text-xs">Visa, Mastercard</span></span>
                 <BrandMark method={cardMethod} />
                 {selectedMethod === cardMethod.id && <Check className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />}
               </button>
@@ -353,7 +346,7 @@ export default function PaymentPage() {
           </div>
         </fieldset>
 
-        {error && <p role="alert" className="mt-4 rounded-lg bg-rose-500/10 px-3 py-2.5 text-xs text-rose-200">{error}</p>}
+        {error && <div role="alert" aria-live="assertive" className="mt-4 rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900 shadow-sm"><p className="font-bold">Le paiement n’a pas abouti</p><p className="mt-1 leading-5">{error}</p></div>}
         {busy && <p aria-live="polite" className="mt-4 rounded-lg bg-neutral-100 px-3 py-2.5 text-xs text-neutral-700">{paymentState.status === "VERIFYING" ? "Nous vérifions ton paiement…" : "Demande envoyée. Valide le paiement sur le téléphone indiqué."}</p>}
 
         <div className="mt-4 border-t border-neutral-200 pt-3">

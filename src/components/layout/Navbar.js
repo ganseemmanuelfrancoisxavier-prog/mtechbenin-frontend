@@ -46,7 +46,7 @@ export default function Navbar() {
 
   const router = useRouter();
   const pathname = usePathname();
-  const accountTheme = pathname === "/compte" || pathname === "/paiement";
+  const accountTheme = pathname === "/compte";
 
   const items = useCartStore((state) => state.items);
   const { shopName } = useSettingsStore();
