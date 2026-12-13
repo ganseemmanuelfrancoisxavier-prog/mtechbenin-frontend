@@ -59,7 +59,7 @@ function BrandMark({ method, compact = false }) {
   if (method.kind === "hosted_card") {
     return (
       <span className="flex items-center gap-1.5" aria-hidden="true">
-        <span className="text-base font-black italic tracking-tight text-white">VISA</span>
+        <span className="text-base font-black italic tracking-tight text-neutral-900">VISA</span>
         <span className="relative flex h-6 w-9 items-center justify-center">
           <span className="absolute left-0 h-5 w-5 rounded-full bg-[#eb001b]" />
           <span className="absolute right-0 h-5 w-5 rounded-full bg-[#f79e1b]/90" />
