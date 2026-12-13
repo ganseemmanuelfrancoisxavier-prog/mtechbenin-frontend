@@ -13,9 +13,9 @@ const WAITING_STATES = ["PENDING", "VERIFYING"];
 const BRAND_ASSETS = {
   mtn_open: "/images/payments/mtn.png",
   mtn_ci: "/images/payments/mtn.png",
-  moov: "/images/payments/moov-africa.png",
-  moov_tg: "/images/payments/moov-africa.png",
-  sbin: "/images/payments/celtiis.png",
+  moov: "/images/payments/moov-africa.jpg",
+  moov_tg: "/images/payments/moov-africa.jpg",
+  sbin: "/images/payments/celtiis.jpg",
 };
 const BRAND_STYLES = {
   mtn_open: { label: "MTN", style: "bg-[#ffcc00] text-[#173c8a]" },
@@ -305,14 +305,25 @@ export default function PaymentPage() {
                   <Smartphone className="h-5 w-5 shrink-0 text-white" strokeWidth={1.6} aria-hidden="true" />
                   <span className="min-w-0"><span className="block text-xs font-semibold text-white sm:text-sm">Mobile Money</span><span className="mt-0.5 block truncate text-[10px] text-white/65 sm:text-xs">{mobileMoneyMethods.map((method) => method.label.replace(/ (Mobile Money|Money|Cash)$/, "")).join(", ")}</span></span>
                 </button>
-                <div className="flex max-w-[44%] flex-wrap items-center justify-end gap-0.5 sm:gap-1">
-                  {mobileMoneyMethods.map((method) => (
-                    <button key={method.id} type="button" aria-label={`Choisir ${method.label}`} aria-pressed={selectedMethod === method.id} onClick={() => { setSelectedMethod(method.id); setError(""); }} className={`rounded-lg p-0.5 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${selectedMethod === method.id ? "scale-105 ring-2 ring-white" : "opacity-90 hover:opacity-100"}`}>
-                      <BrandMark method={method} compact />
-                    </button>
-                  ))}
+                <div className="flex max-w-[44%] flex-wrap items-center justify-end gap-0.5 sm:gap-1" role="img" aria-label="Réseaux mobiles disponibles">
+                  {mobileMoneyMethods.map((method) => <BrandMark key={method.id} method={method} compact />)}
                 </div>
                 {selectedMethodDetails?.kind === "mobile_money" && <Check className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />}
+              </div>
+            )}
+
+            {selectedMethodDetails?.kind === "mobile_money" && mobileMoneyMethods.length > 1 && (
+              <div className="relative">
+                <label htmlFor="payment-operator" className="sr-only">Choisir le réseau Mobile Money</label>
+                <select
+                  id="payment-operator"
+                  value={selectedMethod}
+                  onChange={(event) => { setSelectedMethod(event.target.value); setError(""); }}
+                  className="h-9 w-full appearance-none rounded-lg border border-white/15 bg-[#15191f] pl-3 pr-9 text-xs font-medium text-white outline-none focus:border-emerald-400"
+                >
+                  {mobileMoneyMethods.map((method) => <option className="bg-[#15191f]" key={method.id} value={method.id}>{method.label}</option>)}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/70" aria-hidden="true" />
               </div>
             )}
 
