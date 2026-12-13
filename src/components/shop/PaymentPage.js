@@ -27,6 +27,7 @@ export default function PaymentPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const confirmedOnce = useRef(false);
+  const confirmationVideoRef = useRef(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -92,7 +93,25 @@ export default function PaymentPage() {
   }, [addOrder, clearCart, clearDirectCheckout, order, orderRef, selectedMethod]);
 
   useEffect(() => {
-    if (paymentState.status === "CONFIRMED") handleConfirmedOrder();
+    if (paymentState.status !== "CONFIRMED") return;
+    handleConfirmedOrder();
+
+    const video = confirmationVideoRef.current;
+    if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    const playVideo = () => {
+      const playback = video.play();
+      if (playback && typeof playback.catch === "function") playback.catch(() => {});
+    };
+    playVideo();
+    video.addEventListener("loadeddata", playVideo);
+    video.addEventListener("canplay", playVideo);
+    return () => {
+      video.removeEventListener("loadeddata", playVideo);
+      video.removeEventListener("canplay", playVideo);
+    };
   }, [handleConfirmedOrder, paymentState.status]);
 
   useEffect(() => {
@@ -151,6 +170,19 @@ export default function PaymentPage() {
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-emerald-700 text-emerald-700"><Check className="h-8 w-8" /></span>
           <h1 className="mt-6 text-2xl font-bold text-neutral-950">Paiement confirmé</h1>
           <p className="mt-2 text-sm leading-6 text-neutral-600">Ta commande {orderRef} est confirmée. Tu recevras les détails par e-mail et WhatsApp.</p>
+          <div className="mt-6 aspect-[9/4] w-full overflow-hidden rounded-2xl bg-neutral-100">
+            <video
+              ref={confirmationVideoRef}
+              src="/confirmation-screen-reference.MP4"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              className="h-full w-full object-cover object-[center_54%]"
+              aria-label="Animation de confirmation du paiement"
+            />
+          </div>
           <button onClick={() => router.push("/catalogue")} className="mt-8 w-full rounded-2xl bg-emerald-800 px-5 py-4 font-semibold text-white hover:bg-emerald-900">Retour à la boutique</button>
         </section>
       </main>
