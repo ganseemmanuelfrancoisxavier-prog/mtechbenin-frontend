@@ -323,7 +323,7 @@ export default function PaymentPage() {
 
         {selectedMethodDetails?.kind === "hosted_card" && (
           <section className="mt-4 rounded-xl border border-neutral-200 bg-white p-3">
-            <h2 className="text-sm font-semibold text-neutral-900">Formulaire de démonstration</h2>
+            
             
             <div className="mt-3 space-y-2.5">
               <label className="block text-[11px] font-medium text-neutral-600">Numéro de carte
