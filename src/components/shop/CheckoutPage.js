@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowRight,
-  Check,
   MapPin,
   ShoppingBag,
   Tag,
@@ -38,8 +37,6 @@ const countryCodes = [
   { code: "+33", flag: "🇫🇷", name: "France", country: "FR" },
   { code: "+1", flag: "🇺🇸", name: "USA / Canada", country: "US" },
 ];
-
-const steps = [{ id: 1, label: "Livraison" }, { id: 2, label: "Paiement" }];
 
 const slots = [
   "Matin (8h - 12h)",
@@ -310,37 +307,6 @@ export default function CheckoutPage() {
   return (
     <>
       <div className="max-w-5xl mx-auto px-5 py-10">
-        {/* Indicateur étapes */}
-        <div className="flex items-center justify-center gap-0 mb-12">
-          {steps.map((s, i) => (
-            <div key={s.id} className="flex items-center">
-              <div className="flex flex-col items-center">
-                <div
-                  className={`w-9 h-9 rounded-full flex items-center justify-center text-[13px] font-bold transition-all duration-300 ${
-                    step > s.id
-                      ? "bg-green-500 text-white"
-                      : step === s.id
-                        ? "bg-apple-black text-white shadow-premium"
-                        : "bg-black/[0.06] text-apple-mid"
-                  }`}
-                >
-                  {step > s.id ? <Check className="w-4 h-4" /> : s.id}
-                </div>
-                <span
-                  className={`text-[11px] mt-1.5 font-medium tracking-tight ${step === s.id ? "text-apple-black" : "text-apple-mid"}`}
-                >
-                  {s.label}
-                </span>
-              </div>
-              {i < steps.length - 1 && (
-                <div
-                  className={`w-16 md:w-24 h-px mx-3 mb-5 transition-all duration-500 ${step > s.id ? "bg-green-500" : "bg-black/[0.08]"}`}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
           <div className="lg:col-span-3 space-y-5">
             {/* ═══════ ÉTAPE 1 ═══════ */}
