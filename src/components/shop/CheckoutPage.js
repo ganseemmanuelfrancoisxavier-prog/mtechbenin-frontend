@@ -70,6 +70,7 @@ export default function CheckoutPage() {
     directCheckoutItem,
   } = useCartStore();
   const [checkoutMode, setCheckoutMode] = useState(null);
+  const [paymentMode, setPaymentMode] = useState("full");
   const isRenewalCheckout = checkoutMode === "renewal";
   const items = isRenewalCheckout
     ? directCheckoutItem
@@ -150,6 +151,7 @@ export default function CheckoutPage() {
   const afterCoupon = isRenewalCheckout ? subtotal - discount : getFinalPrice();
 
   const hasPhysicalProduct = items.some((item) => item.category !== "abonnements");
+  const canPayAtDelivery = hasPhysicalProduct && items.every((item) => item.category !== "abonnements");
   const deliveryZone = hasPhysicalProduct ? getZoneByCity(form.city) : null;
   const deliveryFee = deliveryZone ? deliveryZone.fee : 0;
   const deliveryDelay = deliveryZone ? deliveryZone.delay : null;
@@ -233,6 +235,7 @@ export default function CheckoutPage() {
         deliveryFee,
         feeAmount,
         total: grandTotal,
+        paymentMode: canPayAtDelivery ? paymentMode : "full",
         couponCode: appliedCoupon?.code || null,
         renewalReference: isRenewalCheckout && renewalCheck?.eligible
           ? form.renewalReference.trim().toUpperCase()
@@ -558,6 +561,20 @@ export default function CheckoutPage() {
                 </div>
                 )}
 
+                {canPayAtDelivery && (
+                  <section className="glass-card rounded-3xl p-5 space-y-3 border border-black/[0.06]" aria-labelledby="payment-mode-title">
+                    <h3 id="payment-mode-title" className="text-[12px] font-semibold text-apple-mid uppercase tracking-widest">Mode de paiement</h3>
+                    <button type="button" onClick={() => setPaymentMode("full")} aria-pressed={paymentMode === "full"} className={`w-full rounded-2xl border p-4 text-left transition-colors ${paymentMode === "full" ? "border-apple-black bg-black/[0.03]" : "border-black/[0.08]"}`}>
+                      <span className="block text-[14px] font-semibold text-apple-black">Payer la commande maintenant</span>
+                      <span className="mt-1 block text-[12px] text-apple-mid">Paiement complet en ligne : {formatPrice(grandTotal)}</span>
+                    </button>
+                    <button type="button" onClick={() => setPaymentMode("delivery")} aria-pressed={paymentMode === "delivery"} className={`w-full rounded-2xl border p-4 text-left transition-colors ${paymentMode === "delivery" ? "border-green-600 bg-green-50" : "border-black/[0.08]"}`}>
+                      <span className="block text-[14px] font-semibold text-apple-black">Paiement à la livraison</span>
+                      <span className="mt-1 block text-[12px] leading-5 text-apple-mid">125 FCFA à payer maintenant pour confirmer la commande. Cette somme sera déduite du montant à régler au livreur ({formatPrice(Math.max(0, grandTotal - 125))} restant).</span>
+                    </button>
+                  </section>
+                )}
+
                 {!isRenewalCheckout && <button
                   onClick={() => updateForm("isGift", !form.isGift)}
                   className="w-full glass-card rounded-3xl p-4 flex items-center justify-between hover:shadow-premium-sm transition-all duration-200"
@@ -647,7 +664,7 @@ export default function CheckoutPage() {
                       : "none",
                   }}
                 >
-                  {isSubmittingOrder ? "Préparation de la commande…" : <>Continuer vers le paiement <ArrowRight className="w-4 h-4" /></>}
+                  {isSubmittingOrder ? "Préparation de la commande…" : <>{paymentMode === "delivery" && canPayAtDelivery ? "Continuer pour payer 125 F" : "Continuer vers le paiement"} <ArrowRight className="w-4 h-4" /></>}
                 </button>
               </>
             )}
