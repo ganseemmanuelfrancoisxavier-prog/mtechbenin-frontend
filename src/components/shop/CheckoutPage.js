@@ -168,23 +168,30 @@ export default function CheckoutPage() {
       form.email.trim().includes("@") &&
       (hasPhysicalProduct ? !!form.city : true);
 
-  const DialCodeSelect = ({ value, onChange }) => (
-    <div className="relative flex-shrink-0">
-      <select
-        aria-label="Choisir l’indicatif du numéro WhatsApp"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="appearance-none bg-black/[0.03] text-apple-black text-[13px] rounded-2xl pl-3 pr-7 py-3 border border-black/[0.07] focus:outline-none focus:border-black/20 transition-all duration-200 cursor-pointer h-full"
-      >
-        {countryCodes.map((c) => (
-          <option key={c.code} value={c.code}>
-            {c.flag} {c.code}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="absolute right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 text-apple-mid pointer-events-none" />
-    </div>
-  );
+  const DialCodeSelect = ({ value, onChange }) => {
+    const selected = countryCodes.find((country) => country.code === value);
+    return (
+      <div className="relative flex h-[46px] min-w-[108px] flex-shrink-0 items-center overflow-hidden rounded-2xl border border-black/[0.07] bg-black/[0.03]">
+        <span className="pointer-events-none flex items-center gap-1.5 px-3 text-[13px] font-medium text-apple-black">
+          <Image src="/images/payments/whatsapp-icon.jpg" width={20} height={20} alt="" className="h-5 w-5 object-contain" />
+          <span>{selected?.code || value}</span>
+        </span>
+        <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-apple-mid" />
+        <select
+          aria-label="Choisir l’indicatif du numéro WhatsApp"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0 focus:outline-none"
+        >
+          {countryCodes.map((country) => (
+            <option key={country.code} value={country.code}>
+              {country.flag} {country.name} ({country.code})
+            </option>
+          ))}
+        </select>
+      </div>
+    );
+  };
 
   // ── Crée la commande puis ouvre la page de paiement dédiée ───────────────
   const verifyRenewal = async () => {
@@ -394,7 +401,7 @@ export default function CheckoutPage() {
                     </Field>
                   )}
                   {!isRenewalCheckout && (
-                    <Field label={<span className="inline-flex items-center gap-1.5"><Image src="/images/payments/whatsapp-icon.jpg" width={18} height={18} alt="" className="h-[18px] w-[18px] object-contain" />Numéro WhatsApp</span>} required hint="— sans le 01 si votre numéro n’en dispose pas">
+                    <Field label="Numéro WhatsApp" required hint="— sans le 01 si votre numéro n’en dispose pas">
                       <div className="flex gap-2">
                         <DialCodeSelect
                           value={form.dialCode}
