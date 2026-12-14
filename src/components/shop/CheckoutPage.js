@@ -144,8 +144,7 @@ export default function CheckoutPage() {
     ? !!renewalCheck?.eligible && form.email.trim().includes("@")
     : form.firstName.trim() &&
       form.whatsapp.replace(/\D/g, "").length >= 8 &&
-      form.email.trim().includes("@") &&
-      (hasPhysicalProduct ? form.city.trim().length >= 2 : true);
+      form.email.trim().includes("@");
 
   const DialCodeSelect = ({ value, onChange }) => {
     const selected = countryCodes.find((country) => country.code === value);
@@ -390,61 +389,6 @@ export default function CheckoutPage() {
                   </Field>
                 </div>
 
-                {canPayAtDelivery && (
-                  <section className="glass-card rounded-3xl p-5 space-y-3 border border-black/[0.06]" aria-labelledby="payment-mode-title">
-                    <h3 id="payment-mode-title" className="text-[12px] font-semibold text-apple-mid uppercase tracking-widest">Mode de paiement</h3>
-                    <button type="button" onClick={() => setPaymentMode("full")} aria-pressed={paymentMode === "full"} className={`w-full rounded-2xl border p-4 text-left transition-colors ${paymentMode === "full" ? "border-apple-black bg-black/[0.03]" : "border-black/[0.08]"}`}>
-                      <span className="block text-[14px] font-semibold text-apple-black">Payer la commande maintenant</span>
-                      <span className="mt-1 block text-[12px] text-apple-mid">Paiement complet en ligne : {formatPrice(grandTotal)}</span>
-                    </button>
-                    <button type="button" onClick={() => setPaymentMode("delivery")} aria-pressed={paymentMode === "delivery"} className={`w-full rounded-2xl border p-4 text-left transition-colors ${paymentMode === "delivery" ? "border-green-600 bg-green-50" : "border-black/[0.08]"}`}>
-                      <span className="block text-[14px] font-semibold text-apple-black">Paiement à la livraison</span>
-                      <span className="mt-1 block text-[12px] leading-5 text-apple-mid">125 FCFA à payer maintenant pour confirmer la commande. Cette somme sera déduite du montant à régler au livreur ({formatPrice(Math.max(0, grandTotal - 125))} restant).</span>
-                    </button>
-                  </section>
-                )}
-
-                {hasPhysicalProduct && (
-                  <div className="glass-card rounded-3xl p-5 space-y-4">
-                    <p className="text-[12px] font-semibold text-apple-mid uppercase tracking-widest">Expédition</p>
-                    <Field label="Pays ou ville" required hint="— où souhaitez-vous recevoir votre commande ?">
-                      <input
-                        value={form.city}
-                        onChange={(e) => updateForm("city", e.target.value)}
-                        placeholder="Ex. Bénin — Cotonou"
-                        className={inputClass}
-                        autoComplete="address-level2"
-                      />
-                    </Field>
-                    <button
-                      type="button"
-                      onClick={() => updateForm("showAddress", !form.showAddress)}
-                      aria-expanded={form.showAddress}
-                      className="w-full flex items-center justify-between py-3 px-4 rounded-2xl bg-black/[0.03] hover:bg-black/[0.05] transition-all duration-200"
-                    >
-                      <span className="flex items-center gap-2.5 text-[13px] font-medium text-apple-black">
-                        <Truck className="w-4 h-4 text-apple-mid" strokeWidth={1.6} />
-                        Préciser une adresse de livraison
-                      </span>
-                      <span className={`w-9 h-5 rounded-full transition-colors duration-200 relative flex-shrink-0 ${form.showAddress ? "bg-apple-black" : "bg-black/[0.15]"}`}>
-                        <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform duration-200 ${form.showAddress ? "translate-x-4" : "translate-x-0.5"}`} />
-                      </span>
-                    </button>
-                    {form.showAddress && (
-                      <Field label="Adresse de livraison" hint="— quartier, rue, repère">
-                        <textarea
-                          value={form.instructions}
-                          onChange={(e) => updateForm("instructions", e.target.value)}
-                          placeholder="Ex. Cadjehoun, rue près de la pharmacie..."
-                          rows={3}
-                          className={inputClass}
-                          autoComplete="street-address"
-                        />
-                      </Field>
-                    )}
-                  </div>
-                )}
-
                 {!isRenewalCheckout && <button
                   onClick={() => updateForm("isGift", !form.isGift)}
                   className="w-full glass-card rounded-3xl p-4 flex items-center justify-between hover:shadow-premium-sm transition-all duration-200"
@@ -515,6 +459,62 @@ export default function CheckoutPage() {
                         </p>
                       )}
                     </Field>
+                  </div>
+                )}
+
+
+                {canPayAtDelivery && (
+                  <section className="glass-card rounded-3xl p-5 space-y-3 border border-black/[0.06]" aria-labelledby="payment-mode-title">
+                    <h3 id="payment-mode-title" className="text-[12px] font-semibold text-apple-mid uppercase tracking-widest">Mode de paiement</h3>
+                    <button type="button" onClick={() => setPaymentMode("full")} aria-pressed={paymentMode === "full"} className={`w-full rounded-2xl border p-4 text-left transition-colors ${paymentMode === "full" ? "border-apple-black bg-black/[0.03]" : "border-black/[0.08]"}`}>
+                      <span className="block text-[14px] font-semibold text-apple-black">Payer la commande maintenant</span>
+                      <span className="mt-1 block text-[12px] text-apple-mid">Paiement complet en ligne : {formatPrice(grandTotal)}</span>
+                    </button>
+                    <button type="button" onClick={() => setPaymentMode("delivery")} aria-pressed={paymentMode === "delivery"} className={`w-full rounded-2xl border p-4 text-left transition-colors ${paymentMode === "delivery" ? "border-green-600 bg-green-50" : "border-black/[0.08]"}`}>
+                      <span className="block text-[14px] font-semibold text-apple-black">Paiement à la livraison</span>
+                      <span className="mt-1 block text-[12px] leading-5 text-apple-mid">125 FCFA à payer maintenant pour confirmer la commande. Cette somme sera déduite du montant à régler au livreur ({formatPrice(Math.max(0, grandTotal - 125))} restant).</span>
+                    </button>
+                  </section>
+                )}
+
+                {hasPhysicalProduct && (
+                  <div className="glass-card rounded-3xl p-5 space-y-4">
+                    <p className="text-[12px] font-semibold text-apple-mid uppercase tracking-widest">Expédition</p>
+                    <Field label="Pays ou ville" hint="— où souhaitez-vous recevoir votre commande ?">
+                      <input
+                        value={form.city}
+                        onChange={(e) => updateForm("city", e.target.value)}
+                        placeholder="Ex. Bénin — Cotonou"
+                        className={inputClass}
+                        autoComplete="address-level2"
+                      />
+                    </Field>
+                    <button
+                      type="button"
+                      onClick={() => updateForm("showAddress", !form.showAddress)}
+                      aria-expanded={form.showAddress}
+                      className="w-full flex items-center justify-between py-3 px-4 rounded-2xl bg-black/[0.03] hover:bg-black/[0.05] transition-all duration-200"
+                    >
+                      <span className="flex items-center gap-2.5 text-[13px] font-medium text-apple-black">
+                        <Truck className="w-4 h-4 text-apple-mid" strokeWidth={1.6} />
+                        Préciser une adresse de livraison
+                      </span>
+                      <span className={`w-9 h-5 rounded-full transition-colors duration-200 relative flex-shrink-0 ${form.showAddress ? "bg-apple-black" : "bg-black/[0.15]"}`}>
+                        <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform duration-200 ${form.showAddress ? "translate-x-4" : "translate-x-0.5"}`} />
+                      </span>
+                    </button>
+                    {form.showAddress && (
+                      <Field label="Adresse de livraison" hint="— quartier, rue, repère">
+                        <textarea
+                          value={form.instructions}
+                          onChange={(e) => updateForm("instructions", e.target.value)}
+                          placeholder="Ex. Cadjehoun, rue près de la pharmacie..."
+                          rows={3}
+                          className={inputClass}
+                          autoComplete="street-address"
+                        />
+                      </Field>
+                    )}
                   </div>
                 )}
 
