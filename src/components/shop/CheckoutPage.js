@@ -13,6 +13,7 @@ import {
   Gift,
   Truck,
   Info,
+  Check,
 } from "lucide-react";
 import useCartStore from "@/store/cartStore";
 import useSettingsStore from "@/store/settingsStore";
