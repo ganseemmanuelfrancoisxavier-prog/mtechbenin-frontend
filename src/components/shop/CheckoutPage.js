@@ -6,12 +6,10 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowRight,
-  MapPin,
   ShoppingBag,
   Tag,
   ChevronDown,
   Gift,
-  Truck,
   Info,
   Check,
 } from "lucide-react";
@@ -19,10 +17,6 @@ import useCartStore from "@/store/cartStore";
 import useSettingsStore from "@/store/settingsStore";
 import { ordersApi } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
-import dynamic from "next/dynamic";
-
-const MapPicker = dynamic(() => import("./MapPicker"), { ssr: false });
-
 const countryCodes = [
   { code: "+229", flag: "🇧🇯", name: "Bénin", country: "BJ" },
   { code: "+225", flag: "🇨🇮", name: "Côte d'Ivoire", country: "CI" },
@@ -37,12 +31,6 @@ const countryCodes = [
   { code: "+216", flag: "🇹🇳", name: "Tunisie", country: "TN" },
   { code: "+33", flag: "🇫🇷", name: "France", country: "FR" },
   { code: "+1", flag: "🇺🇸", name: "USA / Canada", country: "US" },
-];
-
-const slots = [
-  "Matin (8h - 12h)",
-  "Après-midi (12h - 17h)",
-  "Soir (17h - 20h)",
 ];
 
 function Field({ label, required, children, hint }) {
@@ -93,27 +81,18 @@ export default function CheckoutPage() {
     setCheckoutMode(flow === "renewal" ? "renewal" : "cart");
   }, []);
 
-  const [coords, setCoords] = useState({ lat: 6.3654, lng: 2.4183 });
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
   const orderSentRef = useRef(false);
   // Verrou synchrone (ref, pas un state — un double-clic déclenche deux appels
   // avant qu'un setState n'ait eu le temps de re-render) contre la double
   // soumission de commande.
   const submittingRef = useRef(false);
-  const activeCities = getActiveCities();
-
   const [form, setForm] = useState({
     firstName: "",
     renewalReference: "",
     whatsapp: "",
     dialCode: "+229",
-    city: activeCities[0] || "",
     email: "",
-    slot: slots[0],
-    showAddress: false,
-    neighborhood: "",
-    instructions: "",
-    showMap: false,
     isGift: false,
     giftName: "",
     giftWhatsapp: "",
@@ -152,11 +131,7 @@ export default function CheckoutPage() {
 
   const hasPhysicalProduct = items.some((item) => item.category !== "abonnements");
   const canPayAtDelivery = hasPhysicalProduct && items.every((item) => item.category !== "abonnements");
-  const deliveryZone = hasPhysicalProduct ? getZoneByCity(form.city) : null;
-  const deliveryFee = deliveryZone ? deliveryZone.fee : 0;
-  const deliveryDelay = deliveryZone ? deliveryZone.delay : null;
-
-  const baseTotal = afterCoupon + deliveryFee;
+  const baseTotal = afterCoupon;
   const feeRate = (paymentFeePercent || 0) / 100;
   const feeAmount = Math.ceil(baseTotal * feeRate);
   const grandTotal = baseTotal + feeAmount; // affiché au client
@@ -165,8 +140,7 @@ export default function CheckoutPage() {
     ? !!renewalCheck?.eligible && form.email.trim().includes("@")
     : form.firstName.trim() &&
       form.whatsapp.replace(/\D/g, "").length >= 8 &&
-      form.email.trim().includes("@") &&
-      (hasPhysicalProduct ? !!form.city : true);
+      form.email.trim().includes("@");
 
   const DialCodeSelect = ({ value, onChange }) => {
     const selected = countryCodes.find((country) => country.code === value);
@@ -221,18 +195,11 @@ export default function CheckoutPage() {
         guestName: renewalCheck?.customerName || form.firstName,
         guestWhatsapp: isRenewalCheckout ? renewalCheck?.customerWhatsapp || fullWhatsapp : fullWhatsapp,
         guestEmail: form.email || null,
-        city: hasPhysicalProduct ? form.city : null,
-        neighborhood: hasPhysicalProduct ? form.neighborhood || null : null,
-        instructions: hasPhysicalProduct ? form.instructions || null : null,
-        deliverySlot: hasPhysicalProduct ? form.slot : null,
-        deliveryLat: hasPhysicalProduct && form.showMap ? coords.lat : null,
-        deliveryLng: hasPhysicalProduct && form.showMap ? coords.lng : null,
         isGift: form.isGift,
         giftName: form.giftName || null,
         giftWhatsapp: form.isGift ? fullGiftWhatsapp : null,
         subtotal,
         discount,
-        deliveryFee,
         feeAmount,
         total: grandTotal,
         paymentMode: canPayAtDelivery ? paymentMode : "full",
@@ -415,151 +382,6 @@ export default function CheckoutPage() {
                     />
                   </Field>
                 </div>
-
-                {hasPhysicalProduct && (
-                <div className="glass-card rounded-3xl p-5 space-y-4">
-                  <p className="text-[12px] font-semibold text-apple-mid uppercase tracking-widest">
-                    Livraison
-                  </p>
-                  <Field label="Ville" required>
-                    <div className="relative">
-                      <select
-                        value={form.city}
-                        onChange={(e) => updateForm("city", e.target.value)}
-                        className={`${inputClass} appearance-none pr-10`}
-                      >
-                        <option value="">Choisir une ville</option>
-                        {activeCities.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-apple-mid pointer-events-none" />
-                    </div>
-                    {form.city && deliveryZone && (
-                      <div className="flex items-center gap-2 mt-2 px-1">
-                        <Check
-                          className="w-3.5 h-3.5 text-green-500 flex-shrink-0"
-                          strokeWidth={2.5}
-                        />
-                        <span className="text-green-600 text-[12px] font-medium">
-                          Livraison disponible — {formatPrice(deliveryFee)}
-                          {deliveryDelay ? ` · ${deliveryDelay}` : ""}
-                        </span>
-                      </div>
-                    )}
-                    {form.city && !deliveryZone && (
-                      <p className="text-cta text-[12px] mt-2 px-1">
-                        ⚠ Livraison non disponible dans cette ville
-                      </p>
-                    )}
-                  </Field>
-
-                  <Field label="Créneau de livraison">
-                    <div className="grid grid-cols-3 gap-2">
-                      {slots.map((slot) => (
-                        <button
-                          key={slot}
-                          onClick={() => updateForm("slot", slot)}
-                          className={`py-2.5 px-3 rounded-2xl text-[12px] font-medium text-center transition-all duration-200 ${
-                            form.slot === slot
-                              ? "bg-apple-black text-white"
-                              : "bg-black/[0.04] text-apple-mid hover:bg-black/[0.07]"
-                          }`}
-                        >
-                          {slot.split(" ")[0]}
-                          <br />
-                          <span className="text-[10px] opacity-70">
-                            {slot.match(/\(([^)]+)\)/)?.[1]}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </Field>
-
-                  <button
-                    onClick={() => updateForm("showAddress", !form.showAddress)}
-                    className="w-full flex items-center justify-between py-3 px-4 rounded-2xl bg-black/[0.03] hover:bg-black/[0.05] transition-all duration-200"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Truck
-                        className="w-4 h-4 text-apple-mid"
-                        strokeWidth={1.6}
-                      />
-                      <span className="text-[13px] font-medium text-apple-black">
-                        Préciser une adresse de livraison
-                      </span>
-                    </div>
-                    <div
-                      className={`w-9 h-5 rounded-full transition-colors duration-200 relative flex-shrink-0 ${form.showAddress ? "bg-apple-black" : "bg-black/[0.15]"}`}
-                    >
-                      <div
-                        className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform duration-200 ${form.showAddress ? "translate-x-4" : "translate-x-0.5"}`}
-                      />
-                    </div>
-                  </button>
-
-                  {form.showAddress && (
-                    <div className="space-y-3 animate-slide-down">
-                      <Field label="Quartier">
-                        <input
-                          value={form.neighborhood}
-                          onChange={(e) =>
-                            updateForm("neighborhood", e.target.value)
-                          }
-                          placeholder="Akpakpa, Cadjehoun..."
-                          className={inputClass}
-                        />
-                      </Field>
-                      <Field label="Instructions" hint="— optionnel">
-                        <input
-                          value={form.instructions}
-                          onChange={(e) =>
-                            updateForm("instructions", e.target.value)
-                          }
-                          placeholder="Maison bleue, portail rouge..."
-                          className={inputClass}
-                        />
-                      </Field>
-                      <button
-                        onClick={() => updateForm("showMap", !form.showMap)}
-                        className="w-full flex items-center justify-between py-3 px-4 rounded-2xl bg-black/[0.03] hover:bg-black/[0.05] transition-all duration-200"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <MapPin
-                            className="w-4 h-4 text-apple-mid"
-                            strokeWidth={1.6}
-                          />
-                          <span className="text-[13px] font-medium text-apple-black">
-                            Épingler ma position GPS
-                          </span>
-                        </div>
-                        <div
-                          className={`w-9 h-5 rounded-full transition-colors duration-200 relative flex-shrink-0 ${form.showMap ? "bg-apple-black" : "bg-black/[0.15]"}`}
-                        >
-                          <div
-                            className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform duration-200 ${form.showMap ? "translate-x-4" : "translate-x-0.5"}`}
-                          />
-                        </div>
-                      </button>
-                      {form.showMap && (
-                        <div className="animate-slide-down">
-                          <div className="rounded-2xl overflow-hidden h-56 border border-black/[0.07]">
-                            <MapPicker
-                              coords={coords}
-                              onCoordsChange={setCoords}
-                            />
-                          </div>
-                          <p className="text-[11px] text-apple-mid mt-1.5">
-                            📍 {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-                )}
 
                 {canPayAtDelivery && (
                   <section className="glass-card rounded-3xl p-5 space-y-3 border border-black/[0.06]" aria-labelledby="payment-mode-title">
@@ -760,20 +582,6 @@ export default function CheckoutPage() {
                     <div className="flex justify-between text-[13px] text-green-600 font-medium">
                       <span>Réduction</span>
                       <span>-{formatPrice(discount)}</span>
-                    </div>
-                  )}
-                  {hasPhysicalProduct && (
-                    <div className="flex justify-between text-[13px] text-apple-mid">
-                      <span>Livraison</span>
-                      <span
-                        className={`font-medium ${!form.city ? "text-apple-mid" : deliveryFee > 0 ? "text-apple-black" : "text-green-600"}`}
-                      >
-                        {!form.city
-                          ? "—"
-                          : deliveryFee > 0
-                            ? formatPrice(deliveryFee)
-                            : "Gratuite"}
-                      </span>
                     </div>
                   )}
                   {feeAmount > 0 && (
