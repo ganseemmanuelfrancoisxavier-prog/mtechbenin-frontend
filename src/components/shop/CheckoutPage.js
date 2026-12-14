@@ -390,6 +390,20 @@ export default function CheckoutPage() {
                   </Field>
                 </div>
 
+                {canPayAtDelivery && (
+                  <section className="glass-card rounded-3xl p-5 space-y-3 border border-black/[0.06]" aria-labelledby="payment-mode-title">
+                    <h3 id="payment-mode-title" className="text-[12px] font-semibold text-apple-mid uppercase tracking-widest">Mode de paiement</h3>
+                    <button type="button" onClick={() => setPaymentMode("full")} aria-pressed={paymentMode === "full"} className={`w-full rounded-2xl border p-4 text-left transition-colors ${paymentMode === "full" ? "border-apple-black bg-black/[0.03]" : "border-black/[0.08]"}`}>
+                      <span className="block text-[14px] font-semibold text-apple-black">Payer la commande maintenant</span>
+                      <span className="mt-1 block text-[12px] text-apple-mid">Paiement complet en ligne : {formatPrice(grandTotal)}</span>
+                    </button>
+                    <button type="button" onClick={() => setPaymentMode("delivery")} aria-pressed={paymentMode === "delivery"} className={`w-full rounded-2xl border p-4 text-left transition-colors ${paymentMode === "delivery" ? "border-green-600 bg-green-50" : "border-black/[0.08]"}`}>
+                      <span className="block text-[14px] font-semibold text-apple-black">Paiement à la livraison</span>
+                      <span className="mt-1 block text-[12px] leading-5 text-apple-mid">125 FCFA à payer maintenant pour confirmer la commande. Cette somme sera déduite du montant à régler au livreur ({formatPrice(Math.max(0, grandTotal - 125))} restant).</span>
+                    </button>
+                  </section>
+                )}
+
                 {hasPhysicalProduct && (
                   <div className="glass-card rounded-3xl p-5 space-y-4">
                     <p className="text-[12px] font-semibold text-apple-mid uppercase tracking-widest">Expédition</p>
@@ -429,20 +443,6 @@ export default function CheckoutPage() {
                       </Field>
                     )}
                   </div>
-                )}
-
-                {canPayAtDelivery && (
-                  <section className="glass-card rounded-3xl p-5 space-y-3 border border-black/[0.06]" aria-labelledby="payment-mode-title">
-                    <h3 id="payment-mode-title" className="text-[12px] font-semibold text-apple-mid uppercase tracking-widest">Mode de paiement</h3>
-                    <button type="button" onClick={() => setPaymentMode("full")} aria-pressed={paymentMode === "full"} className={`w-full rounded-2xl border p-4 text-left transition-colors ${paymentMode === "full" ? "border-apple-black bg-black/[0.03]" : "border-black/[0.08]"}`}>
-                      <span className="block text-[14px] font-semibold text-apple-black">Payer la commande maintenant</span>
-                      <span className="mt-1 block text-[12px] text-apple-mid">Paiement complet en ligne : {formatPrice(grandTotal)}</span>
-                    </button>
-                    <button type="button" onClick={() => setPaymentMode("delivery")} aria-pressed={paymentMode === "delivery"} className={`w-full rounded-2xl border p-4 text-left transition-colors ${paymentMode === "delivery" ? "border-green-600 bg-green-50" : "border-black/[0.08]"}`}>
-                      <span className="block text-[14px] font-semibold text-apple-black">Paiement à la livraison</span>
-                      <span className="mt-1 block text-[12px] leading-5 text-apple-mid">125 FCFA à payer maintenant pour confirmer la commande. Cette somme sera déduite du montant à régler au livreur ({formatPrice(Math.max(0, grandTotal - 125))} restant).</span>
-                    </button>
-                  </section>
                 )}
 
                 {!isRenewalCheckout && <button
