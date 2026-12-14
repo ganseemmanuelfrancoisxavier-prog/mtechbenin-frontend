@@ -110,13 +110,36 @@ export default function PaymentPage() {
       .then(([orderResult, methodResult, statusResult]) => {
         if (!active) return;
         setOrder(orderResult.order);
-        setCountries(methodResult.countries || []);
-        setMethods(methodResult.methods || []);
+        const availableCountries = methodResult.countries || [];
+        const availablePaymentMethods = methodResult.methods || [];
+        setCountries(availableCountries);
+        setMethods(availablePaymentMethods);
         setPaymentState(statusResult);
-        const firstCountry = methodResult.countries?.[0];
+        const firstCountry = availableCountries[0];
+        const firstMethod = availablePaymentMethods.find((method) => method.kind === "mobile_money") || availablePaymentMethods[0];
         if (firstCountry) setCountryCode(firstCountry.code);
-        const firstMethod = methodResult.methods?.find((method) => method.kind === "mobile_money") || methodResult.methods?.[0];
         if (firstMethod) setSelectedMethod(firstMethod.id);
+
+        const whatsapp = String(orderResult.order?.guestWhatsapp || "").replace(/[^\d+]/g, "");
+        const matchedCountry = [...availableCountries]
+          .sort((a, b) => String(b.dialCode || "").replace(/\D/g, "").length - String(a.dialCode || "").replace(/\D/g, "").length)
+          .find((country) => {
+            const dialDigits = String(country.dialCode || "").replace(/\D/g, "");
+            return dialDigits && whatsapp.replace(/\D/g, "").startsWith(dialDigits);
+          });
+        if (matchedCountry) {
+          const dialDigits = String(matchedCountry.dialCode || "").replace(/\D/g, "");
+          let nationalPhone = whatsapp.replace(/\D/g, "").slice(dialDigits.length);
+          if (matchedCountry.phoneLength) nationalPhone = nationalPhone.slice(-matchedCountry.phoneLength);
+          setCountryCode(matchedCountry.code);
+          setPhone(nationalPhone);
+
+          const countryMobileMethods = availablePaymentMethods.filter(
+            (method) => method.kind === "mobile_money" && method.country === matchedCountry.code,
+          );
+          const detectedMethod = detectMobileMoneyMethod(matchedCountry.code, nationalPhone, countryMobileMethods);
+          if (detectedMethod) setSelectedMethod(detectedMethod.id);
+        }
       })
       .catch((err) => {
         if (active) setError(err?.data?.error || "Impossible de charger cette commande.");
