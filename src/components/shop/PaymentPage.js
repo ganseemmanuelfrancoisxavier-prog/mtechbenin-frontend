@@ -269,7 +269,7 @@ export default function PaymentPage() {
           <ArrowLeft className="h-4 w-4" /> Retour à la commande
         </button>
 
-        <section className="rounded-2xl border border-neutral-200 bg-neutral-50 p-3.5 shadow-[0_8px_30px_rgba(0,0,0,0.06)] sm:p-4">
+        <section className="rounded-2xl border border-neutral-300 bg-neutral-100 p-3.5 shadow-[0_10px_32px_rgba(0,0,0,0.09)] sm:p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-sm font-bold tracking-wide text-emerald-700">MTECH PAY</p>
