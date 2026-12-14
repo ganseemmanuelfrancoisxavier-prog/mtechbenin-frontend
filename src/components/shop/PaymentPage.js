@@ -324,7 +324,7 @@ export default function PaymentPage() {
         {selectedMethodDetails?.kind === "hosted_card" && (
           <section className="mt-4 rounded-xl border border-neutral-200 bg-white p-3">
             <h2 className="text-sm font-semibold text-neutral-900">Formulaire de démonstration</h2>
-            <p className="mt-1 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold leading-5 text-amber-900">Démo uniquement : n’utilise pas de vraie carte. Ces champs ne sont ni envoyés ni enregistrés.</p>
+            
             <div className="mt-3 space-y-2.5">
               <label className="block text-[11px] font-medium text-neutral-600">Numéro de carte
                 <input type="text" inputMode="numeric" autoComplete="off" placeholder="0000 0000 0000 0000" className="mt-1 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600" />
