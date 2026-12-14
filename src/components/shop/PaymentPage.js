@@ -263,7 +263,7 @@ export default function PaymentPage() {
   }
 
   return (
-    <main className="min-h-screen bg-white px-3 pb-7 pt-[78px] text-neutral-950 sm:px-5 sm:pb-8 sm:pt-20">
+    <main className="min-h-screen bg-white px-3 pb-7 pt-5 text-neutral-950 sm:px-5 sm:pb-8 sm:pt-20">
       <div className="mx-auto max-w-[410px]">
         <button onClick={() => router.back()} className="mb-3 inline-flex min-h-8 items-center gap-1.5 text-sm font-medium text-neutral-700 transition-opacity hover:opacity-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
           <ArrowLeft className="h-4 w-4" /> Retour à la commande
