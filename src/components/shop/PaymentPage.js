@@ -87,7 +87,6 @@ export default function PaymentPage() {
   const [countryCode, setCountryCode] = useState("BJ");
   const [selectedMethod, setSelectedMethod] = useState("");
   const [phone, setPhone] = useState("");
-  const [cardCheckoutLoading, setCardCheckoutLoading] = useState(false);
   const [paymentState, setPaymentState] = useState({ status: "IDLE" });
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -210,31 +209,9 @@ export default function PaymentPage() {
   }, [availableMethods, selectedMethodDetails]);
 
 
-  const prepareCardPayment = async () => {
-    if (!orderRef || !selectedCountry || !cardMethod || cardCheckoutLoading) return;
-    setSelectedMethod(cardMethod.id);
-    setCardCheckoutLoading(true);
-    setError("");
-    try {
-      const result = await paymentsApi.startCheckout(orderRef, cardMethod.id, countryCode, "");
-      if (result.checkoutUrl) {
-        setPaymentState(result);
-        window.location.assign(result.checkoutUrl);
-      } else if (result.status === "PENDING") {
-        setError("Une demande Mobile Money est déjà en cours. Valide-la ou attends sa fin avant de choisir la carte.");
-      } else {
-        setError(result.error || "FedaPay n’a pas renvoyé le formulaire de paiement sécurisé. Réessaie.");
-      }
-    } catch (err) {
-      setError(err?.data?.error || "Le formulaire de paiement sécurisé n’a pas pu être ouvert. Réessaie.");
-    } finally {
-      setCardCheckoutLoading(false);
-    }
-  };
-
   const startPayment = async () => {
     if (selectedMethodDetails?.kind === "hosted_card") {
-      if (!cardCheckoutLoading) await prepareCardPayment();
+      setError("Le service de paiement par carte est indisponible en ce moment.");
       return;
     }
     if (!orderRef || !selectedCountry || !selectedMethodDetails || !phoneValid || submitting || busy) return;
@@ -346,12 +323,26 @@ export default function PaymentPage() {
 
         {selectedMethodDetails?.kind === "hosted_card" && (
           <section className="mt-4 rounded-xl border border-neutral-200 bg-white p-3">
-            <h2 className="text-sm font-semibold text-neutral-900">Paiement sécurisé par carte</h2>
-            <p className="mt-1 text-xs text-neutral-600">La page FedaPay va s’ouvrir pour saisir le numéro de carte, la date d’expiration et le cryptogramme.</p>
-            {cardCheckoutLoading && <p className="mt-3 flex items-center gap-2 text-xs font-medium text-neutral-700"><LoaderCircle className="h-4 w-4 animate-spin" />Ouverture du formulaire sécurisé…</p>}
+            <h2 className="text-sm font-semibold text-neutral-900">Formulaire de démonstration</h2>
+            <p className="mt-1 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold leading-5 text-amber-900">Démo uniquement : n’utilise pas de vraie carte. Ces champs ne sont ni envoyés ni enregistrés.</p>
+            <div className="mt-3 space-y-2.5">
+              <label className="block text-[11px] font-medium text-neutral-600">Numéro de carte
+                <input type="text" inputMode="numeric" autoComplete="off" placeholder="0000 0000 0000 0000" className="mt-1 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600" />
+              </label>
+              <label className="block text-[11px] font-medium text-neutral-600">Nom sur la carte
+                <input type="text" autoComplete="off" placeholder="Nom du titulaire" className="mt-1 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600" />
+              </label>
+              <div className="grid grid-cols-2 gap-2.5">
+                <label className="block text-[11px] font-medium text-neutral-600">Expiration
+                  <input type="text" autoComplete="off" placeholder="MM/AA" className="mt-1 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600" />
+                </label>
+                <label className="block text-[11px] font-medium text-neutral-600">Cryptogramme
+                  <input type="text" inputMode="numeric" autoComplete="off" placeholder="CVC" className="mt-1 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600" />
+                </label>
+              </div>
+            </div>
           </section>
         )}
-
         <fieldset className="mt-4">
           <legend className="mb-2 text-xs font-medium text-white sm:text-sm">Moyen de paiement</legend>
           <div className="space-y-2">
@@ -371,7 +362,7 @@ export default function PaymentPage() {
 
 
             {cardMethod && (
-              <button type="button" aria-pressed={selectedMethod === cardMethod.id} onClick={() => { setSelectedMethod(cardMethod.id); setError(""); void prepareCardPayment(); }} className={`flex min-h-[58px] w-full items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left transition-colors sm:gap-2 sm:px-2.5 ${selectedMethod === cardMethod.id ? "border-emerald-600 bg-emerald-50" : "border-neutral-300 bg-white hover:bg-neutral-50"}`}>
+              <button type="button" aria-pressed={selectedMethod === cardMethod.id} onClick={() => { setSelectedMethod(cardMethod.id); setError(""); }} className={`flex min-h-[58px] w-full items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left transition-colors sm:gap-2 sm:px-2.5 ${selectedMethod === cardMethod.id ? "border-emerald-600 bg-emerald-50" : "border-neutral-300 bg-white hover:bg-neutral-50"}`}>
                 <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${selectedMethod === cardMethod.id ? "border-emerald-600" : "border-neutral-400"}`}><span className={`h-2 w-2 rounded-full ${selectedMethod === cardMethod.id ? "bg-emerald-600" : ""}`} /></span>
                 <CreditCard className="h-5 w-5 shrink-0 text-neutral-800" strokeWidth={1.6} aria-hidden="true" />
                 <span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-neutral-950 sm:text-sm">Carte bancaire</span><span className="mt-0.5 block text-[10px] text-neutral-600 sm:text-xs">Visa, Mastercard</span></span>
@@ -382,7 +373,7 @@ export default function PaymentPage() {
           </div>
         </fieldset>
 
-        {error && <div role="alert" aria-live="assertive" className="mt-4 rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900 shadow-sm"><p className="font-bold">Le paiement n’a pas abouti</p><p className="mt-1 leading-5">{error}</p></div>}
+        {error && <div role="alert" aria-live="assertive" className="mt-4 rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-900 shadow-sm"><p className="font-bold">{selectedMethodDetails?.kind === "hosted_card" ? "Service indisponible" : "Le paiement n’a pas abouti"}</p><p className="mt-1 leading-5">{error}</p></div>}
         {busy && <p aria-live="polite" className="mt-4 rounded-lg bg-neutral-100 px-3 py-2.5 text-xs text-neutral-700">{paymentState.status === "VERIFYING" ? "Nous vérifions ton paiement…" : "Demande envoyée. Valide le paiement sur le téléphone indiqué."}</p>}
 
         <div className="mt-4 border-t border-neutral-200 pt-3">
@@ -390,10 +381,10 @@ export default function PaymentPage() {
           <button
             type="button"
             onClick={startPayment}
-            disabled={!order || !selectedCountry || !selectedMethodDetails || (selectedMethodDetails?.kind === "mobile_money" && !phoneValid) || submitting || busy || cardCheckoutLoading}
+            disabled={!order || !selectedCountry || !selectedMethodDetails || (selectedMethodDetails?.kind === "mobile_money" && !phoneValid) || submitting || busy}
             className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-emerald-700 to-green-600 px-3 py-2.5 text-sm font-bold text-white shadow-[0_8px_28px_rgba(0,180,75,0.18)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:cursor-not-allowed disabled:opacity-45"
           >
-            {submitting ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Préparation…</> : busy ? "Vérification en cours…" : cardCheckoutLoading ? "Préparation du formulaire…" : "Payer"}
+            {submitting ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Préparation…</> : busy ? "Vérification en cours…" : "Payer"}
           </button>
           <p className="mt-3 text-center text-[10px] text-neutral-600">Paiement traité de manière sécurisée par Mtechpay.</p>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5" aria-label="Moyens de paiement disponibles">
