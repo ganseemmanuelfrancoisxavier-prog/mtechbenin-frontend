@@ -10,6 +10,7 @@ import {
   Tag,
   ChevronDown,
   Gift,
+  Truck,
   Info,
   Check,
 } from "lucide-react";
@@ -93,6 +94,9 @@ export default function CheckoutPage() {
     whatsapp: "",
     dialCode: "+229",
     email: "",
+    city: "",
+    showAddress: false,
+    instructions: "",
     isGift: false,
     giftName: "",
     giftWhatsapp: "",
@@ -140,7 +144,8 @@ export default function CheckoutPage() {
     ? !!renewalCheck?.eligible && form.email.trim().includes("@")
     : form.firstName.trim() &&
       form.whatsapp.replace(/\D/g, "").length >= 8 &&
-      form.email.trim().includes("@");
+      form.email.trim().includes("@") &&
+      (hasPhysicalProduct ? form.city.trim().length >= 2 : true);
 
   const DialCodeSelect = ({ value, onChange }) => {
     const selected = countryCodes.find((country) => country.code === value);
@@ -195,6 +200,8 @@ export default function CheckoutPage() {
         guestName: renewalCheck?.customerName || form.firstName,
         guestWhatsapp: isRenewalCheckout ? renewalCheck?.customerWhatsapp || fullWhatsapp : fullWhatsapp,
         guestEmail: form.email || null,
+        city: hasPhysicalProduct ? form.city.trim() : null,
+        instructions: hasPhysicalProduct && form.showAddress ? form.instructions.trim() || null : null,
         isGift: form.isGift,
         giftName: form.giftName || null,
         giftWhatsapp: form.isGift ? fullGiftWhatsapp : null,
@@ -382,6 +389,47 @@ export default function CheckoutPage() {
                     />
                   </Field>
                 </div>
+
+                {hasPhysicalProduct && (
+                  <div className="glass-card rounded-3xl p-5 space-y-4">
+                    <p className="text-[12px] font-semibold text-apple-mid uppercase tracking-widest">Expédition</p>
+                    <Field label="Pays ou ville" required hint="— où souhaitez-vous recevoir votre commande ?">
+                      <input
+                        value={form.city}
+                        onChange={(e) => updateForm("city", e.target.value)}
+                        placeholder="Ex. Bénin — Cotonou"
+                        className={inputClass}
+                        autoComplete="address-level2"
+                      />
+                    </Field>
+                    <button
+                      type="button"
+                      onClick={() => updateForm("showAddress", !form.showAddress)}
+                      aria-expanded={form.showAddress}
+                      className="w-full flex items-center justify-between py-3 px-4 rounded-2xl bg-black/[0.03] hover:bg-black/[0.05] transition-all duration-200"
+                    >
+                      <span className="flex items-center gap-2.5 text-[13px] font-medium text-apple-black">
+                        <Truck className="w-4 h-4 text-apple-mid" strokeWidth={1.6} />
+                        Préciser une adresse de livraison
+                      </span>
+                      <span className={`w-9 h-5 rounded-full transition-colors duration-200 relative flex-shrink-0 ${form.showAddress ? "bg-apple-black" : "bg-black/[0.15]"}`}>
+                        <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform duration-200 ${form.showAddress ? "translate-x-4" : "translate-x-0.5"}`} />
+                      </span>
+                    </button>
+                    {form.showAddress && (
+                      <Field label="Adresse de livraison" hint="— quartier, rue, repère">
+                        <textarea
+                          value={form.instructions}
+                          onChange={(e) => updateForm("instructions", e.target.value)}
+                          placeholder="Ex. Cadjehoun, rue près de la pharmacie..."
+                          rows={3}
+                          className={inputClass}
+                          autoComplete="street-address"
+                        />
+                      </Field>
+                    )}
+                  </div>
+                )}
 
                 {canPayAtDelivery && (
                   <section className="glass-card rounded-3xl p-5 space-y-3 border border-black/[0.06]" aria-labelledby="payment-mode-title">
