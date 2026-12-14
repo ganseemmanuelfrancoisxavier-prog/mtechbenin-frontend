@@ -150,8 +150,8 @@ export default function PaymentPage() {
 
   const selectedCountry = countries.find((country) => country.code === countryCode) || countries[0];
   const availableMethods = useMemo(
-    () => methods.filter((method) => method.kind === "hosted_card" || method.country === countryCode),
-    [methods, countryCode],
+    () => methods.filter((method) => (order?.paymentMode !== "delivery" && method.kind === "hosted_card") || method.country === countryCode),
+    [methods, countryCode, order?.paymentMode],
   );
   const mobileMoneyMethods = availableMethods.filter((method) => method.kind === "mobile_money");
   const cardMethod = availableMethods.find((method) => method.kind === "hosted_card");
@@ -165,6 +165,11 @@ export default function PaymentPage() {
     confirmedOnce.current = true;
     const detail = await ordersApi.getByRef(orderRef).catch(() => null);
     const confirmedOrder = detail?.order || order;
+    if (confirmedOrder?.paymentMode === "delivery") {
+      clearCart();
+      clearDirectCheckout();
+      return;
+    }
     addOrder({
       id: orderRef,
       client: { name: confirmedOrder?.guestName || "Client" },
@@ -183,7 +188,7 @@ export default function PaymentPage() {
   }, [addOrder, clearCart, clearDirectCheckout, order, orderRef, selectedMethod]);
 
   useEffect(() => {
-    if (paymentState.status !== "CONFIRMED") return;
+    if (paymentState.status !== "CONFIRMED" && paymentState.status !== "DELIVERY_CONFIRMED") return;
     handleConfirmedOrder();
 
     const video = confirmationVideoRef.current;
@@ -213,7 +218,7 @@ export default function PaymentPage() {
         const status = await paymentsApi.getCheckoutStatus(orderRef);
         if (!active) return;
         setPaymentState(status);
-        if (status.status === "CONFIRMED") await handleConfirmedOrder();
+        if (status.status === "CONFIRMED" || status.status === "DELIVERY_CONFIRMED") await handleConfirmedOrder();
         if (status.status === "FAILED") setError("Le paiement n’a pas abouti. Vérifiez le numéro puis réessayez.");
         if (status.status === "REFUNDED") setError("Ce paiement a été remboursé.");
       } catch {
@@ -257,6 +262,21 @@ export default function PaymentPage() {
 
   if (loading) {
     return <main className="flex min-h-screen items-center justify-center bg-white pt-16 text-neutral-950"><LoaderCircle className="h-6 w-6 animate-spin text-emerald-700" aria-label="Chargement" /></main>;
+  }
+
+  if (paymentState.status === "DELIVERY_CONFIRMED") {
+    const productNames = (order?.items || []).map((item) => `${item.productName || item.name}${(item.quantity || 1) > 1 ? ` × ${item.quantity}` : ""}`).join(", ");
+    return (
+      <main className="mx-auto flex min-h-screen max-w-xl items-center bg-white px-4 pb-8 pt-20">
+        <section className="w-full rounded-[26px] bg-white p-5 text-center shadow-[0_20px_70px_rgba(0,0,0,0.09)] sm:p-8">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-emerald-700 text-emerald-700"><Check className="h-6 w-6" /></span>
+          <h1 className="mt-4 text-xl font-bold text-neutral-950">Demande de confirmation reçue</h1>
+          <p className="mt-2 text-sm leading-6 text-neutral-600">Nous avons reçu votre demande pour {productNames || "votre commande"}. L’acompte de 125 FCFA est confirmé et déduit du solde à régler à la livraison. Un livreur de notre équipe vous contactera pour la suite.</p>
+          <p className="mt-3 text-xs text-neutral-500">Référence : {orderRef}</p>
+          <button onClick={() => router.push("/catalogue")} className="mt-5 w-full rounded-2xl bg-emerald-800 px-4 py-3.5 text-sm font-semibold text-white hover:bg-emerald-900">Retour à la boutique</button>
+        </section>
+      </main>
+    );
   }
 
   if (paymentState.status === "CONFIRMED") {
@@ -400,14 +420,15 @@ export default function PaymentPage() {
         {busy && <p aria-live="polite" className="mt-4 rounded-lg bg-neutral-100 px-3 py-2.5 text-xs text-neutral-700">{paymentState.status === "VERIFYING" ? "Nous vérifions ton paiement…" : "Demande envoyée. Valide le paiement sur le téléphone indiqué."}</p>}
 
         <div className="mt-4 border-t border-neutral-200 pt-3">
-          <div className="flex items-center justify-between gap-3 text-xs text-neutral-800 sm:text-sm"><span>Montant à payer :</span><strong className="text-base font-bold text-neutral-950 sm:text-lg">{formatPrice(order?.total || 0)}</strong></div>
+          <div className="flex items-center justify-between gap-3 text-xs text-neutral-800 sm:text-sm"><span>{order?.paymentMode === "delivery" ? "Acompte à payer maintenant :" : "Montant à payer :"}</span><strong className="text-base font-bold text-neutral-950 sm:text-lg">{formatPrice(order?.paymentMode === "delivery" ? 125 : order?.total || 0)}</strong></div>
+          {order?.paymentMode === "delivery" && <p className="mt-1 text-right text-[11px] leading-4 text-neutral-600">Solde de {formatPrice(Math.max(0, (order?.total || 0) - 125))} à régler au livreur. Les 125 F sont déduits du total.</p>}
           <button
             type="button"
             onClick={startPayment}
             disabled={!order || !selectedCountry || !selectedMethodDetails || (selectedMethodDetails?.kind === "mobile_money" && !phoneValid) || submitting || busy}
             className="mt-3 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-emerald-700 to-green-600 px-3 py-2.5 text-sm font-bold text-white shadow-[0_8px_28px_rgba(0,180,75,0.18)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:cursor-not-allowed disabled:opacity-45"
           >
-            {submitting ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Préparation…</> : busy ? "Vérification en cours…" : "Payer"}
+            {submitting ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Préparation…</> : busy ? "Vérification en cours…" : order?.paymentMode === "delivery" ? "Payer 125 F CFA pour confirmer" : "Payer"}
           </button>
           <p className="mt-3 text-center text-[10px] text-neutral-600">Paiement traité de manière sécurisée par Mtechpay.</p>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5" aria-label="Moyens de paiement disponibles">
