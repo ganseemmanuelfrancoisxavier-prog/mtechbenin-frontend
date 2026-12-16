@@ -89,6 +89,7 @@ export const ordersApi = {
       method: "PATCH",
       body: JSON.stringify({ status }),
     }),
+  delete: (ref) => apiFetch(`/api/orders/${encodeURIComponent(ref)}`, { method: "DELETE" }),
 };
 
 // ── Paiements MTECH PAY ───────────────────────────────────────────────────────
