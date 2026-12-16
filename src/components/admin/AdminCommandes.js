@@ -110,7 +110,6 @@ const statusOrder = [
   "preparing",
   "shipped",
   "delivered",
-  "cancelled",
 ];
 
 // Valeurs du sélecteur qui ne sont pas des statuts : « payées » masque les
@@ -189,11 +188,14 @@ export default function AdminCommandes() {
     const matchSearch =
       o.client.name.toLowerCase().includes(search.toLowerCase()) ||
       o.id.toLowerCase().includes(search.toLowerCase());
+    // Les brouillons de paiement et commandes annulées ne sont plus
+    // proposés dans la liste de gestion.
+    if (o.status === "pending" || o.status === "cancelled") return false;
     const matchStatus =
       filterStatus === FILTRE_TOUS
         ? true
         : filterStatus === FILTRE_PAYEES
-          ? o.status !== "pending"
+          ? true
           : o.status === filterStatus;
     return matchSearch && matchStatus;
   });
@@ -309,8 +311,7 @@ export default function AdminCommandes() {
             className="appearance-none bg-black/[0.03] border border-black/[0.06] rounded-2xl px-4 py-2.5 pr-9 text-[13px] focus:outline-none text-apple-black"
           >
             <option value={FILTRE_PAYEES}>Commandes payées</option>
-            <option value="pending">Paiement non abouti</option>
-            <option value={FILTRE_TOUS}>Toutes les commandes</option>
+            <option value={FILTRE_TOUS}>Toutes les commandes payées</option>
             {statusOrder.map((s) => (
               <option key={s} value={s}>
                 {statusConfig[s].label}
