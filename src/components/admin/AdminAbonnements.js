@@ -966,6 +966,20 @@ export default function AdminAbonnements() {
     }
   };
 
+  const handleSendAssignedLink = async (planId, client, link) => {
+    if (!client?.id) return;
+    setPoolLinkEnCours((p) => ({ ...p, [planId]: true }));
+    setPoolLinkErreurs((p) => ({ ...p, [planId]: null }));
+    try {
+      await subscriptionsApi.sendLink(client.id, link);
+      await loadAll();
+    } catch (err) {
+      setPoolLinkErreurs((p) => ({ ...p, [planId]: err.message || "Envoi impossible" }));
+    } finally {
+      setPoolLinkEnCours((p) => ({ ...p, [planId]: false }));
+    }
+  };
+
   const handleDeletePoolLink = async (planId, linkId) => {
     setPoolLinkEnCours((p) => ({ ...p, [planId]: true }));
     setPoolLinkErreurs((p) => ({ ...p, [planId]: null }));
@@ -2255,15 +2269,37 @@ export default function AdminAbonnements() {
                                               </p>
                                             )}
                                           </div>
-                                          <button
-                                            type="button"
-                                            onClick={() => setDeletePoolLinkConfirm({ planId: plan.id, id: l.id, history: true })}
-                                            aria-label="Supprimer cette entrée de l'historique"
-                                            title="Supprimer cette entrée de l'historique"
-                                            className="p-2 rounded-xl text-apple-mid hover:text-red-500 hover:bg-red-500/[0.06] transition flex-shrink-0"
-                                          >
-                                            <Trash2 className="w-3.5 h-3.5" />
-                                          </button>
+                                          <div className="flex flex-shrink-0 items-center gap-1">
+                                            <button
+                                              type="button"
+                                              onClick={() => handleEditPoolLink(plan.id, l)}
+                                              aria-label="Modifier ce lien attribué"
+                                              title="Modifier ce lien"
+                                              className="p-2 rounded-xl text-apple-mid hover:text-apple-black hover:bg-black/[0.05] transition"
+                                            >
+                                              <Pencil className="w-3.5 h-3.5" />
+                                            </button>
+                                            {clientTrace && (
+                                              <button
+                                                type="button"
+                                                onClick={() => handleSendAssignedLink(plan.id, clientTrace, l.link)}
+                                                disabled={!!poolLinkEnCours[plan.id]}
+                                                className="rounded-lg bg-black/[0.06] px-2 py-1.5 text-[10px] font-medium text-apple-black disabled:opacity-40"
+                                              >
+                                                Envoyer
+                                              </button>
+                                            )}
+                                            <button
+                                              type="button"
+                                              onClick={() => setDeletePoolLinkConfirm({ planId: plan.id, id: l.id, history: true })}
+                                              aria-label="Supprimer ce lien attribué"
+                                              title="Supprimer ce lien"
+                                              disabled={!!poolLinkEnCours[plan.id]}
+                                              className="p-2 rounded-xl text-apple-mid hover:text-red-500 hover:bg-red-500/[0.06] transition disabled:opacity-40"
+                                            >
+                                              <Trash2 className="w-3.5 h-3.5" />
+                                            </button>
+                                          </div>
                                         </div>
                                       );
                                     })}
@@ -2315,12 +2351,22 @@ export default function AdminAbonnements() {
                                         {[1, 2, 3, 4, 5].map((slot) => {
                                           const link = slots.get(slot);
                                           const draftKey = `${account.id}:${slot}`;
+                                          const clientForLink = link
+                                            ? (plan.linkClients || []).find((client) => link.currentOrderId && client.subscriptionOrderId === link.currentOrderId)
+                                              || (plan.linkClients || []).find((client) => client.link === link.link)
+                                            : null;
                                           return link ? (
-                                            <div key={slot} className={`flex min-w-0 items-center gap-2 rounded-lg px-2.5 py-2 ${link.status === "disponible" ? "bg-black/[0.03]" : "bg-black/[0.07] opacity-60"}`}>
+                                            <div key={slot} className="flex min-w-0 items-center gap-2 rounded-lg bg-black/[0.03] px-2.5 py-2">
                                               <span className="w-4 flex-shrink-0 text-[10px] text-apple-mid">{slot}</span>
                                               <p className="min-w-0 flex-1 truncate font-mono text-[10px] text-apple-black">{link.link}</p>
                                               <span className={`flex-shrink-0 text-[10px] font-medium ${link.status === "disponible" ? "text-emerald-600" : "text-apple-mid"}`}>{link.status === "disponible" ? "Disponible" : "Envoyé"}</span>
-                                              {link.status === "disponible" && <button type="button" onClick={() => setDeletePoolLinkConfirm({ planId: plan.id, id: link.id })} aria-label="Supprimer ce lien disponible" className="flex-shrink-0 p-1 text-apple-mid hover:text-red-500"><Trash2 className="h-3 w-3" /></button>}
+                                              {clientForLink && (
+                                                <button type="button" onClick={() => handleSendAssignedLink(plan.id, clientForLink, link.link)} disabled={!!poolLinkEnCours[plan.id]} className="flex-shrink-0 rounded-lg bg-black/[0.06] px-2 py-1 text-[10px] font-medium text-apple-black disabled:opacity-40">
+                                                  Envoyer
+                                                </button>
+                                              )}
+                                              <button type="button" onClick={() => handleEditPoolLink(plan.id, link)} aria-label="Modifier ce lien" title="Modifier ce lien" disabled={!!poolLinkEnCours[plan.id]} className="flex-shrink-0 p-1 text-apple-mid hover:text-apple-black disabled:opacity-40"><Pencil className="h-3 w-3" /></button>
+                                              <button type="button" onClick={() => setDeletePoolLinkConfirm({ planId: plan.id, id: link.id, history: link.status !== "disponible" })} aria-label="Supprimer ce lien" title="Supprimer ce lien" disabled={!!poolLinkEnCours[plan.id]} className="flex-shrink-0 p-1 text-apple-mid hover:text-red-500 disabled:opacity-40"><Trash2 className="h-3 w-3" /></button>
                                             </div>
                                           ) : (
                                             <div key={slot} className="flex min-w-0 items-center gap-2 rounded-lg border border-dashed border-black/[0.09] px-2 py-1.5">
