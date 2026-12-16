@@ -70,7 +70,7 @@ export default function ProductCard({ product, animate = true }) {
       className={`${animate ? "product-card-reveal catalogue-card-float" : ""} group relative glass-card rounded-3xl transition-all duration-300 flex flex-col`}
     >
       {/* Image */}
-      <div className="relative bg-neutral-100 aspect-square overflow-hidden rounded-t-3xl">
+      <div className="relative bg-white aspect-square overflow-hidden rounded-t-3xl">
         <Image
           src={image}
           alt={product.name}
