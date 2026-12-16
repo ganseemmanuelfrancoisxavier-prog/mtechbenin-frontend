@@ -781,7 +781,7 @@ export default function ProductPage({ slug }) {
                 boxShadow: isRupture ? "none" : "0 2px 14px rgba(0,0,0,0.22)",
               }}
             >
-              Commander maintenant
+              Payer
             </button>
 
             <button
