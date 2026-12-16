@@ -3431,7 +3431,7 @@ export default function AdminAbonnements() {
             </h3>
             <p className="text-apple-mid text-sm mb-6">
               {deletePoolLinkConfirm.history
-                ? "Cette action supprimera l’entrée de l’historique du panel. Elle n’annule pas l’abonnement du client."
+                ? "Le lien sera retiré du panneau. Cette suppression ne révoque pas une invitation déjà reçue : révoquez-la aussi chez le fournisseur si nécessaire."
                 : "Cette action est irréversible. Ce lien ne sera plus attribué automatiquement aux prochains paiements."}
             </p>
             <div className="flex gap-3">
