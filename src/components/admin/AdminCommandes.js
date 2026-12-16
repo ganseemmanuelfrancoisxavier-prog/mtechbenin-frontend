@@ -15,6 +15,7 @@ import {
   XCircle,
   MessageCircle,
   RefreshCw,
+  Trash2,
 } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import { ordersApi } from "@/lib/api";
@@ -197,6 +198,20 @@ export default function AdminCommandes() {
     return matchSearch && matchStatus;
   });
 
+  const handleDelete = async (order, event) => {
+    event.stopPropagation();
+    const confirme = window.confirm(`Supprimer définitivement la commande ${order.id} de ${order.client.name} ?`);
+    if (!confirme) return;
+
+    try {
+      await ordersApi.delete(order.id);
+      setOrders((prev) => prev.filter((item) => item.id !== order.id));
+      setSelected((prev) => prev?.id === order.id ? null : prev);
+    } catch (err) {
+      window.alert(err.message || "La suppression de la commande a échoué.");
+    }
+  };
+
   // ── Change le statut via l'API ────────────────────────────────────────────
   const handleStatusChange = async (order, newStatus) => {
     try {
@@ -371,6 +386,15 @@ export default function AdminCommandes() {
                       {s.label}
                     </span>
                   </div>
+                  <button
+                    type="button"
+                    onClick={(event) => handleDelete(order, event)}
+                    aria-label={`Supprimer la commande ${order.id}`}
+                    title="Supprimer cette commande"
+                    className="p-2 rounded-xl text-red-500 hover:bg-red-50 transition flex-shrink-0"
+                  >
+                    <Trash2 className="w-4 h-4" strokeWidth={1.8} />
+                  </button>
                   <Eye
                     className="w-4 h-4 text-apple-mid flex-shrink-0"
                     strokeWidth={1.6}
