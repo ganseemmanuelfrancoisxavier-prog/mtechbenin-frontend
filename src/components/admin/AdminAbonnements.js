@@ -2139,6 +2139,12 @@ export default function AdminAbonnements() {
                                         ? ` · ${new Date(order.createdAt).toLocaleDateString("fr-FR")}`
                                         : ""}
                                     </p>
+                                    <p className="mt-1 text-[10px] text-apple-mid">
+                                      Expiration : {order.plan?.aVie ? "À vie" : order.expiresAt ? formatJourBenin(order.expiresAt) : "Non renseignée"}
+                                    </p>
+                                    <p className="mt-1 text-[10px] font-mono text-apple-mid break-all">
+                                      Compte attribué : {(plan.accounts || []).find((account) => account.currentOrderId === order.id || account.client?.id === order.id)?.email || "Aucun compte attribué"}
+                                    </p>
                                   </div>
                                 ))}
                               </div>
@@ -2385,6 +2391,12 @@ export default function AdminAbonnements() {
                                               Payé le {formatJourBenin(client.paidAt)}
                                             </p>
                                           )}
+                                          <p className="mt-1 text-[10px] text-apple-mid">
+                                            Expiration : {client.subscriptionOrder?.plan?.aVie ? "À vie" : client.subscriptionOrder?.expiresAt ? formatJourBenin(client.subscriptionOrder.expiresAt) : "Non renseignée"}
+                                          </p>
+                                          <p className="mt-1 text-[10px] font-mono text-apple-mid break-all">
+                                            Compte attribué : {(plan.linkAccounts || []).find((account) => (account.links || []).some((link) => link.currentOrderId === client.subscriptionOrderId || (client.link && link.link === client.link)))?.email || "Aucun compte attribué"}
+                                          </p>
                                           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                                             {client.whatsapp && (
                                               <p className="text-[10px] text-apple-mid font-mono">
