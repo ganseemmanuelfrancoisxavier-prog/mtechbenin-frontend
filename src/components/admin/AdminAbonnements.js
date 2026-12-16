@@ -2392,7 +2392,7 @@ export default function AdminAbonnements() {
                                             </p>
                                           )}
                                           <p className="mt-1 text-[10px] text-apple-mid">
-                                            Expiration : {client.subscriptionOrder?.plan?.aVie ? "À vie" : client.subscriptionOrder?.expiresAt ? formatJourBenin(client.subscriptionOrder.expiresAt) : "Non renseignée"}
+                                            Expiration : {orders.find((order) => order.id === client.subscriptionOrderId)?.plan?.aVie ? "À vie" : orders.find((order) => order.id === client.subscriptionOrderId)?.expiresAt ? formatJourBenin(orders.find((order) => order.id === client.subscriptionOrderId).expiresAt) : "Non renseignée"}
                                           </p>
                                           <p className="mt-1 text-[10px] font-mono text-apple-mid break-all">
                                             Compte attribué : {(plan.linkAccounts || []).find((account) => (account.links || []).some((link) => link.currentOrderId === client.subscriptionOrderId || (client.link && link.link === client.link)))?.email || "Aucun compte attribué"}
