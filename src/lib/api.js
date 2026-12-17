@@ -615,6 +615,7 @@ export const demandesApi = {
 // Supabase (13 Go par mois pour un onglet laissé ouvert, quota : 5 Go).
 export const statsApi = {
   dashboard: () => apiFetch("/api/stats/dashboard"),
+  ventes: (periode = "30j") => apiFetch(`/api/stats/ventes?periode=${encodeURIComponent(periode)}`),
   badges: () => apiFetch("/api/stats/badges"),
 };
 
