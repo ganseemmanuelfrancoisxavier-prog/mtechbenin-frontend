@@ -62,6 +62,173 @@ function OrderRowSkeleton() {
   );
 }
 
+
+const PERIODES_VENTES = [
+  { value: "7j", label: "7 jours" },
+  { value: "30j", label: "30 jours" },
+  { value: "12m", label: "12 mois" },
+];
+
+function libellePeriodeVente(date, periode) {
+  const valeur = new Date(`${date}${date.length === 7 ? "-01" : ""}T00:00:00Z`);
+  return valeur.toLocaleDateString("fr-FR", periode === "12m"
+    ? { month: "long", year: "numeric", timeZone: "UTC" }
+    : { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+function VentesGraphique() {
+  const [periode, setPeriode] = useState("30j");
+  const [metrique, setMetrique] = useState("chiffreAffaires");
+  const [donnees, setDonnees] = useState(null);
+  const [chargement, setChargement] = useState(true);
+  const [erreur, setErreur] = useState(false);
+
+  useEffect(() => {
+    let actif = true;
+    setChargement(true);
+    setErreur(false);
+    statsApi.ventes(periode)
+      .then((resultat) => { if (actif) setDonnees(resultat); })
+      .catch(() => { if (actif) setErreur(true); })
+      .finally(() => { if (actif) setChargement(false); });
+    return () => { actif = false; };
+  }, [periode]);
+
+  const points = donnees?.points || [];
+  const valeur = (point) => metrique === "chiffreAffaires" ? point.chiffreAffaires : point.commandes;
+  const maximum = Math.max(0, ...points.map(valeur));
+  const meilleur = points.reduce((top, point) => !top || valeur(point) > valeur(top) ? point : top, null);
+  const largeur = 720;
+  const hauteur = 230;
+  const gauche = 48;
+  const droite = 704;
+  const haut = 14;
+  const bas = 174;
+  const largeurTrace = droite - gauche;
+  const hauteurTrace = bas - haut;
+  const coords = points.map((point, index) => ({
+    x: gauche + (points.length <= 1 ? largeurTrace / 2 : index * largeurTrace / (points.length - 1)),
+    y: maximum > 0 ? bas - (valeur(point) / maximum) * hauteurTrace : bas,
+    point,
+  }));
+  let ligne = "";
+  if (coords.length > 0) {
+    ligne = `M ${coords[0].x} ${coords[0].y}`;
+    for (let i = 1; i < coords.length; i += 1) {
+      const precedent = coords[i - 1];
+      const courant = coords[i];
+      const milieu = (precedent.x + courant.x) / 2;
+      ligne += ` Q ${precedent.x} ${precedent.y} ${milieu} ${(precedent.y + courant.y) / 2}`;
+    }
+    if (coords.length > 1) {
+      const dernier = coords[coords.length - 1];
+      ligne += ` T ${dernier.x} ${dernier.y}`;
+    }
+  }
+  const aire = coords.length > 1
+    ? `${ligne} L ${droite} ${bas} L ${gauche} ${bas} Z`
+    : "";
+  const reperes = coords.length > 0
+    ? [...new Set([0, Math.floor((coords.length - 1) / 2), coords.length - 1])]
+    : [];
+  const formatValeur = (nombre) => metrique === "chiffreAffaires"
+    ? formatPrice(nombre)
+    : `${nombre} commande${nombre > 1 ? "s" : ""}`;
+
+  return (
+    <section className="glass-card min-w-0 rounded-3xl p-4 sm:p-5" aria-labelledby="sales-chart-title">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 id="sales-chart-title" className="font-display text-[15px] font-bold text-apple-black">Évolution des ventes</h2>
+          <p className="mt-1 text-[11px] text-apple-mid">Repère les périodes les plus fortes</p>
+        </div>
+        <div className="flex flex-wrap gap-1 rounded-xl bg-black/[0.035] p-1" aria-label="Période du graphique">
+          {PERIODES_VENTES.map((option) => (
+            <button key={option.value} type="button" onClick={() => setPeriode(option.value)}
+              aria-pressed={periode === option.value}
+              className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${periode === option.value ? "bg-white text-apple-black shadow-sm" : "text-apple-mid hover:text-apple-black"}`}>
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="flex gap-1.5">
+            {[
+              { key: "chiffreAffaires", label: "Chiffre d’affaires" },
+              { key: "commandes", label: "Commandes" },
+            ].map((option) => (
+              <button key={option.key} type="button" onClick={() => setMetrique(option.key)}
+                aria-pressed={metrique === option.key}
+                className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${metrique === option.key ? "border-violet-200 bg-violet-50 text-violet-800" : "border-black/[0.07] text-apple-mid"}`}>
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 font-display text-xl font-black tracking-tight text-apple-black sm:text-2xl">
+            {chargement ? "…" : formatValeur(donnees?.totaux?.[metrique] || 0)}
+          </p>
+          <p className="text-[10px] text-apple-mid">{metrique === "chiffreAffaires" ? "Paiements confirmés" : "Commandes payées"}</p>
+        </div>
+        {meilleur && maximum > 0 && !chargement && (
+          <div className="rounded-xl bg-violet-50 px-3 py-2 text-right">
+            <p className="text-[9px] font-semibold uppercase tracking-wide text-violet-700">Période la plus forte</p>
+            <p className="mt-0.5 text-[11px] font-bold text-violet-950">{libellePeriodeVente(meilleur.date, periode)}</p>
+            <p className="text-[10px] text-violet-800">{formatValeur(valeur(meilleur))}</p>
+          </div>
+        )}
+      </div>
+
+      {erreur ? (
+        <div className="mt-5 rounded-2xl bg-red-50 p-4 text-center text-[12px] text-red-700">
+          Impossible de charger l’évolution des ventes. <button type="button" className="font-bold underline" onClick={() => setPeriode((p) => p)}>Réessayer</button>
+        </div>
+      ) : chargement ? (
+        <div className="mt-5 h-48 animate-pulse rounded-2xl bg-black/[0.035]" aria-label="Chargement du graphique" />
+      ) : maximum === 0 ? (
+        <div className="mt-5 flex h-48 items-center justify-center rounded-2xl bg-black/[0.02] text-center text-[12px] text-apple-mid">
+          Aucune vente enregistrée sur cette période.
+        </div>
+      ) : (
+        <div className="mt-3 min-w-0">
+          <svg viewBox={`0 0 ${largeur} ${hauteur}`} role="img"
+            aria-label={`Graphique ${metrique === "chiffreAffaires" ? "du chiffre d’affaires" : "du nombre de commandes"} sur ${periode === "12m" ? "12 mois" : periode === "7j" ? "7 jours" : "30 jours"}`}
+            className="h-48 w-full overflow-visible sm:h-56">
+            <defs>
+              <linearGradient id="sales-chart-fill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stopColor="#7860c8" stopOpacity="0.25" />
+                <stop offset="100%" stopColor="#7860c8" stopOpacity="0.015" />
+              </linearGradient>
+            </defs>
+            {[0, 1, 2, 3].map((index) => {
+              const y = haut + (hauteurTrace * index) / 3;
+              const v = maximum * (1 - index / 3);
+              return <g key={index}>
+                <line x1={gauche} y1={y} x2={droite} y2={y} stroke="#eceaf2" strokeDasharray="3 5" />
+                <text x={gauche - 8} y={y + 4} textAnchor="end" className="fill-neutral-400" fontSize="9">
+                  {metrique === "chiffreAffaires" ? formatPrice(v).replace(/\s?FCFA/i, "") : Math.round(v)}
+                </text>
+              </g>;
+            })}
+            {aire && <path d={aire} fill="url(#sales-chart-fill)" />}
+            {ligne && <path d={ligne} fill="none" stroke="#5b3cc4" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />}
+            {coords.map(({ x, y, point }) => (
+              <circle key={point.date} cx={x} cy={y} r="3.5" fill="#fff" stroke="#5b3cc4" strokeWidth="2">
+                <title>{libellePeriodeVente(point.date, periode)} · {formatValeur(valeur(point))}</title>
+              </circle>
+            ))}
+            {reperes.map((index) => <text key={index} x={coords[index].x} y="207" textAnchor={index === 0 ? "start" : index === coords.length - 1 ? "end" : "middle"} className="fill-neutral-500" fontSize="10">
+              {libellePeriodeVente(coords[index].point.date, periode)}
+            </text>)}
+          </svg>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function AdminDashboard() {
   const [donnees, setDonnees] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -201,7 +368,7 @@ export default function AdminDashboard() {
             })}
       </div>
 
-      <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-3">
+      <VentesGraphique />\n\n      <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-3">
         {/* Commandes récentes */}
         <div className="lg:col-span-2 glass-card min-w-0 rounded-3xl p-4 sm:p-5">
           <div className="flex items-center justify-between mb-5">
