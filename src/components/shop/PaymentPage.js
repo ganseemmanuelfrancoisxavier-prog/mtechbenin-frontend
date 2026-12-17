@@ -35,9 +35,13 @@ function detectMobileMoneyMethod(countryCode, phone, methods) {
 const BRAND_ASSETS = {
   mtn_open: "/images/payments/mtn.png",
   mtn_ci: "/images/payments/mtn.png",
-  moov: "/images/payments/moov-africa.jpg",
-  moov_tg: "/images/payments/moov-africa.jpg",
-  sbin: "/images/payments/celtiis.jpg",
+  moov: "/images/payments/moov-africa-network.jpg",
+  moov_tg: "/images/payments/moov-africa-network.jpg",
+  sbin: "/images/payments/celtiis-network.jpg",
+  togocel: "/images/payments/mixx-yas.jpg",
+  airtel_ne: "/images/payments/airtel.jpg",
+  free_sn: "/images/payments/free-money.jpg",
+  wave: "/images/payments/wave.jpg",
 };
 const BRAND_STYLES = {
   mtn_open: { label: "MTN", style: "bg-[#ffcc00] text-[#173c8a]" },
@@ -53,8 +57,9 @@ const BRAND_STYLES = {
 function BrandMark({ method, compact = false }) {
   const asset = BRAND_ASSETS[method.id];
   if (method.kind === "mobile_money" && asset) {
-    const size = compact ? 28 : 32;
-    return <Image src={asset} width={size} height={size} alt="" className={`shrink-0 rounded-md object-cover ${compact ? "h-7 w-7" : "h-8 w-8"}`} />;
+    const width = compact ? 40 : 52;
+    const height = compact ? 28 : 34;
+    return <Image src={asset} width={width} height={height} alt={BRAND_STYLES[method.id]?.label || method.label} className={`shrink-0 rounded-md bg-white object-contain ${compact ? "h-7 w-10" : "h-8 w-12"}`} />;
   }
   if (method.kind === "hosted_card") {
     return (
