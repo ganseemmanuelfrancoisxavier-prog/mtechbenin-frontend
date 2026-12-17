@@ -82,6 +82,7 @@ function VentesGraphique() {
   const [donnees, setDonnees] = useState(null);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState(false);
+  const [actualisation, setActualisation] = useState(0);
 
   useEffect(() => {
     let actif = true;
@@ -92,7 +93,7 @@ function VentesGraphique() {
       .catch(() => { if (actif) setErreur(true); })
       .finally(() => { if (actif) setChargement(false); });
     return () => { actif = false; };
-  }, [periode]);
+  }, [periode, actualisation]);
 
   const points = donnees?.points || [];
   const valeur = (point) => metrique === "chiffreAffaires" ? point.chiffreAffaires : point.commandes;
@@ -183,7 +184,7 @@ function VentesGraphique() {
 
       {erreur ? (
         <div className="mt-5 rounded-2xl bg-red-50 p-4 text-center text-[12px] text-red-700">
-          Impossible de charger l’évolution des ventes. <button type="button" className="font-bold underline" onClick={() => setPeriode((p) => p)}>Réessayer</button>
+          Impossible de charger l’évolution des ventes. <button type="button" className="font-bold underline" onClick={() => setActualisation((n) => n + 1)}>Réessayer</button>
         </div>
       ) : chargement ? (
         <div className="mt-5 h-48 animate-pulse rounded-2xl bg-black/[0.035]" aria-label="Chargement du graphique" />
