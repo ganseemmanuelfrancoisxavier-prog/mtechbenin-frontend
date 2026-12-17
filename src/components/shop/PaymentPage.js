@@ -57,9 +57,9 @@ const BRAND_STYLES = {
 function BrandMark({ method, compact = false }) {
   const asset = BRAND_ASSETS[method.id];
   if (method.kind === "mobile_money" && asset) {
-    const width = compact ? 40 : 52;
-    const height = compact ? 28 : 34;
-    return <Image src={asset} width={width} height={height} alt={BRAND_STYLES[method.id]?.label || method.label} className={`shrink-0 rounded-md bg-white object-contain ${compact ? "h-7 w-10" : "h-8 w-12"}`} />;
+    const width = compact ? 42 : 54;
+    const height = compact ? 28 : 36;
+    return <Image src={asset} width={width} height={height} alt={BRAND_STYLES[method.id]?.label || method.label} className={`aspect-[3/2] shrink-0 rounded-md bg-white object-contain ${compact ? "h-7 w-[42px]" : "h-9 w-[54px]"}`} />;
   }
   if (method.kind === "hosted_card") {
     return (
