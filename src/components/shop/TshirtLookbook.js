@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ShoppingBag, Star } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import useReviewStore from "@/store/reviewStore";
+import ReviewPhotoPicker from "./ReviewPhotoPicker";
 
 function getImages(product) {
   let images = product?.images ?? product?.image ?? [];
@@ -27,6 +28,8 @@ export default function TshirtLookbook({ products = [] }) {
   const addReview = useReviewStore((state) => state.addReview);
   const [reviewForm, setReviewForm] = useState({ name: "", city: "", rating: 5, text: "" });
   const [reviewStatus, setReviewStatus] = useState("");
+  const [reviewPhotos, setReviewPhotos] = useState([]);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [reviewBusy, setReviewBusy] = useState(false);
   const looks = useMemo(() => products.filter((product) => getImages(product).length), [products]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -178,9 +181,9 @@ export default function TshirtLookbook({ products = [] }) {
           </div>
         ) : <p className="mt-3 text-sm text-neutral-500">Aucun avis client pour le moment.</p>}
         <form className="mt-6 rounded-3xl border border-black/5 p-5" onSubmit={async (event) => {
-          event.preventDefault(); if (!reviewForm.name.trim() || !reviewForm.text.trim()) return;
+          event.preventDefault(); if (!reviewForm.name.trim() || !reviewForm.text.trim() || photoBusy) return;
           setReviewBusy(true);
-          try { await addReview({ ...reviewForm, productSlug: active.slug }); setReviewForm({ name: "", city: "", rating: 5, text: "" }); setReviewStatus("Merci ! Avis soumis pour moderation."); }
+          try { await addReview({ ...reviewForm, productSlug: active.slug, photos: reviewPhotos }); setReviewForm({ name: "", city: "", rating: 5, text: "" }); setReviewPhotos([]); setReviewStatus("Merci ! Avis soumis pour moderation."); }
           catch { setReviewStatus("Envoi impossible. Reessayez."); }
           finally { setReviewBusy(false); }
         }}>
@@ -191,7 +194,8 @@ export default function TshirtLookbook({ products = [] }) {
           </div>
           <div className="mt-4 flex items-center gap-2">{[1,2,3,4,5].map((n) => <button type="button" key={n} onClick={() => setReviewForm({ ...reviewForm, rating: n })} aria-label={n + " etoiles"}><Star fill={n <= reviewForm.rating ? "currentColor" : "none"} className={n <= reviewForm.rating ? "text-red-600" : "text-neutral-300"} /></button>)}</div>
           <textarea required rows={4} placeholder="Partagez votre experience..." value={reviewForm.text} onChange={(e) => setReviewForm({ ...reviewForm, text: e.target.value })} className="mt-4 w-full rounded-xl border p-3" />
-          <button disabled={reviewBusy} className="mt-4 w-full rounded-full bg-neutral-900 p-3 font-semibold text-white disabled:opacity-50">{reviewBusy ? "Envoi..." : "Envoyer mon avis"}</button>
+          <div className="mt-4"><ReviewPhotoPicker photos={reviewPhotos} onChange={setReviewPhotos} onBusyChange={setPhotoBusy} /></div>
+          <button disabled={reviewBusy || photoBusy} className="mt-4 w-full rounded-full bg-neutral-900 p-3 font-semibold text-white disabled:opacity-50">{reviewBusy ? "Envoi..." : "Envoyer mon avis"}</button>
           <p className="mt-3 text-center text-sm text-neutral-500">{reviewStatus || "Votre avis sera visible apres moderation."}</p>
         </form>
       </section>
