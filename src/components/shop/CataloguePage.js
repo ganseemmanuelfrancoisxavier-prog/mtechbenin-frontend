@@ -155,7 +155,12 @@ export default function CataloguePage({ initialCategory = "tous" }) {
   const pageTitle =
     selectedCategory === "tous"
       ? "Tous les produits"
-      : getCategoryLabel(selectedCategory);
+      : isTshirtCategory
+        ? "Vêtements"
+        : (() => {
+            const label = getCategoryLabel(selectedCategory);
+            try { return decodeURIComponent(label); } catch { return label; }
+          })();
 
   const FilterPanel = () => (
     <div className="space-y-8">
