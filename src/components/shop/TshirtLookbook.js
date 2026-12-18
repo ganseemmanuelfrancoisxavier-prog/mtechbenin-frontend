@@ -63,6 +63,7 @@ export default function TshirtLookbook({ products = [] }) {
       <div className="grid md:grid-cols-[minmax(0,1fr)_300px] md:overflow-hidden md:rounded-2xl md:bg-white">
         <div
           className="relative min-h-[62svh] touch-pan-y select-none overflow-hidden bg-white md:min-h-[min(780px,calc(100svh-7rem))]"
+          style={{ perspective: "1400px" }}
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
           onPointerCancel={() => { pointerStart.current = null; }}
@@ -71,10 +72,12 @@ export default function TshirtLookbook({ products = [] }) {
         >
           {previous && next && (
             <>
-              <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[-3%] z-0 w-[38%] opacity-50 blur-[1px] md:left-[-1%] md:w-[34%]">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[-3%] z-0 w-[38%] opacity-50 blur-[1px] md:left-[-1%] md:w-[34%]"
+                style={{ transform: "rotateY(30deg) scale(.86)", transformOrigin: "right center", transformStyle: "preserve-3d" }}>
                 <Image src={getImages(previous)[0]} alt="" fill sizes="35vw" className="object-contain object-center scale-[0.86]" draggable={false} />
               </div>
-              <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-[-3%] z-0 w-[38%] opacity-50 blur-[1px] md:right-[-1%] md:w-[34%]">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-[-3%] z-0 w-[38%] opacity-50 blur-[1px] md:right-[-1%] md:w-[34%]"
+                style={{ transform: "rotateY(-30deg) scale(.86)", transformOrigin: "left center", transformStyle: "preserve-3d" }}>
                 <Image src={getImages(next)[0]} alt="" fill sizes="35vw" className="object-contain object-center scale-[0.86]" draggable={false} />
               </div>
             </>
@@ -83,12 +86,13 @@ export default function TshirtLookbook({ products = [] }) {
             <motion.div
               key={active.id || active.slug || activeIndex}
               custom={direction}
-              variants={{ enter: (d) => ({ opacity: 0.18, x: d > 0 ? "115%" : "-115%", scale: 0.72, rotate: d > 0 ? 4 : -4 }), center: { opacity: 1, x: 0, scale: 1, rotate: 0 }, exit: (d) => ({ opacity: 0.08, x: d > 0 ? "-105%" : "105%", scale: 0.88, rotate: d > 0 ? -3 : 3 }) }}
+              variants={{ enter: (d) => ({ opacity: 0.18, x: d > 0 ? "115%" : "-115%", scale: 0.72, rotateY: d > 0 ? -68 : 68 }), center: { opacity: 1, x: 0, scale: 1, rotateY: 0 }, exit: (d) => ({ opacity: 0.08, x: d > 0 ? "-105%" : "105%", scale: 0.82, rotateY: d > 0 ? 62 : -62 }) }}
               initial="enter"
               animate="center"
               exit="exit"
               transition={{ type: "spring", stiffness: 155, damping: 23, mass: 0.85 }}
               className="absolute inset-y-0 left-[14%] right-[14%] z-10"
+              style={{ transformStyle: "preserve-3d" }}
             >
               <Image src={image} alt={active.name || "T-shirt porté par un mannequin"} fill priority className="pointer-events-none object-contain p-3 md:p-6" sizes="(max-width: 768px) 72vw, 60vw" draggable={false} />
             </motion.div>
