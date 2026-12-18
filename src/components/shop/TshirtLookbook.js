@@ -86,11 +86,11 @@ export default function TshirtLookbook({ products = [] }) {
             <motion.div
               key={active.id || active.slug || activeIndex}
               custom={direction}
-              variants={{ enter: (d) => ({ opacity: 0.18, x: d > 0 ? "115%" : "-115%", scale: 0.72, rotateY: d > 0 ? -68 : 68 }), center: { opacity: 1, x: 0, scale: 1, rotateY: 0 }, exit: (d) => ({ opacity: 0.08, x: d > 0 ? "-105%" : "105%", scale: 0.82, rotateY: d > 0 ? 62 : -62 }) }}
+              variants={{ enter: (d) => ({ opacity: 0.2, x: 0, y: 34, z: -520, scale: 0.62, rotateY: d > 0 ? -8 : 8 }), center: { opacity: 1, x: 0, y: 0, z: 0, scale: 1.05, rotateY: 0 }, exit: (d) => ({ opacity: 0, x: 0, y: -18, z: -360, scale: 0.78, rotateY: d > 0 ? 8 : -8 }) }}
               initial="enter"
               animate="center"
               exit="exit"
-              transition={{ type: "spring", stiffness: 155, damping: 23, mass: 0.85 }}
+              transition={{ type: "spring", stiffness: 115, damping: 24, mass: 1 }}
               className="absolute inset-y-0 left-[14%] right-[14%] z-10"
               style={{ transformStyle: "preserve-3d" }}
             >
