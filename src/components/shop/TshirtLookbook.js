@@ -23,7 +23,6 @@ export default function TshirtLookbook({ products = [] }) {
   const buyNow = useCartStore((state) => state.buyNow);
   const fetchReviewsBySlug = useReviewStore((state) => state.fetchReviewsBySlug);
   const reviews = useReviewStore((state) => state.reviews);
-  useEffect(() => { if (active?.slug) fetchReviewsBySlug(active.slug); }, [active?.slug, fetchReviewsBySlug]);
   const looks = useMemo(() => products.filter((product) => getImages(product).length), [products]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -31,6 +30,7 @@ export default function TshirtLookbook({ products = [] }) {
   const active = looks.length ? looks[activeIndex % looks.length] : null;
   const previous = looks.length > 1 ? looks[(activeIndex - 1 + looks.length) % looks.length] : null;
   const next = looks.length > 1 ? looks[(activeIndex + 1) % looks.length] : null;
+  useEffect(() => { if (active?.slug) fetchReviewsBySlug(active.slug); }, [active?.slug, fetchReviewsBySlug]);
 
   const go = useCallback((step) => {
     if (looks.length < 2) return;
