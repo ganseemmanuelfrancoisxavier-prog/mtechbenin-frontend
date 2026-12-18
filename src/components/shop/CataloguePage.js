@@ -236,11 +236,13 @@ export default function CataloguePage({ initialCategory = "tous" }) {
       className={`max-w-7xl mx-auto px-5 py-10 transition-[filter] duration-300 ${showAgeGate ? "blur-sm" : ""}`}
       aria-hidden={showAgeGate || undefined}
     >
-      <div className="mb-8">
-        <h1 className="font-display font-black text-3xl md:text-4xl text-apple-black">
-          {pageTitle}
-        </h1>
-      </div>
+      {!isTshirtCategory && (
+        <div className="mb-8">
+          <h1 className="font-display font-black text-3xl md:text-4xl text-apple-black">
+            {pageTitle}
+          </h1>
+        </div>
+      )}
 
       {!isTshirtCategory && (
         <label className="relative mb-5 block">
