@@ -340,7 +340,7 @@ export default function CataloguePage({ initialCategory = "tous" }) {
               </button>
             </div>
           ) : (
-            {isTshirtCategory ? (
+            isTshirtCategory ? (
               <TshirtLookbook products={filtered} />
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -348,7 +348,7 @@ export default function CataloguePage({ initialCategory = "tous" }) {
                   <ProductCard key={product.id} product={product} />
                 ))}
               </div>
-            )}
+            )
           )}
         </div>
       </div>
