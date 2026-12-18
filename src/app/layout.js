@@ -1,18 +1,22 @@
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import MaintenanceGuard from "@/components/MaintenanceGuard";
 import ScrollToTop from "@/components/layout/ScrollToTop";
 import SeasonalFavicon from "@/components/layout/SeasonalFavicon";
 import VersionCacheCleanup from "@/components/layout/VersionCacheCleanup";
 import RoutePrefetcher from "@/components/layout/RoutePrefetcher";
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/GeistVF.woff",
   variable: "--font-inter",
+  display: "swap",
+  weight: "100 900",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+const plusJakarta = localFont({
+  src: "./fonts/GeistVF.woff",
   variable: "--font-display",
+  display: "swap",
+  weight: "100 900",
 });
 
 export const viewport = {
