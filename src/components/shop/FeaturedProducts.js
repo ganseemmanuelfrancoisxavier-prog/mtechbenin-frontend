@@ -16,7 +16,11 @@ export default function FeaturedProducts() {
     setMounted(true);
   }, []);
 
-  const featured = featuredProducts.filter((p) => p.active && p.featured && !isIPhoneProduct(p));
+  const featured = featuredProducts.filter((p) => {
+    const category = `${p.categorySlug || ""} ${p.category || ""} ${p.categoryName || ""}`.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+    const isTshirt = /t[\\s-]*shirts?|tee[\\s-]*shirts?/.test(category);
+    return p.active && p.featured && !isIPhoneProduct(p) && !isTshirt;
+  });
 
   // Skeleton pendant le chargement
   if (!mounted) {
