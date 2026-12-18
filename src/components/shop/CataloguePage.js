@@ -150,7 +150,7 @@ export default function CataloguePage({ initialCategory = "tous" }) {
   }, [allProducts, selectedCategory, selectedSubcategory, searchQuery, sortBy, onlyInStock, maxPrice]);
 
   const selectedCategoryLabel = categoryOptions.find((category) => category.slug === selectedCategory)?.label || "";
-  const isTshirtCategory = /t[\\s-]*shirts?|tee[\\s-]*shirts?|v[eê]tements?/i.test(`${selectedCategory} ${selectedCategoryLabel}`);
+  const isTshirtCategory = /t[\s-]*shirts?|tee[\s-]*shirts?|v[eê]tements?/i.test(`${selectedCategory} ${selectedCategoryLabel}`);
 
   const pageTitle =
     selectedCategory === "tous"
