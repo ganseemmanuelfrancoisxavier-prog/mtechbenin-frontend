@@ -1,0 +1,105 @@
+"use client";
+
+import { useCallback, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, ShoppingBag } from "lucide-react";
+import { formatPrice } from "@/lib/format";
+
+function getImages(product) {
+  let images = product?.images ?? product?.image ?? [];
+  if (typeof images === "string") {
+    try { images = JSON.parse(images); } catch { images = [images]; }
+  }
+  if (!Array.isArray(images)) images = [images];
+  return images.filter((image) => typeof image === "string" && image.length);
+}
+
+export default function TshirtLookbook({ products = [] }) {
+  const looks = useMemo(() => products.filter((product) => getImages(product).length), [products]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const pointerStart = useRef(null);
+  const active = looks.length ? looks[activeIndex % looks.length] : null;
+
+  const go = useCallback((step) => {
+    if (looks.length < 2) return;
+    setDirection(step);
+    setActiveIndex((index) => (index + step + looks.length) % looks.length);
+  }, [looks.length]);
+
+  const onPointerDown = (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    pointerStart.current = { x: event.clientX, y: event.clientY, id: event.pointerId, type: event.pointerType };
+    if (event.pointerType === "mouse") event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+  const onPointerUp = (event) => {
+    const start = pointerStart.current;
+    pointerStart.current = null;
+    if (!start) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.2) go(dx < 0 ? 1 : -1);
+  };
+
+  if (!active) return null;
+  const image = getImages(active)[0];
+
+  return (
+    <section aria-label="Tenues T-shirt, faites glisser pour découvrir" className="relative -mx-5 min-h-[calc(100svh-5rem)] overflow-hidden bg-[#f3f1ed] md:mx-0 md:min-h-[min(780px,calc(100svh-7rem))] md:rounded-[2rem]">
+      <div className="grid min-h-[inherit] md:grid-cols-[minmax(0,1fr)_340px]">
+        <div
+          className="relative min-h-[62svh] touch-pan-y select-none overflow-hidden bg-[#e7e3dd] md:min-h-[min(780px,calc(100svh-7rem))]"
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => { pointerStart.current = null; }}
+          aria-roledescription="carrousel"
+          aria-live="polite"
+        >
+          <AnimatePresence initial={false} custom={direction} mode="wait">
+            <motion.div
+              key={active.id || active.slug || activeIndex}
+              custom={direction}
+              variants={{ enter: (d) => ({ opacity: 0, x: d * 56 }), center: { opacity: 1, x: 0 }, exit: (d) => ({ opacity: 0, x: d * -56 }) }}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-0"
+            >
+              <Image src={image} alt={active.name || "T-shirt porté par un mannequin"} fill priority className="pointer-events-none object-contain p-5 md:p-10" sizes="(max-width: 768px) 100vw, 70vw" draggable={false} />
+            </motion.div>
+          </AnimatePresence>
+          <div className="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1.5 text-xs font-semibold text-neutral-800 backdrop-blur">
+            {String(activeIndex + 1).padStart(2, "0")} / {String(looks.length).padStart(2, "0")}
+          </div>
+          {looks.length > 1 && (
+            <>
+              <button type="button" onClick={() => go(-1)} aria-label="Tenue précédente" className="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-neutral-900 shadow-lg backdrop-blur transition hover:scale-105"><ArrowLeft size={20} /></button>
+              <button type="button" onClick={() => go(1)} aria-label="Tenue suivante" className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-neutral-900 shadow-lg backdrop-blur transition hover:scale-105"><ArrowRight size={20} /></button>
+            </>
+          )}
+          <p className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-4 py-2 text-xs font-medium text-white backdrop-blur md:hidden">Glissez pour découvrir les tenues</p>
+        </div>
+
+        <aside className="flex flex-col justify-between gap-6 bg-white p-6 md:p-8">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500">Collection T-shirt</p>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={active.id || active.slug || activeIndex} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }}>
+                <h2 className="mt-3 text-2xl font-bold tracking-tight text-neutral-950">{active.name}</h2>
+                <p className="mt-3 text-xl font-semibold text-neutral-900">{formatPrice(active.price)}</p>
+                {active.description && <p className="mt-4 line-clamp-4 text-sm leading-6 text-neutral-600">{String(active.description).replace(/<[^>]*>/g, " ").trim()}</p>}
+                <Link href={`/produit/${active.slug}`} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-neutral-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800">
+                  <ShoppingBag size={17} /> Voir ce T-shirt
+                </Link>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+          <div className="hidden text-sm text-neutral-500 md:block">Utilisez les flèches ou faites glisser pour parcourir la collection.</div>
+        </aside>
+      </div>
+    </section>
+  );
+}
