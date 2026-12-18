@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import useCartStore from "@/store/cartStore";
+import { buildCartKey } from "@/lib/variants";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ShoppingBag, Star } from "lucide-react";
 import { formatPrice } from "@/lib/format";
@@ -26,11 +27,13 @@ export default function TshirtLookbook({ products = [] }) {
   const looks = useMemo(() => products.filter((product) => getImages(product).length), [products]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
+  const [selectedSize, setSelectedSize] = useState("");
   const pointerStart = useRef(null);
   const active = looks.length ? looks[activeIndex % looks.length] : null;
   const previous = looks.length > 1 ? looks[(activeIndex - 1 + looks.length) % looks.length] : null;
   const next = looks.length > 1 ? looks[(activeIndex + 1) % looks.length] : null;
   useEffect(() => { if (active?.slug) fetchReviewsBySlug(active.slug); }, [active?.slug, fetchReviewsBySlug]);
+  useEffect(() => { setSelectedSize(""); }, [active?.id, active?.slug]);
 
   const go = useCallback((step) => {
     if (looks.length < 2) return;
@@ -123,13 +126,14 @@ export default function TshirtLookbook({ products = [] }) {
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={active.id || active.slug || activeIndex} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }}>
                 <div className="mt-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Tailles</p>
-                  <div className="mt-2 flex flex-wrap gap-2">{(active.variantTypes || active.variants || []).filter((variant) => /taille|size/i.test(variant.typeName || variant.name || variant.label || "")).flatMap((variant) => variant.values || variant.options || []).map((size) => <span key={String(size.value || size)} className="rounded-full border border-black/10 px-3 py-1 text-sm text-neutral-700">{size.value || size}</span>)}</div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">TAILLE <span className="text-red-600">*</span></p>
+                  <div className="mt-3 flex flex-wrap gap-2">{["L", "S", "M", "XL", "2XL"].map((size) => <button type="button" key={size} onClick={() => setSelectedSize(size)} aria-pressed={selectedSize === size} className={`min-w-[3.5rem] rounded-2xl border-2 px-4 py-3 font-bold transition ${selectedSize === size ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200 bg-white text-neutral-900 hover:border-neutral-500"}`}>{size}</button>)}</div>
+                  {!selectedSize && <p className="mt-3 text-sm text-neutral-500">* Sélectionnez une taille pour commander.</p>}
                 </div>
                 <p className="mt-4 text-xl font-semibold text-neutral-900">{formatPrice(active.price)}</p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-neutral-950">{active.name}</h2>
                 {active.description && <p className="mt-4 line-clamp-4 text-sm leading-6 text-neutral-600">{String(active.description).replace(/<[^>]*>/g, " ").trim()}</p>}
-                <button type="button" onClick={() => { buyNow(active, 1); router.push("/checkout"); }} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-neutral-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800">
+                <button type="button" onClick={() => { if (!selectedSize) return; const selectedVariants = [{ typeName: "Taille", value: selectedSize }]; buyNow({ ...active, id: buildCartKey(active.id, selectedVariants), selectedVariants }, 1); router.push("/checkout"); }} disabled={!selectedSize} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-neutral-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40">
                   <ShoppingBag size={17} /> Commander
                 </button>
               </motion.div>
