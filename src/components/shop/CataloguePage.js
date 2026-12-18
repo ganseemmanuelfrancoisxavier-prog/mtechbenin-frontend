@@ -241,17 +241,19 @@ export default function CataloguePage({ initialCategory = "tous" }) {
         </h1>
       </div>
 
-      <label className="relative mb-5 block">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-apple-mid" />
-        <input
-          type="search"
-          value={searchQuery}
-          onChange={(event) => setSearchQuery(event.target.value)}
-          placeholder="Rechercher un produit..."
-          aria-label="Rechercher un produit"
-          className="h-12 w-full rounded-2xl border border-black/10 bg-white pl-12 pr-4 text-sm text-apple-black outline-none transition focus:border-primary/40 focus:ring-4 focus:ring-primary/10"
-        />
-      </label>
+      {!isTshirtCategory && (
+        <label className="relative mb-5 block">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-apple-mid" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder="Rechercher un produit..."
+            aria-label="Rechercher un produit"
+            className="h-12 w-full rounded-2xl border border-black/10 bg-white pl-12 pr-4 text-sm text-apple-black outline-none transition focus:border-primary/40 focus:ring-4 focus:ring-primary/10"
+          />
+        </label>
+      )}
 
       {selectedCategory !== "tous" && (activeCategories.find((category) => category.slug === selectedCategory)?.subcategories || []).length > 0 && <section className="mb-6" aria-label="Sous-catégories du catalogue">
         <h2 className="mb-3 text-sm font-semibold text-apple-black">Sous-catégories</h2>
