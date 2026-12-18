@@ -102,12 +102,15 @@ export default function CataloguePage({ initialCategory = "tous" }) {
     }
 
     if (selectedCategory !== "tous") {
-      list = list.filter(
-        (p) =>
-          // Supporte les deux champs : categorySlug (API) et category (local)
-          (p.categorySlug || p.category) === selectedCategory &&
-          (!selectedSubcategory || p.subcategory === selectedSubcategory),
-      );
+      const selectedCategoryInfo = categoryOptions.find((category) => category.slug === selectedCategory);
+      const selectedCategoryText = normalizeSearchText([selectedCategory, selectedCategoryInfo?.label, selectedCategoryInfo?.name].filter(Boolean).join(" "));
+      const selectedIsClothing = /t[\\s-]*shirts?|tee[\\s-]*shirts?|vetements?/.test(selectedCategoryText);
+      list = list.filter((p) => {
+        const productCategory = normalizeSearchText([p.categorySlug, p.category, p.categoryName, p.categoryLabel].filter(Boolean).join(" "));
+        const matchesCategory = (p.categorySlug || p.category) === selectedCategory ||
+          (selectedIsClothing && /t[\\s-]*shirts?|tee[\\s-]*shirts?|vetements?/.test(productCategory));
+        return matchesCategory && (!selectedSubcategory || p.subcategory === selectedSubcategory);
+      });
     } else {
       list = list.filter((p) => {
         const category = String(p.categorySlug || p.category || p.categoryName || "").toLowerCase();
