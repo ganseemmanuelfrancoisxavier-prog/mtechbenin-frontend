@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import useCartStore from "@/store/cartStore";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShoppingBag, Star } from "lucide-react";
 import { formatPrice } from "@/lib/format";
+import useReviewStore from "@/store/reviewStore";
 
 function getImages(product) {
   let images = product?.images ?? product?.image ?? [];
@@ -20,6 +21,9 @@ function getImages(product) {
 export default function TshirtLookbook({ products = [] }) {
   const router = useRouter();
   const buyNow = useCartStore((state) => state.buyNow);
+  const fetchReviewsBySlug = useReviewStore((state) => state.fetchReviewsBySlug);
+  const reviews = useReviewStore((state) => state.reviews);
+  useEffect(() => { if (active?.slug) fetchReviewsBySlug(active.slug); }, [active?.slug, fetchReviewsBySlug]);
   const looks = useMemo(() => products.filter((product) => getImages(product).length), [products]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -150,6 +154,22 @@ export default function TshirtLookbook({ products = [] }) {
           <button type="button" onClick={() => go(1)} aria-label="Tenue suivante" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-neutral-700 transition hover:bg-white"><ArrowRight size={18} /></button>
         </nav>
       )}
+      <section aria-label="Avis clients" className="mt-8 border-t border-black/10 pt-6">
+        <h3 className="text-xl font-semibold text-neutral-900">Avis clients</h3>
+        {reviews.filter((review) => review.productSlug === active.slug && review.approved).length ? (
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            {reviews.filter((review) => review.productSlug === active.slug && review.approved).map((review) => (
+              <article key={review.id} className="rounded-2xl bg-neutral-50 p-4">
+                <div className="flex gap-1 text-amber-500" aria-label={review.rating + " sur 5"}>
+                  {Array.from({ length: 5 }, (_, i) => <Star key={i} size={14} fill={i < review.rating ? "currentColor" : "none"} />)}
+                </div>
+                <p className="mt-2 text-sm leading-6 text-neutral-700">{review.text}</p>
+                <p className="mt-3 text-xs font-semibold text-neutral-500">{review.name}{review.city ? " · " + review.city : ""}</p>
+              </article>
+            ))}
+          </div>
+        ) : <p className="mt-3 text-sm text-neutral-500">Aucun avis client pour le moment.</p>}
+      </section>
     </section>
   );
 }
