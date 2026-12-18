@@ -29,6 +29,11 @@ export default function TshirtLookbook({ products = [] }) {
     setActiveIndex((index) => (index + step + looks.length) % looks.length);
   }, [looks.length]);
 
+  const goTo = useCallback((index) => {
+    setDirection(index > activeIndex ? 1 : -1);
+    setActiveIndex(index);
+  }, [activeIndex]);
+
   const onPointerDown = (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     pointerStart.current = { x: event.clientX, y: event.clientY, id: event.pointerId, type: event.pointerType };
@@ -47,8 +52,13 @@ export default function TshirtLookbook({ products = [] }) {
   const image = getImages(active)[0];
 
   return (
-    <section aria-label="Tenues T-shirt, faites glisser pour découvrir" className="relative -mx-5 min-h-[calc(100svh-5rem)] overflow-hidden bg-[#f3f1ed] md:mx-0 md:min-h-[min(780px,calc(100svh-7rem))] md:rounded-[2rem]">
-      <div className="grid min-h-[inherit] md:grid-cols-[minmax(0,1fr)_340px]">
+    <section aria-label="Tenues T-shirt, faites glisser pour découvrir" className="relative -mx-5 overflow-hidden bg-[#f3f1ed] px-4 pb-5 pt-7 md:mx-0 md:rounded-[2rem] md:px-7 md:pt-9">
+      <header className="mb-5 md:mb-7">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-neutral-500">Collection T-shirt</p>
+        <h2 className="mt-2 text-3xl font-medium tracking-tight text-neutral-950 md:text-4xl">Découvrez le look.</h2>
+        <p className="mt-2 text-sm text-neutral-600">Parcourez les tenues et sélectionnez un look pour voir les pièces.</p>
+      </header>
+      <div className="grid md:grid-cols-[minmax(0,1fr)_300px] md:overflow-hidden md:rounded-2xl md:bg-white">
         <div
           className="relative min-h-[62svh] touch-pan-y select-none overflow-hidden bg-[#e7e3dd] md:min-h-[min(780px,calc(100svh-7rem))]"
           onPointerDown={onPointerDown}
@@ -100,6 +110,22 @@ export default function TshirtLookbook({ products = [] }) {
           <div className="hidden text-sm text-neutral-500 md:block">Utilisez les flèches ou faites glisser pour parcourir la collection.</div>
         </aside>
       </div>
+      {looks.length > 1 && (
+        <nav aria-label="Choisir une tenue" className="mt-4 flex items-center gap-3 border-t border-black/10 pt-4 md:mt-0 md:border-0 md:px-5 md:pt-3">
+          <button type="button" onClick={() => go(-1)} aria-label="Tenue précédente" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-neutral-700 transition hover:bg-white"><ArrowLeft size={18} /></button>
+          <div className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto pb-1" role="list">
+            {looks.map((look, index) => (
+              <button key={look.id || look.slug || index} type="button" role="listitem" onClick={() => goTo(index)} aria-current={index === activeIndex ? "step" : undefined} aria-label={`Tenue ${String(index + 1).padStart(2, "0")} : ${look.name}`} className="min-w-0 flex-1 text-left">
+                <span className={`mb-2 block h-[3px] min-w-8 rounded-full transition-colors ${index === activeIndex ? "bg-neutral-900" : "bg-neutral-300"}`} />
+                <span className={`block truncate text-[9px] font-semibold tracking-[0.16em] ${index === activeIndex ? "text-neutral-900" : "text-neutral-400"}`}>
+                  {String(index + 1).padStart(2, "0")} {index === activeIndex ? look.name : ""}
+                </span>
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={() => go(1)} aria-label="Tenue suivante" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-neutral-700 transition hover:bg-white"><ArrowRight size={18} /></button>
+        </nav>
+      )}
     </section>
   );
 }
