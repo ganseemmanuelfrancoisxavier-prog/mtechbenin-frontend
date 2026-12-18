@@ -72,7 +72,7 @@ export default function TshirtLookbook({ products = [] }) {
         >
           {previous && next && (
             <>
-              <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[-3%] z-0 w-[38%] opacity-50 blur-[1px] md:left-[-1%] md:w-[34%]"
+              <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[-3%] z-0 w-[38%] opacity-70 md:left-[-1%] md:w-[34%]"
                 style={{ transform: "rotateY(30deg) scale(.86)", transformOrigin: "right center", transformStyle: "preserve-3d" }}>
                 <Image src={getImages(previous)[0]} alt="" fill sizes="35vw" className="object-contain object-center scale-[0.86]" draggable={false} />
               </div>
@@ -82,7 +82,7 @@ export default function TshirtLookbook({ products = [] }) {
               </div>
             </>
           )}
-          <AnimatePresence initial={false} custom={direction} mode="wait">
+          <AnimatePresence initial={false} custom={direction} mode="sync">
             <motion.div
               key={active.id || active.slug || activeIndex}
               custom={direction}
