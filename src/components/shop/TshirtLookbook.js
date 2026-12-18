@@ -73,7 +73,7 @@ export default function TshirtLookbook({ products = [] }) {
   return (
     <section aria-label="Tenues T-shirt, faites glisser pour découvrir" className="relative -mt-3 -mx-5 overflow-hidden bg-white px-4 pb-5 pt-2 md:mx-0 md:mt-0 md:rounded-[2rem] md:px-7 md:pt-9">
       <header className="mb-5 md:mb-7">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-neutral-500">Collection T-shirt</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-neutral-500">Collection Vêtements</p>
         <h2 className="mt-2 text-3xl font-medium tracking-tight text-neutral-950 md:text-4xl">Découvrez le look.</h2>
         <p className="mt-2 text-sm text-neutral-600">Parcourez les tenues et sélectionnez un look pour voir les pièces.</p>
       </header>
@@ -129,7 +129,7 @@ export default function TshirtLookbook({ products = [] }) {
 
         <aside className="flex flex-col justify-between gap-6 bg-white p-6 md:p-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500">Collection T-shirt</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500">Collection Vêtements</p>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={active.id || active.slug || activeIndex} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }}>
                 <div className="mt-4">
