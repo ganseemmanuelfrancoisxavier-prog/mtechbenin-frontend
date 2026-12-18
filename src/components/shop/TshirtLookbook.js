@@ -22,6 +22,8 @@ export default function TshirtLookbook({ products = [] }) {
   const [direction, setDirection] = useState(1);
   const pointerStart = useRef(null);
   const active = looks.length ? looks[activeIndex % looks.length] : null;
+  const previous = looks.length > 1 ? looks[(activeIndex - 1 + looks.length) % looks.length] : null;
+  const next = looks.length > 1 ? looks[(activeIndex + 1) % looks.length] : null;
 
   const go = useCallback((step) => {
     if (looks.length < 2) return;
@@ -52,7 +54,7 @@ export default function TshirtLookbook({ products = [] }) {
   const image = getImages(active)[0];
 
   return (
-    <section aria-label="Tenues T-shirt, faites glisser pour découvrir" className="relative -mx-5 overflow-hidden bg-[#f3f1ed] px-4 pb-5 pt-7 md:mx-0 md:rounded-[2rem] md:px-7 md:pt-9">
+    <section aria-label="Tenues T-shirt, faites glisser pour découvrir" className="relative -mx-5 overflow-hidden bg-white px-4 pb-5 pt-7 md:mx-0 md:rounded-[2rem] md:px-7 md:pt-9">
       <header className="mb-5 md:mb-7">
         <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-neutral-500">Collection T-shirt</p>
         <h2 className="mt-2 text-3xl font-medium tracking-tight text-neutral-950 md:text-4xl">Découvrez le look.</h2>
@@ -60,13 +62,23 @@ export default function TshirtLookbook({ products = [] }) {
       </header>
       <div className="grid md:grid-cols-[minmax(0,1fr)_300px] md:overflow-hidden md:rounded-2xl md:bg-white">
         <div
-          className="relative min-h-[62svh] touch-pan-y select-none overflow-hidden bg-[#e7e3dd] md:min-h-[min(780px,calc(100svh-7rem))]"
+          className="relative min-h-[62svh] touch-pan-y select-none overflow-hidden bg-white md:min-h-[min(780px,calc(100svh-7rem))]"
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
           onPointerCancel={() => { pointerStart.current = null; }}
           aria-roledescription="carrousel"
           aria-live="polite"
         >
+          {previous && next && (
+            <>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[-3%] z-0 w-[38%] opacity-45 md:left-[-1%] md:w-[34%]">
+                <Image src={getImages(previous)[0]} alt="" fill sizes="35vw" className="object-contain object-center scale-[0.86]" draggable={false} />
+              </div>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-[-3%] z-0 w-[38%] opacity-45 md:right-[-1%] md:w-[34%]">
+                <Image src={getImages(next)[0]} alt="" fill sizes="35vw" className="object-contain object-center scale-[0.86]" draggable={false} />
+              </div>
+            </>
+          )}
           <AnimatePresence initial={false} custom={direction} mode="wait">
             <motion.div
               key={active.id || active.slug || activeIndex}
@@ -76,9 +88,9 @@ export default function TshirtLookbook({ products = [] }) {
               animate="center"
               exit="exit"
               transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0"
+              className="absolute inset-y-0 left-[14%] right-[14%] z-10"
             >
-              <Image src={image} alt={active.name || "T-shirt porté par un mannequin"} fill priority className="pointer-events-none object-contain p-5 md:p-10" sizes="(max-width: 768px) 100vw, 70vw" draggable={false} />
+              <Image src={image} alt={active.name || "T-shirt porté par un mannequin"} fill priority className="pointer-events-none object-contain p-3 md:p-6" sizes="(max-width: 768px) 72vw, 60vw" draggable={false} />
             </motion.div>
           </AnimatePresence>
           <div className="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1.5 text-xs font-semibold text-neutral-800 backdrop-blur">
