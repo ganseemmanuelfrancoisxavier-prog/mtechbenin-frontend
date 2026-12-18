@@ -24,6 +24,10 @@ export default function TshirtLookbook({ products = [] }) {
   const buyNow = useCartStore((state) => state.buyNow);
   const fetchReviewsBySlug = useReviewStore((state) => state.fetchReviewsBySlug);
   const reviews = useReviewStore((state) => state.reviews);
+  const addReview = useReviewStore((state) => state.addReview);
+  const [reviewForm, setReviewForm] = useState({ name: "", city: "", rating: 5, text: "" });
+  const [reviewStatus, setReviewStatus] = useState("");
+  const [reviewBusy, setReviewBusy] = useState(false);
   const looks = useMemo(() => products.filter((product) => getImages(product).length), [products]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -173,6 +177,23 @@ export default function TshirtLookbook({ products = [] }) {
             ))}
           </div>
         ) : <p className="mt-3 text-sm text-neutral-500">Aucun avis client pour le moment.</p>}
+        <form className="mt-6 rounded-3xl border border-black/5 p-5" onSubmit={async (event) => {
+          event.preventDefault(); if (!reviewForm.name.trim() || !reviewForm.text.trim()) return;
+          setReviewBusy(true);
+          try { await addReview({ ...reviewForm, productSlug: active.slug }); setReviewForm({ name: "", city: "", rating: 5, text: "" }); setReviewStatus("Merci ! Avis soumis pour moderation."); }
+          catch { setReviewStatus("Envoi impossible. Reessayez."); }
+          finally { setReviewBusy(false); }
+        }}>
+          <h4 className="text-xl font-bold">Laisser un avis</h4>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <input required placeholder="Votre nom" value={reviewForm.name} onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })} className="rounded-xl border p-3" />
+            <input placeholder="Ville" value={reviewForm.city} onChange={(e) => setReviewForm({ ...reviewForm, city: e.target.value })} className="rounded-xl border p-3" />
+          </div>
+          <div className="mt-4 flex items-center gap-2">{[1,2,3,4,5].map((n) => <button type="button" key={n} onClick={() => setReviewForm({ ...reviewForm, rating: n })} aria-label={n + " etoiles"}><Star fill={n <= reviewForm.rating ? "currentColor" : "none"} className={n <= reviewForm.rating ? "text-red-600" : "text-neutral-300"} /></button>)}</div>
+          <textarea required rows={4} placeholder="Partagez votre experience..." value={reviewForm.text} onChange={(e) => setReviewForm({ ...reviewForm, text: e.target.value })} className="mt-4 w-full rounded-xl border p-3" />
+          <button disabled={reviewBusy} className="mt-4 w-full rounded-full bg-neutral-900 p-3 font-semibold text-white disabled:opacity-50">{reviewBusy ? "Envoi..." : "Envoyer mon avis"}</button>
+          <p className="mt-3 text-center text-sm text-neutral-500">{reviewStatus || "Votre avis sera visible apres moderation."}</p>
+        </form>
       </section>
     </section>
   );
