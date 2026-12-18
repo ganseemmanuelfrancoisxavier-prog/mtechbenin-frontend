@@ -233,7 +233,7 @@ export default function CataloguePage({ initialCategory = "tous" }) {
   return (
     <>
     <div
-      className={`max-w-7xl mx-auto px-5 py-10 transition-[filter] duration-300 ${showAgeGate ? "blur-sm" : ""}`}
+      className={`max-w-7xl mx-auto px-5 ${isTshirtCategory ? "pt-0 pb-10" : "py-10"} transition-[filter] duration-300 ${showAgeGate ? "blur-sm" : ""}`}
       aria-hidden={showAgeGate || undefined}
     >
       {!isTshirtCategory && (
