@@ -71,7 +71,7 @@ export default function TshirtLookbook({ products = [] }) {
   const image = getImages(active)[0];
 
   return (
-    <section aria-label="Tenues T-shirt, faites glisser pour découvrir" className="relative -mt-12 -mx-5 overflow-hidden bg-white px-4 pb-5 pt-2 md:mx-0 md:mt-0 md:rounded-[2rem] md:px-7 md:pt-9">
+    <section aria-label="Tenues T-shirt, faites glisser pour découvrir" className="relative -mt-3 -mx-5 overflow-hidden bg-white px-4 pb-5 pt-2 md:mx-0 md:mt-0 md:rounded-[2rem] md:px-7 md:pt-9">
       <header className="mb-5 md:mb-7">
         <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-neutral-500">Collection T-shirt</p>
         <h2 className="mt-2 text-3xl font-medium tracking-tight text-neutral-950 md:text-4xl">Découvrez le look.</h2>
