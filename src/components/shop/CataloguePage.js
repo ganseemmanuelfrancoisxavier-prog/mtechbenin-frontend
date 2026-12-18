@@ -11,7 +11,9 @@ import { isCatalogueCategory } from "@/lib/catalogueCategories";
 import { isIPhoneProduct } from "@/lib/iphoneProducts";
 
 function normalizeSearchText(value) {
-  return String(value || "")
+  let decoded = String(value || "");
+  try { decoded = decodeURIComponent(decoded); } catch {}
+  return decoded
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLocaleLowerCase()
