@@ -106,19 +106,24 @@ export default function TshirtLookbook({ products = [] }) {
               <button type="button" onClick={() => go(1)} aria-label="Tenue suivante" className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-neutral-900 shadow-lg backdrop-blur transition hover:scale-105"><ArrowRight size={20} /></button>
             </>
           )}
-          <p className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-4 py-2 text-xs font-medium text-white backdrop-blur md:hidden">Glissez pour découvrir les tenues</p>
+          
         </div>
+        <p className="mt-2 pb-2 text-center text-xs font-medium text-neutral-500 md:hidden">Glissez pour découvrir les tenues</p>
 
         <aside className="flex flex-col justify-between gap-6 bg-white p-6 md:p-8">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500">Collection T-shirt</p>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={active.id || active.slug || activeIndex} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }}>
-                <h2 className="mt-3 text-2xl font-bold tracking-tight text-neutral-950">{active.name}</h2>
-                <p className="mt-3 text-xl font-semibold text-neutral-900">{formatPrice(active.price)}</p>
+                <div className="mt-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Tailles</p>
+                  <div className="mt-2 flex flex-wrap gap-2">{(active.variantTypes || active.variants || []).filter((variant) => /taille|size/i.test(variant.typeName || variant.name || variant.label || "")).flatMap((variant) => variant.values || variant.options || []).map((size) => <span key={String(size.value || size)} className="rounded-full border border-black/10 px-3 py-1 text-sm text-neutral-700">{size.value || size}</span>)}</div>
+                </div>
+                <p className="mt-4 text-xl font-semibold text-neutral-900">{formatPrice(active.price)}</p>
+                <h2 className="mt-1 text-2xl font-bold tracking-tight text-neutral-950">{active.name}</h2>
                 {active.description && <p className="mt-4 line-clamp-4 text-sm leading-6 text-neutral-600">{String(active.description).replace(/<[^>]*>/g, " ").trim()}</p>}
                 <Link href={`/produit/${active.slug}`} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-neutral-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800">
-                  <ShoppingBag size={17} /> Voir ce T-shirt
+                  <ShoppingBag size={17} /> Commander
                 </Link>
               </motion.div>
             </AnimatePresence>
