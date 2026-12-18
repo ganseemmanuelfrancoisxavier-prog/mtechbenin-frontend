@@ -2,7 +2,8 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
+import useCartStore from "@/store/cartStore";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ShoppingBag } from "lucide-react";
 import { formatPrice } from "@/lib/format";
@@ -17,6 +18,8 @@ function getImages(product) {
 }
 
 export default function TshirtLookbook({ products = [] }) {
+  const router = useRouter();
+  const buyNow = useCartStore((state) => state.buyNow);
   const looks = useMemo(() => products.filter((product) => getImages(product).length), [products]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -122,9 +125,9 @@ export default function TshirtLookbook({ products = [] }) {
                 <p className="mt-4 text-xl font-semibold text-neutral-900">{formatPrice(active.price)}</p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-neutral-950">{active.name}</h2>
                 {active.description && <p className="mt-4 line-clamp-4 text-sm leading-6 text-neutral-600">{String(active.description).replace(/<[^>]*>/g, " ").trim()}</p>}
-                <Link href={`/produit/${active.slug}`} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-neutral-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800">
+                <button type="button" onClick={() => { buyNow(active, 1); router.push("/checkout"); }} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-neutral-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800">
                   <ShoppingBag size={17} /> Commander
-                </Link>
+                </button>
               </motion.div>
             </AnimatePresence>
           </div>
