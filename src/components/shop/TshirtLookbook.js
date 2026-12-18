@@ -83,11 +83,11 @@ export default function TshirtLookbook({ products = [] }) {
             <motion.div
               key={active.id || active.slug || activeIndex}
               custom={direction}
-              variants={{ enter: (d) => ({ opacity: 0, x: d > 0 ? "100%" : "-100%", scale: 0.94 }), center: { opacity: 1, x: 0, scale: 1 }, exit: (d) => ({ opacity: 0, x: d > 0 ? "-100%" : "100%", scale: 0.96 }) }}
+              variants={{ enter: (d) => ({ opacity: 0.18, x: d > 0 ? "115%" : "-115%", scale: 0.72, rotate: d > 0 ? 4 : -4 }), center: { opacity: 1, x: 0, scale: 1, rotate: 0 }, exit: (d) => ({ opacity: 0.08, x: d > 0 ? "-105%" : "105%", scale: 0.88, rotate: d > 0 ? -3 : 3 }) }}
               initial="enter"
               animate="center"
               exit="exit"
-              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ type: "spring", stiffness: 155, damping: 23, mass: 0.85 }}
               className="absolute inset-y-0 left-[14%] right-[14%] z-10"
             >
               <Image src={image} alt={active.name || "T-shirt porté par un mannequin"} fill priority className="pointer-events-none object-contain p-3 md:p-6" sizes="(max-width: 768px) 72vw, 60vw" draggable={false} />
