@@ -71,10 +71,10 @@ export default function TshirtLookbook({ products = [] }) {
         >
           {previous && next && (
             <>
-              <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[-3%] z-0 w-[38%] opacity-45 md:left-[-1%] md:w-[34%]">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-[-3%] z-0 w-[38%] opacity-50 blur-[1px] md:left-[-1%] md:w-[34%]">
                 <Image src={getImages(previous)[0]} alt="" fill sizes="35vw" className="object-contain object-center scale-[0.86]" draggable={false} />
               </div>
-              <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-[-3%] z-0 w-[38%] opacity-45 md:right-[-1%] md:w-[34%]">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-[-3%] z-0 w-[38%] opacity-50 blur-[1px] md:right-[-1%] md:w-[34%]">
                 <Image src={getImages(next)[0]} alt="" fill sizes="35vw" className="object-contain object-center scale-[0.86]" draggable={false} />
               </div>
             </>
@@ -83,7 +83,7 @@ export default function TshirtLookbook({ products = [] }) {
             <motion.div
               key={active.id || active.slug || activeIndex}
               custom={direction}
-              variants={{ enter: (d) => ({ opacity: 0, x: d * 56 }), center: { opacity: 1, x: 0 }, exit: (d) => ({ opacity: 0, x: d * -56 }) }}
+              variants={{ enter: (d) => ({ opacity: 0, x: d > 0 ? "100%" : "-100%", scale: 0.94 }), center: { opacity: 1, x: 0, scale: 1 }, exit: (d) => ({ opacity: 0, x: d > 0 ? "-100%" : "100%", scale: 0.96 }) }}
               initial="enter"
               animate="center"
               exit="exit"
