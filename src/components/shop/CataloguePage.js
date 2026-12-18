@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { SlidersHorizontal, ChevronDown, Search } from "lucide-react";
 import ProductCard from "./ProductCard";
+import TshirtLookbook from "./TshirtLookbook";
 import useProductStore from "@/store/productStore";
 import useCategoryStore from "@/store/categoryStore";
 import { categories as staticCategories } from "@/lib/categories";
@@ -141,6 +142,9 @@ export default function CataloguePage({ initialCategory = "tous" }) {
     }
     return list;
   }, [allProducts, selectedCategory, selectedSubcategory, searchQuery, sortBy, onlyInStock, maxPrice]);
+
+  const selectedCategoryLabel = categoryOptions.find((category) => category.slug === selectedCategory)?.label || "";
+  const isTshirtCategory = /t[\\s-]*shirts?|tee[\\s-]*shirts?/i.test(`${selectedCategory} ${selectedCategoryLabel}`);
 
   const pageTitle =
     selectedCategory === "tous"
@@ -336,11 +340,15 @@ export default function CataloguePage({ initialCategory = "tous" }) {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-              {filtered.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            {isTshirtCategory ? (
+              <TshirtLookbook products={filtered} />
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+                {filtered.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
           )}
         </div>
       </div>
