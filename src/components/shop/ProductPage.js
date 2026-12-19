@@ -395,7 +395,7 @@ export default function ProductPage({ slug }) {
       router.push(`/paiement?orderRef=${encodeURIComponent(result.orderRef)}`);
     } catch (error) {
       if (error.status === 401) router.push(accountUrl);
-      else setReserveError(error.message || "La réservation n’a pas pu être créée.");
+      else setReserveError(error.status === 404 ? "La réservation sera disponible après la mise à jour du serveur. Réessayez bientôt." : error.message || "La réservation n’a pas pu être créée.");
     } finally {
       setReserving(false);
     }
@@ -780,7 +780,7 @@ export default function ProductPage({ slug }) {
             </p>
           )}
 
-          {reserveError && <p role="alert" className="mb-2 text-xs text-red-600">{reserveError}</p>}\n          {reserveError && <p role="alert" className="mb-2 text-xs text-red-600">{reserveError}</p>}
+          {reserveError && <p role="alert" className="mb-2 text-xs text-red-600">{reserveError}</p>}
           <div className="flex gap-2.5">
             <button
               onClick={handleBuyNow}
