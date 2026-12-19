@@ -809,7 +809,7 @@ export default function ProductPage({ slug }) {
                 </>
               ) : (
                 <>
-                  <ShoppingCart className="w-4 h-4" /> Ajouter au panier
+                  <ShoppingCart className="w-4 h-4" /> Réserver
                 </>
               )}
             </button>
