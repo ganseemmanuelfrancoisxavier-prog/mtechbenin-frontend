@@ -708,7 +708,7 @@ export default function AbonnementDetail({ slug }) {
                   : "none",
               }}
             >
-              Commander
+              S’abonner
             </button>
             <button
               onClick={handleRenewal}
