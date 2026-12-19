@@ -12,12 +12,13 @@ const formatDate = (value) => value
 
 export default function ClientAccountPage() {
   const router = useRouter();
-  const reservationIntentStarted = useRef("");
   const [initialClient] = useState(() => clientAccountApi.getCachedClient());
   const [account, setAccount] = useState(initialClient);
   const [orders, setOrders] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
   const [reservations, setReservations] = useState([]);
+  const [reservationIntent, setReservationIntent] = useState("");
+  const [reservationBusy, setReservationBusy] = useState(false);
   const [balanceBusy, setBalanceBusy] = useState("");
   const [rewards, setRewards] = useState(null);
   const [withdrawalForm, setWithdrawalForm] = useState({ amount: "", payoutNumber: "" });
@@ -95,6 +96,7 @@ export default function ClientAccountPage() {
 
   useEffect(() => {
     mountedRef.current = true;
+    setReservationIntent(new URLSearchParams(window.location.search).get("reservation") || "");
     verifierSession({
       showLoading: !initialClient,
       hasCachedAccount: Boolean(initialClient),
@@ -105,24 +107,27 @@ export default function ClientAccountPage() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!account || typeof window === "undefined") return;
-    const raw = new URLSearchParams(window.location.search).get("reservation");
-    if (!raw || reservationIntentStarted.current === raw) return;
-    reservationIntentStarted.current = raw;
-    let active = true;
-    (async () => {
-      try {
-        const intent = JSON.parse(raw);
-        const result = await clientAccountApi.createReservation(intent);
-        if (active) router.push(`/paiement?orderRef=${encodeURIComponent(result.orderRef)}`);
-      } catch (err) {
-        reservationIntentStarted.current = "";
-        if (active) setError(err.message || "Impossible de préparer votre réservation.");
-      }
-    })();
-    return () => { active = false; };
-  }, [account, router]);
+
+  const handleStartReservation = async () => {
+    if (!account || !reservationIntent || reservationBusy) return;
+    setError("");
+    let intent;
+    try {
+      intent = JSON.parse(reservationIntent);
+    } catch {
+      setError("Cette demande de réservation est invalide. Retournez sur la fiche du produit et réessayez.");
+      return;
+    }
+    setReservationBusy(true);
+    try {
+      const result = await clientAccountApi.createReservation(intent);
+      router.push(`/paiement?orderRef=${encodeURIComponent(result.orderRef)}`);
+    } catch (err) {
+      setError(err.message || "Impossible de préparer votre réservation.");
+    } finally {
+      setReservationBusy(false);
+    }
+  };
 
   const handlePayReservationBalance = async (reservation) => {
     setError("");
@@ -286,6 +291,29 @@ export default function ClientAccountPage() {
             <h1 className="text-2xl font-bold tracking-tight text-neutral-950">Mon compte</h1>
           </div>
         </div>
+
+        {reservationIntent && (
+          <section className="mb-5 rounded-3xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="text-lg font-extrabold text-neutral-950">Réserver avec MTECHBENIN</h2>
+            <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+              Pour réserver ce produit, connectez-vous à votre compte MTECHBENIN ou créez-en un. Votre espace client vous permettra de suivre la disponibilité de votre réservation et de retrouver votre produit. Vous pourrez régler le solde à tout moment.
+            </p>
+            <p className="mt-3 text-sm font-semibold text-neutral-800">
+              La réservation est confirmée après le paiement d’un acompte de 50 %.
+            </p>
+            {account && (
+              <button
+                type="button"
+                onClick={handleStartReservation}
+                disabled={reservationBusy}
+                className="mt-4 w-full rounded-2xl bg-neutral-950 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-neutral-800 disabled:cursor-wait disabled:opacity-60"
+              >
+                {reservationBusy ? "Préparation de la réservation…" : "Continuer vers le paiement de l’acompte"}
+              </button>
+            )}
+            {account && error && <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700">{error}</p>}
+          </section>
+        )}
 
         {account ? (
           <section className="space-y-4">
