@@ -633,12 +633,6 @@ export default function ProductPage({ slug }) {
               </span>
             )}
           </div>
-          {quantity > 1 && (
-            <p className="-mt-4 text-sm text-apple-mid">
-              {formatPrice(prixAffiche)} × {quantity} articles
-            </p>
-          )}
-
           {/* ── Variantes ── */}
           {variantTypes.length > 0 && (
             <div className="space-y-4">
