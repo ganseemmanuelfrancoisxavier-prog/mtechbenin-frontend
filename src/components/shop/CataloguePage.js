@@ -115,9 +115,9 @@ export default function CataloguePage({ initialCategory = "tous" }) {
       });
     } else {
       list = list.filter((p) => {
-        const category = String(p.categorySlug || p.category || p.categoryName || "").toLowerCase();
-        const isTshirt = category.includes("tshirt") || category.includes("t-shirt") || category.includes("tee-shirt") || category.includes("tee shirt");
-        return !isTshirt && !["vape", "vapes", "sextoy", "sextoys"].includes(category);
+        const category = normalizeSearchText([p.categorySlug, p.category, p.categoryName, p.categoryLabel].filter(Boolean).join(" "));
+        const isClothing = category.includes("tshirt") || category.includes("t-shirt") || category.includes("tee-shirt") || category.includes("tee shirt") || category.includes("vetement");
+        return !isClothing && !["vape", "vapes", "sextoy", "sextoys"].includes(category);
       });
     }
 
