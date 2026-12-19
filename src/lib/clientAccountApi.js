@@ -117,6 +117,9 @@ export const clientAccountApi = {
   cacheClient,
   clearCachedClient,
   orders: () => request("/orders"),
+  reservations: () => request("/reservations"),
+  createReservation: (data) => post("/reservations", data),
+  createReservationBalance: (id) => post(`/reservations/${encodeURIComponent(id)}/balance`, {}),
   rewards: () => request("", {}, true, "/api/rewards"),
   requestWithdrawal: (data) => request("/withdrawals", { method: "POST", body: JSON.stringify(data) }, true, "/api/rewards"),
   logout: async () => {

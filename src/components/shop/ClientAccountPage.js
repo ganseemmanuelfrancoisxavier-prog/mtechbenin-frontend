@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2, Clock3, LogOut, ShieldCheck, UserRound, ChevronDown, ChevronRight, House, Coins, Smartphone, Tag, Copy } from "lucide-react";
 import { clientAccountApi } from "@/lib/clientAccountApi";
 
@@ -10,10 +11,14 @@ const formatDate = (value) => value
   : "";
 
 export default function ClientAccountPage() {
+  const router = useRouter();
+  const reservationIntentStarted = useRef("");
   const [initialClient] = useState(() => clientAccountApi.getCachedClient());
   const [account, setAccount] = useState(initialClient);
   const [orders, setOrders] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
+  const [reservations, setReservations] = useState([]);
+  const [balanceBusy, setBalanceBusy] = useState("");
   const [rewards, setRewards] = useState(null);
   const [withdrawalForm, setWithdrawalForm] = useState({ amount: "", payoutNumber: "" });
   const [withdrawalBusy, setWithdrawalBusy] = useState(false);
@@ -30,9 +35,10 @@ export default function ClientAccountPage() {
   const [form, setForm] = useState({ name: "", whatsapp: "+229 ", email: "", code: "" });
 
   const chargerHistorique = async () => {
-    const data = await clientAccountApi.orders();
+    const [data, reservationData] = await Promise.all([clientAccountApi.orders(), clientAccountApi.reservations()]);
     setOrders(data.orders || []);
     setSubscriptions(data.subscriptions || []);
+    setReservations(reservationData.reservations || []);
   };
 
   const verifierSession = async ({
@@ -98,6 +104,39 @@ export default function ClientAccountPage() {
       sessionAttempt.current += 1;
     };
   }, []);
+
+  useEffect(() => {
+    if (!account || typeof window === "undefined") return;
+    const raw = new URLSearchParams(window.location.search).get("reservation");
+    if (!raw || reservationIntentStarted.current === raw) return;
+    reservationIntentStarted.current = raw;
+    let active = true;
+    (async () => {
+      try {
+        const intent = JSON.parse(raw);
+        const result = await clientAccountApi.createReservation(intent);
+        if (active) router.push(`/paiement?orderRef=${encodeURIComponent(result.orderRef)}`);
+      } catch (err) {
+        reservationIntentStarted.current = "";
+        if (active) setError(err.message || "Impossible de préparer votre réservation.");
+      }
+    })();
+    return () => { active = false; };
+  }, [account, router]);
+
+  const handlePayReservationBalance = async (reservation) => {
+    setError("");
+    setBalanceBusy(reservation.id);
+    try {
+      const result = await clientAccountApi.createReservationBalance(reservation.id);
+      router.push(`/paiement?orderRef=${encodeURIComponent(result.orderRef)}`);
+    } catch (err) {
+      setError(err.message || "Le solde ne peut pas encore être payé.");
+      await chargerHistorique().catch(() => {});
+    } finally {
+      setBalanceBusy("");
+    }
+  };
 
   const mettreAJour = (field, value) => setForm((current) => ({ ...current, [field]: value }));
 
@@ -264,6 +303,40 @@ export default function ClientAccountPage() {
                 </button>
               </div>
             </div>
+
+            {reservations.length > 0 && (
+              <section className="rounded-[28px] border border-neutral-200 bg-white p-5 shadow-sm sm:p-7">
+                <h3 className="text-lg font-extrabold text-black sm:text-xl">Mes réservations</h3>
+                <p className="mt-1 text-sm text-neutral-500">Suivez la disponibilité et réglez le solde dès que votre produit est prêt.</p>
+                <div className="mt-4 space-y-3">
+                  {reservations.map((reservation) => (
+                    <article key={reservation.id} className="rounded-2xl border border-neutral-200 p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <p className="font-bold text-neutral-950">{reservation.productName} × {reservation.quantity}</p>
+                          <p className="mt-1 text-xs text-neutral-500">Réf. {reservation.reference}</p>
+                          <p className="mt-2 text-sm text-neutral-600">
+                            {reservation.balancePaid ? "Réservation payée en totalité" : reservation.depositPaid ? (reservation.stockAvailable ? "Produit disponible · solde à régler" : "En attente de réapprovisionnement · acompte conservé") : "Acompte en attente de paiement"}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-bold text-neutral-950">{formatPrice(reservation.totalPrice)}</p>
+                          <p className="text-xs text-neutral-500">Acompte : {formatPrice(reservation.depositAmount)}</p>
+                        </div>
+                      </div>
+                      {!reservation.depositPaid && reservation.depositOrderRef && (
+                        <button type="button" onClick={() => router.push(`/paiement?orderRef=${encodeURIComponent(reservation.depositOrderRef)}`)} className="mt-3 rounded-full bg-black px-4 py-2 text-sm font-semibold text-white">Payer l’acompte de 50 %</button>
+                      )}
+                      {reservation.depositPaid && !reservation.balancePaid && (
+                        <button type="button" disabled={!reservation.stockAvailable || balanceBusy === reservation.id} onClick={() => handlePayReservationBalance(reservation)} className="mt-3 rounded-full bg-black px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-neutral-300">
+                          {balanceBusy === reservation.id ? "Préparation…" : reservation.stockAvailable ? `Payer le solde · ${formatPrice(reservation.remainingAmount)}` : "En attente du réapprovisionnement"}
+                        </button>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
 
             <div className="relative">
               {copyNotice && <span role="status" aria-live="polite" className="absolute left-1/2 top-full z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-violet-600 px-3 py-0.5 text-[10px] font-semibold leading-3 text-white shadow-lg">{copyNotice}</span>}
