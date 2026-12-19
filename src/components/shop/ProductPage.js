@@ -24,7 +24,6 @@ import { formatPrice, getDiscount } from "@/lib/format";
 import { computeUnitPrice } from "@/lib/pricing";
 import { buildCartKey, buildOrderVariantsArray } from "@/lib/variants";
 import { productsApi } from "@/lib/api";
-import { clientAccountApi } from "@/lib/clientAccountApi";
 import useCartStore from "@/store/cartStore";
 import useProductStore from "@/store/productStore";
 import useReviewStore from "@/store/reviewStore";
@@ -167,8 +166,6 @@ export default function ProductPage({ slug }) {
   const reviewsSectionRef = useRef(null);
   const [liked, setLiked] = useState(false);
   const [added, setAdded] = useState(false);
-  const [reserving, setReserving] = useState(false);
-  const [reserveError, setReserveError] = useState("");
   const [reviewForm, setReviewForm] = useState({
     name: "",
     city: "",
@@ -380,25 +377,10 @@ export default function ProductPage({ slug }) {
     setTimeout(() => setAdded(false), 2000);
   };
 
-  const handleReserve = async () => {
-    if (detailEnCours || detailErreur || (variantTypes.length > 0 && !variantsComplete) || reserving) return;
+  const handleReserve = () => {
+    if (detailEnCours || detailErreur || (variantTypes.length > 0 && !variantsComplete)) return;
     const intent = { productSlug: product.slug, quantity, unitPrice: prixAffiche, variants: orderVariantsArray };
-    const accountUrl = `/compte?reservation=${encodeURIComponent(JSON.stringify(intent))}`;
-    setReserveError("");
-    setReserving(true);
-    try {
-      if (!clientAccountApi.getCachedClient()) {
-        router.push(accountUrl);
-        return;
-      }
-      const result = await clientAccountApi.createReservation(intent);
-      router.push(`/paiement?orderRef=${encodeURIComponent(result.orderRef)}`);
-    } catch (error) {
-      if (error.status === 401) router.push(accountUrl);
-      else setReserveError(error.status === 404 ? "La réservation sera disponible après la mise à jour du serveur. Réessayez bientôt." : error.message || "La réservation n’a pas pu être créée.");
-    } finally {
-      setReserving(false);
-    }
+    router.push(`/compte?reservation=${encodeURIComponent(JSON.stringify(intent))}`);
   };
 
   const handleBuyNow = () => {
@@ -780,7 +762,6 @@ export default function ProductPage({ slug }) {
             </p>
           )}
 
-          {reserveError && <p role="alert" className="mb-2 text-xs text-red-600">{reserveError}</p>}
           <div className="flex gap-2.5">
             <button
               onClick={handleBuyNow}
@@ -808,9 +789,9 @@ export default function ProductPage({ slug }) {
               disabled={
                 detailEnCours ||
                 detailErreur ||
-                (variantTypes.length > 0 && !variantsComplete) || reserving
+                (variantTypes.length > 0 && !variantsComplete)
               }
-              className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-2xl text-[13px] font-semibold transition-all duration-200 active:scale-98 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex-1 flex items-center justify-center py-3.5 rounded-2xl text-[13px] font-semibold transition-all duration-200 active:scale-98 disabled:opacity-40 disabled:cursor-not-allowed"
               style={
                 added
                   ? {
@@ -828,7 +809,7 @@ export default function ProductPage({ slug }) {
                     }
               }
             >
-              {reserving ? "Préparation…" : <><ShoppingCart className="w-4 h-4" /> Réserver · acompte 50 %</>}
+              Réserver
             </button>
 
             <button
