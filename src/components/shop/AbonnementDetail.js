@@ -302,7 +302,7 @@ export default function AbonnementDetail({ slug }) {
             className="rounded-3xl relative overflow-hidden"
             style={{ minHeight: "180px" }}
           >
-            <div className={`absolute inset-0 bg-gradient-to-br ${bg}`} />
+            <div className="absolute inset-0 bg-black" />
             {isImage && (
               <Image
                 src={mediaUrl}
