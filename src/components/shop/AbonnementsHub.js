@@ -69,7 +69,7 @@ function ServiceCard({ service, onToggleMute, cardRef }) {
     >
       <div className="relative h-40 overflow-hidden">
         <div
-          className={`absolute inset-0 ${isVideo ? "bg-black" : `bg-gradient-to-br ${serviceBg[service.slug] || service.color || defaultBg}`}`}
+          className="absolute inset-0 bg-black"
         />
         {service.mediaType === "image" && service.mediaUrl && (
           <Image
