@@ -592,6 +592,10 @@
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
 }
 
+.featured-products-section .catalogue-card-info {
+  box-shadow: none !important;
+}
+
 .catalogue-card-float:nth-child(3n + 2) {
   animation-delay: -2.3s;
 }
