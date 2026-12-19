@@ -53,7 +53,7 @@ export default function FeaturedProducts() {
   if (featured.length === 0) return null;
 
   return (
-    <section className="mx-auto max-w-7xl px-5 pt-12 pb-8 sm:pt-14 [&_.glass-card]:!bg-white [&_.glass-card]:!shadow-none [&_.glass-card]:!backdrop-blur-none">
+    <section className="featured-products-section mx-auto max-w-7xl px-5 pt-12 pb-8 sm:pt-14 [&_.glass-card]:!bg-white [&_.glass-card]:!shadow-none [&_.glass-card]:!backdrop-blur-none">
       <div className="flex items-end justify-between mb-10">
         <div>
           <p className="text-[11px] font-semibold text-apple-mid uppercase tracking-widest mb-2">
