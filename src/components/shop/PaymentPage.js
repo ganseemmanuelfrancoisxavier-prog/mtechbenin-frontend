@@ -202,15 +202,27 @@ export default function PaymentPage() {
     video.defaultMuted = true;
     video.playsInline = true;
     const playVideo = () => {
+      if (!video.isConnected || document.visibilityState === "hidden" || !video.paused) return;
       const playback = video.play();
       if (playback && typeof playback.catch === "function") playback.catch(() => {});
+    };
+    const resumeWhenVisible = () => {
+      if (document.visibilityState === "visible") playVideo();
     };
     playVideo();
     video.addEventListener("loadeddata", playVideo);
     video.addEventListener("canplay", playVideo);
+    video.addEventListener("pause", playVideo);
+    video.addEventListener("ended", playVideo);
+    document.addEventListener("visibilitychange", resumeWhenVisible);
+    window.addEventListener("pageshow", playVideo);
     return () => {
       video.removeEventListener("loadeddata", playVideo);
       video.removeEventListener("canplay", playVideo);
+      video.removeEventListener("pause", playVideo);
+      video.removeEventListener("ended", playVideo);
+      document.removeEventListener("visibilitychange", resumeWhenVisible);
+      window.removeEventListener("pageshow", playVideo);
     };
   }, [handleConfirmedOrder, paymentState.status]);
 
