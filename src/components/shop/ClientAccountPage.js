@@ -438,8 +438,8 @@ export default function ClientAccountPage() {
         )}
 
         <div role="tablist" aria-label="Sections du compte" className="grid grid-cols-2 rounded-2xl border border-neutral-200 bg-white p-1">
-          <button type="button" role="tab" aria-selected={activeSection === "reservations"} onClick={() => setActiveSection("reservations")} className={activeSection === "reservations" ? "rounded-xl bg-neutral-100 px-3 py-3 text-sm font-bold text-neutral-900 shadow" : "rounded-xl px-3 py-3 text-sm font-semibold text-neutral-700"}>Mes réservations</button>
           <button type="button" role="tab" aria-selected={activeSection === "rewards"} onClick={() => setActiveSection("rewards")} className={activeSection === "rewards" ? "rounded-xl bg-neutral-100 px-3 py-3 text-sm font-bold text-neutral-900 shadow" : "rounded-xl px-3 py-3 text-sm font-semibold text-neutral-700"}>Mes récompenses</button>
+          <button type="button" role="tab" aria-selected={activeSection === "reservations"} onClick={() => setActiveSection("reservations")} className={activeSection === "reservations" ? "rounded-xl bg-neutral-100 px-3 py-3 text-sm font-bold text-neutral-900 shadow" : "rounded-xl px-3 py-3 text-sm font-semibold text-neutral-700"}>Mes réservations</button>
         </div>
 
         {activeSection === "reservations" ? (
