@@ -385,8 +385,7 @@ export default function ClientAccountPage() {
             </section>
           ) : (
             <section className="rounded-3xl border border-neutral-200 bg-white p-5 sm:p-7">
-              <h2 className="text-lg font-bold">{codeSent ? "Vérifiez votre numéro" : "Votre compte client"}</h2>
-              <p className="mt-1 text-sm text-neutral-700">{codeSent ? "Saisissez le code à 6 chiffres envoyé sur WhatsApp." : "Un code WhatsApp vérifie votre numéro et ouvre votre espace client."}</p>
+              {codeSent && <><h2 className="text-lg font-bold">Vérifiez votre numéro</h2><p className="mt-1 text-sm text-neutral-700">Saisissez le code à 6 chiffres envoyé sur WhatsApp.</p></>}
               <form onSubmit={codeSent ? handleVerifyCode : handleRequestCode} className="mt-5 space-y-4">
                 {!codeSent ? <>
                   <label className="block text-sm text-neutral-700">Nom complet<input required minLength={2} maxLength={80} autoComplete="name" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} className="mt-1.5 h-12 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-base text-neutral-900 outline-none focus:border-emerald-500" placeholder="Votre nom" /></label>
