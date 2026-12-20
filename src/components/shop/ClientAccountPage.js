@@ -501,7 +501,7 @@ export default function ClientAccountPage() {
           </section>
         </div>
       )}
-      <button type="button" aria-label={accountTheme === "dark" ? "Passer en mode clair" : "Passer en mode sombre"} aria-pressed={accountTheme === "dark"} onClick={() => setAccountTheme((theme) => theme === "dark" ? "light" : "dark")} className={`fixed bottom-5 right-5 z-[70] flex h-12 w-12 items-center justify-center rounded-full border shadow-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 ${accountTheme === "dark" ? "border-white/10 bg-[#111] text-white hover:bg-[#222]" : "border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-100"}`}><span className="sr-only">{accountTheme === "dark" ? "Mode clair" : "Mode sombre"}</span>{accountTheme === "dark" ? <Sun aria-hidden="true" className="h-5 w-5" /> : <Moon aria-hidden="true" className="h-5 w-5" />}</button>
+      <button type="button" aria-label={accountTheme === "dark" ? "Passer en mode clair" : "Passer en mode sombre"} aria-pressed={accountTheme === "dark"} onClick={() => setAccountTheme((theme) => theme === "dark" ? "light" : "dark")} className={"fixed bottom-5 right-5 z-[70] flex h-12 w-12 items-center justify-center rounded-full border shadow-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 " + (accountTheme === "dark" ? "border-white/10 bg-[#111] text-white hover:bg-[#222]" : "border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-100")}><span className="sr-only">{accountTheme === "dark" ? "Mode clair" : "Mode sombre"}</span>{accountTheme === "dark" ? <Sun aria-hidden="true" className="h-5 w-5" /> : <Moon aria-hidden="true" className="h-5 w-5" />}</button>
     </main>
   );
 }
