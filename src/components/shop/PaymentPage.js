@@ -313,7 +313,7 @@ export default function PaymentPage() {
           loop
           playsInline
           preload="auto"
-          className="aspect-video w-full max-w-4xl shrink-0 object-cover object-center"
+          className="aspect-video w-screen max-w-none shrink-0 object-cover object-center"
           aria-label="Vidéo de confirmation du paiement"
         />
         <section className="z-10 flex w-full shrink-0 flex-col items-center gap-2 pb-[max(.5rem,env(safe-area-inset-bottom))]">
