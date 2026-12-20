@@ -286,26 +286,18 @@ export default function PaymentPage() {
 
   if (paymentState.status === "CONFIRMED") {
     return (
-      <main className="mx-auto flex min-h-screen max-w-xl items-center bg-white px-4 pb-8 pt-20">
-        <section className="w-full rounded-[26px] bg-white p-5 text-center shadow-[0_20px_70px_rgba(0,0,0,0.09)] sm:p-8">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-emerald-700 text-emerald-700"><Check className="h-6 w-6" /></span>
-          <h1 className="mt-4 text-xl font-bold text-neutral-950">Paiement confirmé</h1>
-          <p className="mt-2 text-sm leading-6 text-neutral-600">Ta commande {orderRef} est confirmée. Tu recevras les détails par e-mail et WhatsApp.</p>
-          <div className="mt-5 aspect-[9/4] w-full overflow-hidden rounded-2xl bg-neutral-100">
-            <video
-              ref={confirmationVideoRef}
-              src="/confirmation-screen-reference.MP4"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              className="h-full w-full object-cover object-[center_54%]"
-              aria-label="Animation de confirmation du paiement"
-            />
-          </div>
-          <button onClick={() => router.push("/catalogue")} className="mt-5 w-full rounded-2xl bg-emerald-800 px-4 py-3.5 text-sm font-semibold text-white hover:bg-emerald-900">Retour à la boutique</button>
-        </section>
+      <main className="fixed inset-0 z-[100] h-[100dvh] w-screen overflow-hidden bg-black">
+        <video
+          ref={confirmationVideoRef}
+          src="/confirmation-screen-reference.MP4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          className="h-full w-full object-cover"
+          aria-label="Animation de confirmation du paiement"
+        />
       </main>
     );
   }
