@@ -298,6 +298,13 @@ export default function PaymentPage() {
           className="h-full w-full object-cover"
           aria-label="Animation de confirmation du paiement"
         />
+        <section
+          aria-label="Référence de la commande confirmée"
+          className="absolute left-1/2 top-[63.8%] z-40 w-[72%] -translate-x-1/2 rounded-xl bg-white px-4 py-3 text-center text-neutral-950 shadow-sm sm:px-6 sm:py-4"
+        >
+          <p className="text-[clamp(.65rem,2.5vw,1rem)] font-bold tracking-[0.12em] text-neutral-500">RÉFÉRENCE DE COMMANDE</p>
+          <p className="mt-1 break-all text-[clamp(1rem,4.8vw,1.6rem)] font-extrabold tracking-tight">{orderRef}</p>
+        </section>
         <button
           type="button"
           onClick={() => router.push("/")}
