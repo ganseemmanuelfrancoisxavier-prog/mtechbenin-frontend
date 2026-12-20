@@ -31,11 +31,11 @@ export default function ClientAccountPage() {
   const router = useRouter();
   const [initialClient] = useState(() => clientAccountApi.getCachedClient());
   const [accountTheme, setAccountTheme] = useState("dark");
+  const [account, setAccount] = useState(initialClient);
   useEffect(() => {
     document.body.dataset.accountTheme = account ? accountTheme : "light";
     return () => { delete document.body.dataset.accountTheme; };
   }, [account, accountTheme]);
-  const [account, setAccount] = useState(initialClient);
   const [orders, setOrders] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
   const [reservations, setReservations] = useState([]);
