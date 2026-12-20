@@ -286,7 +286,7 @@ export default function PaymentPage() {
 
   if (paymentState.status === "CONFIRMED") {
     return (
-      <main className="fixed inset-0 z-[100] h-[100dvh] w-screen overflow-hidden bg-black">
+      <main className="fixed inset-0 z-40 h-[100dvh] w-screen overflow-hidden bg-black">
         <video
           ref={confirmationVideoRef}
           src="/confirmation-screen-reference.MP4"
@@ -298,6 +298,13 @@ export default function PaymentPage() {
           className="h-full w-full object-cover"
           aria-label="Animation de confirmation du paiement"
         />
+        <button
+          type="button"
+          onClick={() => router.push("/")}
+          className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 rounded-xl bg-black px-5 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+        >
+          Retour à l’accueil
+        </button>
       </main>
     );
   }
