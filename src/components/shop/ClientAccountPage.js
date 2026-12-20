@@ -356,12 +356,12 @@ export default function ClientAccountPage() {
   });
 
   if (loading) {
-    return <main aria-busy="true" className="min-h-[70vh] bg-black px-4 pt-24 text-white"><div className="mx-auto max-w-2xl animate-pulse space-y-4"><div className="h-24 rounded-3xl bg-[#111]" /><div className="h-56 rounded-3xl bg-[#111]" /></div></main>;
+    return <main aria-busy="true" className="min-h-[70vh] bg-white px-4 pt-24 text-white"><div className="mx-auto max-w-2xl animate-pulse space-y-4"><div className="h-24 rounded-3xl bg-[#111]" /><div className="h-56 rounded-3xl bg-[#111]" /></div></main>;
   }
 
   if (!account) {
     return (
-      <main className="min-h-[70vh] bg-black px-4 py-10 pt-8 text-white sm:py-14">
+      <main className="min-h-[70vh] bg-white px-4 py-10 pt-8 text-white sm:py-14">
         <div className="mx-auto max-w-xl">
           <section className="mb-5 rounded-[28px] border border-[#222] bg-[#0A0A0A] p-5 sm:p-7">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">MTECHBENIN</p>
@@ -408,7 +408,7 @@ export default function ClientAccountPage() {
   const totalOrders = orders.length + subscriptions.length;
 
   return (
-    <main className="min-h-screen bg-black px-4 pb-16 pt-5 text-white sm:px-6 sm:pb-20">
+    <main className="min-h-screen bg-white px-4 pb-16 pt-5 text-white sm:px-6 sm:pb-20">
       <div className="mx-auto max-w-3xl space-y-5">
         <section className="rounded-[26px] border border-[#222] bg-[#0A0A0A] p-4 sm:p-5">
           <div className="flex items-start justify-between gap-3">
