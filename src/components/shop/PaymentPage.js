@@ -286,8 +286,8 @@ export default function PaymentPage() {
 
   if (paymentState.status === "CONFIRMED") {
     return (
-      <main className="fixed inset-x-0 top-16 z-40 flex h-[calc(100dvh-4rem)] flex-col items-center gap-3 overflow-hidden bg-white px-4 py-3 text-neutral-950 sm:gap-4 sm:px-6">
-        <section className="z-10 w-full shrink-0 text-center">
+      <main className="fixed inset-x-0 top-16 z-40 flex h-[calc(100dvh-4rem)] flex-col items-center gap-2 overflow-hidden bg-white py-2 text-neutral-950 sm:gap-3">
+        <section className="z-10 w-full shrink-0 px-4 text-center sm:px-6">
           <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">Commande confirmée</h1>
           <p className="mx-auto mt-1 max-w-xl text-xs leading-5 text-neutral-600 sm:text-sm">
             Merci pour votre commande. Vous recevrez sa confirmation par e-mail et WhatsApp.
@@ -301,10 +301,10 @@ export default function PaymentPage() {
           loop
           playsInline
           preload="auto"
-          className="min-h-0 w-full flex-1 object-contain"
+          className="min-h-0 w-full flex-1 object-cover object-center"
           aria-label="Vidéo de confirmation du paiement"
         />
-        <section className="z-10 flex w-full shrink-0 flex-col items-center gap-3 pb-[max(.5rem,env(safe-area-inset-bottom))]">
+        <section className="z-10 flex w-full shrink-0 flex-col items-center gap-2 px-4 pb-[max(.5rem,env(safe-area-inset-bottom))] sm:px-6">
           <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-center">
             <p className="text-[10px] font-bold tracking-[0.14em] text-neutral-500 sm:text-xs">RÉFÉRENCE DE COMMANDE</p>
             <p className="mt-1 break-all text-sm font-extrabold tracking-tight sm:text-base">{orderRef}</p>
