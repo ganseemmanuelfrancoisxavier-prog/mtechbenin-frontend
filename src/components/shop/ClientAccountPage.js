@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight, Check, CheckCircle2, ChevronDown, Clock3, Copy, LoaderCircle,
-  LogOut, PackageCheck, ShieldCheck, Smartphone, UserRound, WalletCards, X,
+  LogOut, PackageCheck, ShieldCheck, Smartphone, Tag, UserRound, WalletCards, X,
 } from "lucide-react";
 import { clientAccountApi } from "@/lib/clientAccountApi";
 import { paymentsApi } from "@/lib/api";
@@ -458,10 +458,19 @@ export default function ClientAccountPage() {
           </section>
         ) : (
           <section className="space-y-4">
-            <section className="overflow-hidden rounded-[26px] border border-[#332441] bg-[radial-gradient(circle_at_top_right,#342047_0%,#1B112B_44%,#0A0A0A_100%)] p-5 sm:p-7">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-violet-300">MTECHBENIN · Récompenses</p><h2 className="mt-2 text-2xl font-black tracking-tight">Vos achats vous rapportent</h2><p className="mt-2 max-w-xl text-sm leading-6 text-neutral-300">Recevez 10 % de cashback sur vos achats confirmés et 20 % sur les achats réalisés avec votre code de parrainage.</p>
-              <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-black/30 p-3"><div className="min-w-0 flex-1"><p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">Votre code de parrainage</p><p className="mt-1 truncate font-mono text-lg font-extrabold tracking-wider text-white">{rewards?.referralCode || "…"}</p></div><button type="button" onClick={copierCode} disabled={!rewards?.referralCode} className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-black disabled:opacity-50"><Copy className="h-4 w-4" /> {copyNotice || "Copier"}</button></div>
+            <section aria-label="Carte de récompenses et code de parrainage" className="relative aspect-[758/378] overflow-hidden rounded-[28px] border border-[#24202e] bg-[#0A0A0A] shadow-sm">
+              <img src="/images/client-rewards-card.svg" alt="Mes récompenses : 10 % de cashback sur vos achats confirmés et 20 % sur les achats effectués avec votre code." className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-x-0 top-[68.5%] z-10 flex h-[28.5%] items-center gap-2 border-t border-white/[0.04] bg-[#101010] px-[5.5%] sm:gap-3 sm:px-[6.5%]">
+                <Tag aria-hidden="true" className="h-[42%] w-[8%] shrink-0 text-white sm:w-[6%]" />
+                <span className="shrink-0 whitespace-nowrap text-[clamp(.65rem,3.1vw,1rem)] text-neutral-400">Votre code :</span>
+                <strong className="min-w-0 flex-1 truncate font-sans text-[clamp(.7rem,3.2vw,1.05rem)] font-extrabold leading-none tracking-tight text-white">{rewards?.referralCode || "…"}</strong>
+                <button type="button" onClick={copierCode} disabled={!rewards?.referralCode} aria-label={copyNotice || "Copier votre code de parrainage"} className="flex h-[76%] shrink-0 items-center justify-center gap-1.5 rounded-full border border-violet-300/90 px-3 text-violet-300 transition hover:bg-violet-400/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300 disabled:cursor-default disabled:opacity-50 sm:gap-2 sm:px-5">
+                  <Copy aria-hidden="true" className="h-[42%] w-4 shrink-0 sm:w-5" />
+                  <span className="text-[clamp(.7rem,3.2vw,1rem)] font-semibold">{copyNotice || "Copier"}</span>
+                </button>
+              </div>
             </section>
+
             <section className="rounded-[24px] border border-[#222] bg-[#0A0A0A] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-lg font-extrabold">Détail des récompenses</h3><label className="relative"><span className="sr-only">Filtrer les commandes</span><select value={historyFilter} onChange={(event) => { setHistoryFilter(event.target.value); setShowAllHistory(false); }} className="appearance-none rounded-xl border border-[#222] bg-[#111] py-2 pl-3 pr-8 text-xs font-semibold text-neutral-300 outline-none focus:border-emerald-500"><option value="all">Toutes les commandes</option><option value="earned">Avec récompense</option><option value="pending">Sans récompense</option></select><ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" /></label></div>
               <div role="tablist" aria-label="Type de récompenses" className="mt-4 grid grid-cols-2 rounded-xl bg-[#111] p-1"><button type="button" role="tab" aria-selected={historyTab === "purchases"} onClick={() => { setHistoryTab("purchases"); setExpandedHistory(""); setShowAllHistory(false); }} className={historyTab === "purchases" ? "rounded-lg bg-[#222] px-2 py-2.5 text-xs font-bold text-white" : "rounded-lg px-2 py-2.5 text-xs font-semibold text-neutral-500"}>Mes commandes ({purchaseRows.length})</button><button type="button" role="tab" aria-selected={historyTab === "referrals"} onClick={() => { setHistoryTab("referrals"); setExpandedHistory(""); setShowAllHistory(false); }} className={historyTab === "referrals" ? "rounded-lg bg-[#222] px-2 py-2.5 text-xs font-bold text-white" : "rounded-lg px-2 py-2.5 text-xs font-semibold text-neutral-500"}>Avec mon code ({referralRows.length})</button></div>
