@@ -458,7 +458,8 @@ export default function ClientAccountPage() {
           </section>
         ) : (
           <section className="space-y-4">
-            <section aria-label="Carte de récompenses et code de parrainage" className="relative aspect-[758/378] overflow-hidden rounded-[28px] border border-[#24202e] bg-[#0A0A0A] shadow-sm">
+            <section aria-label="Carte de récompenses et code de parrainage" className="relative isolate aspect-[758/378] overflow-hidden rounded-[28px] border border-[#24202e] bg-[radial-gradient(ellipse_at_88%_8%,rgba(16,185,129,0.18),transparent_36%),radial-gradient(ellipse_at_8%_100%,rgba(139,92,246,0.22),transparent_46%),#0A0A0A] shadow-sm">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-black/5 via-transparent to-black/10" />
               <img src="/images/client-rewards-card.svg" alt="Mes récompenses : 10 % de cashback sur vos achats confirmés et 20 % sur les achats effectués avec votre code." className="absolute inset-0 h-full w-full object-cover" />
               <div className="absolute inset-x-0 top-[68.5%] z-10 flex h-[28.5%] items-center gap-2 border-t border-white/[0.04] bg-[#101010] px-[5.5%] sm:gap-3 sm:px-[6.5%]">
                 <Tag aria-hidden="true" className="h-[42%] w-[8%] shrink-0 text-white sm:w-[6%]" />
