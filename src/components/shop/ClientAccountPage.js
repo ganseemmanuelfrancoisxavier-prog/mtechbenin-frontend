@@ -32,9 +32,9 @@ export default function ClientAccountPage() {
   const [initialClient] = useState(() => clientAccountApi.getCachedClient());
   const [accountTheme, setAccountTheme] = useState("dark");
   useEffect(() => {
-    document.body.dataset.accountTheme = accountTheme;
+    document.body.dataset.accountTheme = account ? accountTheme : "light";
     return () => { delete document.body.dataset.accountTheme; };
-  }, [accountTheme]);
+  }, [account, accountTheme]);
   const [account, setAccount] = useState(initialClient);
   const [orders, setOrders] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
@@ -369,7 +369,6 @@ export default function ClientAccountPage() {
       <main className="min-h-[70vh] bg-white px-4 py-10 pt-8 text-neutral-900 sm:py-14">
         <div className="mx-auto max-w-xl">
           <section className="mb-5 rounded-[28px] border border-neutral-200 bg-white p-5 sm:p-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-400">MTECHBENIN</p>
             <h1 className="mt-2 text-2xl font-black tracking-tight">Créer mon compte ou me connecter</h1>
             {reservationIntent ? (
               <div className="mt-4 rounded-2xl border border-emerald-500/20 bg-emerald-500/[0.06] p-4">
