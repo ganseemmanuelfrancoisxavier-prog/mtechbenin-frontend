@@ -295,7 +295,7 @@ export default function PaymentPage() {
         </section>
         <video
           ref={confirmationVideoRef}
-          src="/confirmation-screen-reference.MP4"
+          src="/confirmation-screen-reference.mov"
           autoPlay
           muted
           loop
