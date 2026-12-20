@@ -42,7 +42,7 @@ export default function ClientAccountPage() {
   const [rewards, setRewards] = useState(null);
   const [loading, setLoading] = useState(!initialClient);
   const [sessionTimedOut, setSessionTimedOut] = useState(false);
-  const [activeSection, setActiveSection] = useState("reservations");
+  const [activeSection, setActiveSection] = useState("rewards");
   const [reservationFilter, setReservationFilter] = useState("Toutes");
   const [historyTab, setHistoryTab] = useState("purchases");
   const [historyFilter, setHistoryFilter] = useState("all");
