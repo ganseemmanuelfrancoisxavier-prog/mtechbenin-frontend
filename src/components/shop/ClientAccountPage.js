@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight, Check, CheckCircle2, ChevronDown, Clock3, Copy, LoaderCircle,
-  LogOut, PackageCheck, ShieldCheck, Smartphone, Tag, UserRound, WalletCards, X,
+  LogOut, Moon, PackageCheck, ShieldCheck, Smartphone, Sun, Tag, UserRound, WalletCards, X,
 } from "lucide-react";
 import { clientAccountApi } from "@/lib/clientAccountApi";
 import { paymentsApi } from "@/lib/api";
@@ -31,6 +31,10 @@ export default function ClientAccountPage() {
   const router = useRouter();
   const [initialClient] = useState(() => clientAccountApi.getCachedClient());
   const [accountTheme, setAccountTheme] = useState("dark");
+  useEffect(() => {
+    document.body.dataset.accountTheme = accountTheme;
+    return () => { delete document.body.dataset.accountTheme; };
+  }, [accountTheme]);
   const [account, setAccount] = useState(initialClient);
   const [orders, setOrders] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
@@ -410,7 +414,7 @@ export default function ClientAccountPage() {
 
   return (
     <main data-account-theme={accountTheme} className="min-h-screen bg-white px-4 pb-16 pt-5 text-neutral-900 sm:px-6 sm:pb-20">
-      <style>{`main[data-account-theme="dark"]{background:#000!important;color:#f5f5f5!important}main[data-account-theme="dark"] section{background-color:#0A0A0A!important;border-color:#222!important;color:#f5f5f5!important}main[data-account-theme="dark"] [class~="bg-white"]{background-color:#0A0A0A!important}main[data-account-theme="dark"] [class~="bg-neutral-50"]{background-color:#0A0A0A!important}main[data-account-theme="dark"] [class~="bg-neutral-100"]{background-color:#111!important}main[data-account-theme="dark"] [class~="border-neutral-200"]{border-color:#222!important}main[data-account-theme="dark"] [class~="text-neutral-900"]{color:#f5f5f5!important}main[data-account-theme="dark"] [class~="text-neutral-700"]{color:#d4d4d4!important}main[data-account-theme="dark"] [class~="text-neutral-600"]{color:#a3a3a3!important}main[data-account-theme="dark"] [class~="hover\\:text-neutral-900"]:hover{color:#fff!important}main[data-account-theme="dark"] [aria-selected="true"]{background-color:#222!important;color:#fff!important}main[data-account-theme="dark"] input::placeholder{color:#737373!important}`}</style>
+      <style>{`main[data-account-theme="dark"]{background:#000!important;color:#f5f5f5!important}main[data-account-theme="dark"] section{background-color:#0A0A0A!important;border-color:#222!important;color:#f5f5f5!important}main[data-account-theme="dark"] [class~="bg-white"]{background-color:#0A0A0A!important}main[data-account-theme="dark"] [class~="bg-neutral-50"]{background-color:#0A0A0A!important}main[data-account-theme="dark"] [class~="bg-neutral-100"]{background-color:#111!important}main[data-account-theme="dark"] [class~="border-neutral-200"]{border-color:#222!important}main[data-account-theme="dark"] [class~="text-neutral-900"]{color:#f5f5f5!important}main[data-account-theme="dark"] [class~="text-neutral-700"]{color:#d4d4d4!important}main[data-account-theme="dark"] [class~="text-neutral-600"]{color:#a3a3a3!important}main[data-account-theme="dark"] [class~="hover\\:text-neutral-900"]:hover{color:#fff!important}main[data-account-theme="dark"] [aria-selected="true"]{background-color:#222!important;color:#fff!important}main[data-account-theme="dark"] input::placeholder{color:#737373!important}body[data-account-theme="light"] .account-navbar{background:#fff!important;border-color:#e5e5e5!important}body[data-account-theme="light"] .account-navbar [class~="text-white"]{color:#171717!important}body[data-account-theme="light"] .account-navbar span[class*="bg-red-600"]{color:#fff!important}body[data-account-theme="light"] .account-navbar button:hover{background:#f5f5f5!important}</style>
       <div className="mx-auto max-w-3xl space-y-5">
         <section className="rounded-[26px] border border-neutral-200 bg-white p-4 sm:p-5">
           <div className="flex items-start justify-between gap-3">
@@ -419,7 +423,7 @@ export default function ClientAccountPage() {
               <h1 className="mt-0.5 truncate text-2xl font-black tracking-tight text-neutral-900">{account.name}</h1>
               <p className="mt-1 text-sm text-neutral-700">{account.whatsapp}</p>
             </div>
-            <div className="flex shrink-0 items-center gap-2"><button type="button" aria-pressed={accountTheme === "dark"} onClick={() => setAccountTheme((theme) => theme === "dark" ? "light" : "dark")} className="rounded-full border border-neutral-200 px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:border-neutral-600 hover:text-neutral-900">{accountTheme === "dark" ? "Mode clair" : "Mode sombre"}</button><button type="button" onClick={handleLogout} className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:border-neutral-600 hover:text-neutral-900"><LogOut className="h-3.5 w-3.5" /> Déconnexion</button></div>
+            <button type="button" onClick={handleLogout} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-neutral-200 px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:border-neutral-600 hover:text-neutral-900"><LogOut className="h-3.5 w-3.5" /> Déconnexion</button>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-3.5"><p className="text-[11px] text-neutral-700">Commandes enregistrées</p><p className="mt-1 text-2xl font-black text-neutral-900">{totalOrders}</p></div>
@@ -497,6 +501,7 @@ export default function ClientAccountPage() {
           </section>
         </div>
       )}
+      <button type="button" aria-label={accountTheme === "dark" ? "Passer en mode clair" : "Passer en mode sombre"} aria-pressed={accountTheme === "dark"} onClick={() => setAccountTheme((theme) => theme === "dark" ? "light" : "dark")} className={`fixed bottom-5 right-5 z-[70] flex h-12 w-12 items-center justify-center rounded-full border shadow-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 ${accountTheme === "dark" ? "border-white/10 bg-[#111] text-white hover:bg-[#222]" : "border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-100"}`}><span className="sr-only">{accountTheme === "dark" ? "Mode clair" : "Mode sombre"}</span>{accountTheme === "dark" ? <Sun aria-hidden="true" className="h-5 w-5" /> : <Moon aria-hidden="true" className="h-5 w-5" />}</button>
     </main>
   );
 }
