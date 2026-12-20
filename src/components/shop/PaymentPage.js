@@ -286,7 +286,7 @@ export default function PaymentPage() {
 
   if (paymentState.status === "CONFIRMED") {
     return (
-      <main className="fixed inset-x-0 top-16 z-40 flex h-[calc(100dvh-4rem)] flex-col items-center gap-2 overflow-hidden bg-white py-2 text-neutral-950 sm:gap-3">
+      <main className="fixed inset-x-0 top-16 z-40 flex h-[calc(100dvh-4rem)] flex-col items-center gap-0 overflow-hidden bg-white py-1 text-neutral-950">
         <section className="z-10 w-full shrink-0 px-4 text-center sm:px-6">
           <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">Commande confirmée</h1>
           <p className="mx-auto mt-1 max-w-xl text-xs leading-5 text-neutral-600 sm:text-sm">
