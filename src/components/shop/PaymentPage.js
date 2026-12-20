@@ -286,7 +286,13 @@ export default function PaymentPage() {
 
   if (paymentState.status === "CONFIRMED") {
     return (
-      <main className="fixed inset-0 z-40 h-[100dvh] w-screen overflow-hidden bg-black">
+      <main className="fixed inset-x-0 top-16 z-40 flex h-[calc(100dvh-4rem)] flex-col items-center gap-3 overflow-hidden bg-white px-4 py-3 text-neutral-950 sm:gap-4 sm:px-6">
+        <section className="z-10 w-full shrink-0 text-center">
+          <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">Commande confirmée</h1>
+          <p className="mx-auto mt-1 max-w-xl text-xs leading-5 text-neutral-600 sm:text-sm">
+            Merci pour votre commande. Vous recevrez sa confirmation par e-mail et WhatsApp.
+          </p>
+        </section>
         <video
           ref={confirmationVideoRef}
           src="/confirmation-screen-reference.MP4"
@@ -295,23 +301,22 @@ export default function PaymentPage() {
           loop
           playsInline
           preload="auto"
-          className="h-full w-full object-cover"
-          aria-label="Animation de confirmation du paiement"
+          className="min-h-0 w-full flex-1 object-contain"
+          aria-label="Vidéo de confirmation du paiement"
         />
-        <section
-          aria-label="Référence de la commande confirmée"
-          className="absolute left-1/2 top-[63.8%] z-40 w-[72%] -translate-x-1/2 rounded-xl bg-white px-4 py-3 text-center text-neutral-950 shadow-sm sm:px-6 sm:py-4"
-        >
-          <p className="text-[clamp(.65rem,2.5vw,1rem)] font-bold tracking-[0.12em] text-neutral-500">RÉFÉRENCE DE COMMANDE</p>
-          <p className="mt-1 break-all text-[clamp(1rem,4.8vw,1.6rem)] font-extrabold tracking-tight">{orderRef}</p>
+        <section className="z-10 flex w-full shrink-0 flex-col items-center gap-3 pb-[max(.5rem,env(safe-area-inset-bottom))]">
+          <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-center">
+            <p className="text-[10px] font-bold tracking-[0.14em] text-neutral-500 sm:text-xs">RÉFÉRENCE DE COMMANDE</p>
+            <p className="mt-1 break-all text-sm font-extrabold tracking-tight sm:text-base">{orderRef}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => router.push("/")}
+            className="min-h-11 w-full max-w-md rounded-xl bg-black px-5 py-3 text-sm font-bold text-white transition hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+          >
+            Retour à l’accueil
+          </button>
         </section>
-        <button
-          type="button"
-          onClick={() => router.push("/")}
-          className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 rounded-xl bg-black px-5 py-3 text-sm font-bold text-white shadow-lg transition hover:bg-neutral-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-        >
-          Retour à l’accueil
-        </button>
       </main>
     );
   }
