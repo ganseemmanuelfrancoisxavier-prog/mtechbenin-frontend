@@ -528,8 +528,14 @@ export default function AdminAbonnements() {
     setReminderBusy(true); setReminderError("");
     try {
       await subscriptionsApi.setExpiry(reminderOrder.id, reminderOrder.expiresAt || null, { customReminderText: reminderTextDraft.trim() });
-      await subscriptionsApi.sendCustomReminder(reminderOrder.id, reminderTextDraft.trim());
-      await loadAll(); setReminderNotice("Rappel envoyé par WhatsApp et par e-mail si une adresse est enregistrée.");
+      const delivery = await subscriptionsApi.sendCustomReminder(reminderOrder.id, reminderTextDraft.trim());
+      await loadAll();
+      if (delivery.results?.whatsapp && (!reminderOrder.clientEmail || delivery.results?.email)) {
+        setReminderNotice("Rappel envoyé par WhatsApp et par e-mail si une adresse est enregistrée.");
+      } else {
+        setReminderNotice(delivery.results?.email ? "E-mail envoyé." : "");
+        setReminderError("WhatsApp n’a pas été envoyé. Vérifiez la connexion WhatsApp puis relancez l’envoi ; le mail déjà envoyé ne sera pas renvoyé.");
+      }
     } catch (err) { setReminderError(err.message || "Envoi impossible."); }
     setReminderBusy(false);
   };
