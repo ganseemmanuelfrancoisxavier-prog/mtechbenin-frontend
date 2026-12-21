@@ -207,6 +207,11 @@ export default function AdminAbonnements() {
   const [expiryErrors, setExpiryErrors] = useState({});
   const [expirySavingId, setExpirySavingId] = useState(null);
   const [clearExpiryConfirm, setClearExpiryConfirm] = useState(null);
+  const [reminderOrder, setReminderOrder] = useState(null);
+  const [reminderTextDraft, setReminderTextDraft] = useState("");
+  const [reminderBusy, setReminderBusy] = useState(false);
+  const [reminderError, setReminderError] = useState("");
+  const [reminderNotice, setReminderNotice] = useState("");
 
   const [showPlanModal, setShowPlanModal] = useState(false);
   const [editingPlan, setEditingPlan] = useState(null);
@@ -499,6 +504,34 @@ export default function AdminAbonnements() {
       }));
     }
     setExpirySavingId(null);
+  };
+
+  const openReminderEditor = (order) => {
+    setReminderOrder(order);
+    setReminderTextDraft(order.customReminderText || `Bonjour ${order.clientName}, votre abonnement ${order.service?.name || ""} arrive à expiration le ${order.expiresAt ? formatJourBenin(order.expiresAt) : "bientôt"}. Contactez MTECHBENIN pour le renouveler.`);
+    setReminderError("");
+    setReminderNotice("");
+  };
+
+  const saveReminderText = async () => {
+    if (!reminderOrder || !reminderTextDraft.trim()) { setReminderError("Saisissez le texte du rappel."); return; }
+    setReminderBusy(true); setReminderError("");
+    try {
+      await subscriptionsApi.setExpiry(reminderOrder.id, reminderOrder.expiresAt || null, { customReminderText: reminderTextDraft.trim() });
+      await loadAll(); setReminderNotice("Texte enregistré. Le rappel reste prévu la veille de l’expiration.");
+    } catch (err) { setReminderError(err.message || "Enregistrement impossible."); }
+    setReminderBusy(false);
+  };
+
+  const sendReminderNow = async () => {
+    if (!reminderOrder || !reminderTextDraft.trim()) { setReminderError("Saisissez le texte du rappel."); return; }
+    setReminderBusy(true); setReminderError("");
+    try {
+      await subscriptionsApi.setExpiry(reminderOrder.id, reminderOrder.expiresAt || null, { customReminderText: reminderTextDraft.trim() });
+      await subscriptionsApi.sendCustomReminder(reminderOrder.id, reminderTextDraft.trim());
+      await loadAll(); setReminderNotice("Rappel envoyé par WhatsApp et par e-mail si une adresse est enregistrée.");
+    } catch (err) { setReminderError(err.message || "Envoi impossible."); }
+    setReminderBusy(false);
   };
 
   const handleClearExpiry = async (orderId) => {
@@ -1473,6 +1506,9 @@ export default function AdminAbonnements() {
                       change sur la FORMULE, pas commande par commande. */}
                   {!order.plan?.aVie && (
                     <div className="flex items-center gap-2 flex-wrap">
+                      <button type="button" onClick={() => openReminderEditor(order)} className="px-3 py-2 rounded-xl border border-black/[0.10] text-[11px] font-semibold text-apple-black hover:bg-black/[0.03] transition">
+                        <span className="inline-flex items-center gap-1.5"><Send className="w-3.5 h-3.5" /> Rappel</span>
+                      </button>
                       <input
                         type="date"
                         value={draft}
@@ -3454,6 +3490,28 @@ export default function AdminAbonnements() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {reminderOrder && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center p-4">
+          <button type="button" aria-label="Fermer" className="absolute inset-0 bg-black/55 backdrop-blur-sm" onClick={() => setReminderOrder(null)} />
+          <section role="dialog" aria-modal="true" aria-labelledby="subscription-reminder-title" className="relative w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start justify-between gap-4 mb-5">
+              <div><h2 id="subscription-reminder-title" className="font-display font-bold text-xl text-apple-black">Rappel d’abonnement</h2><p className="text-sm text-apple-mid mt-1">{reminderOrder.clientName} · {reminderOrder.service?.name}</p></div>
+              <button type="button" aria-label="Fermer" onClick={() => setReminderOrder(null)} className="p-2 rounded-full hover:bg-black/[0.05]"><X className="w-5 h-5" /></button>
+            </div>
+            <p className="mb-4 rounded-xl border border-black/[0.07] bg-black/[0.025] px-4 py-3 text-sm text-apple-mid">Rappel automatique prévu la veille de l’expiration{reminderOrder.expiresAt ? ` (${formatJourBenin(new Date(new Date(reminderOrder.expiresAt).getTime() - 86400000))})` : " dès qu’une date d’expiration sera définie"}.</p>
+            <label className="block text-sm font-semibold text-apple-black mb-2" htmlFor="reminder-message">Texte du message</label>
+            <textarea id="reminder-message" rows={7} maxLength={3000} value={reminderTextDraft} onChange={(e) => setReminderTextDraft(e.target.value)} className="w-full resize-y rounded-xl border border-black/10 bg-black/[0.02] px-4 py-3 text-sm leading-relaxed" />
+            <p className="text-right text-[11px] text-apple-mid mt-1">{reminderTextDraft.length}/3 000</p>
+            {reminderError && <p role="alert" className="mt-3 text-sm text-red-600">{reminderError}</p>}
+            {reminderNotice && <p role="status" className="mt-3 text-sm text-green-700">{reminderNotice}</p>}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+              <button type="button" disabled={reminderBusy} onClick={saveReminderText} className="rounded-xl bg-apple-black px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{reminderBusy ? "Traitement…" : "Enregistrer le texte"}</button>
+              <button type="button" disabled={reminderBusy} onClick={sendReminderNow} className="rounded-xl border border-black/15 px-4 py-3 text-sm font-semibold text-apple-black hover:bg-black/[0.03] disabled:opacity-50">Envoyer maintenant</button>
+            </div>
+          </section>
         </div>
       )}
 
