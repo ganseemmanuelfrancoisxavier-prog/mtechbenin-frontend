@@ -427,10 +427,15 @@ export const subscriptionsApi = {
     apiFetch(`/api/subscriptions/admin/pool-links/${id}`, { method: "DELETE" }),
   deletePoolLinkHistory: (id) =>
     apiFetch(`/api/subscriptions/admin/pool-links/${id}/history`, { method: "DELETE" }),
-  setExpiry: (orderId, expiresAt) =>
+  setExpiry: (orderId, expiresAt, reminder = {}) =>
     apiFetch(`/api/subscriptions/admin/orders/${orderId}/expiry`, {
       method: "PATCH",
-      body: JSON.stringify({ expiresAt }),
+      body: JSON.stringify({ expiresAt, ...reminder }),
+    }),
+  sendCustomReminder: (orderId, message) =>
+    apiFetch(`/api/subscriptions/admin/orders/${orderId}/reminder/send`, {
+      method: "POST",
+      body: JSON.stringify({ message }),
     }),
 };
 
