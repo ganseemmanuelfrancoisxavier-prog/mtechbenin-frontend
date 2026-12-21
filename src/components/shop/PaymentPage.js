@@ -201,26 +201,40 @@ export default function PaymentPage() {
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    let retryTimer;
+    let playAttempts = 0;
     const playVideo = () => {
       if (!video.isConnected || document.visibilityState === "hidden" || !video.paused) return;
       const playback = video.play();
-      if (playback && typeof playback.catch === "function") playback.catch(() => {});
+      if (playback && typeof playback.catch === "function") {
+        playback.catch(() => {
+          if (playAttempts >= 6) return;
+          playAttempts += 1;
+          retryTimer = window.setTimeout(playVideo, 500);
+        });
+      }
     };
     const resumeWhenVisible = () => {
       if (document.visibilityState === "visible") playVideo();
     };
-    playVideo();
+    video.load();
+    window.requestAnimationFrame(playVideo);
+    video.addEventListener("loadedmetadata", playVideo);
     video.addEventListener("loadeddata", playVideo);
     video.addEventListener("canplay", playVideo);
+    video.addEventListener("canplaythrough", playVideo);
     video.addEventListener("pause", playVideo);
-    video.addEventListener("ended", playVideo);
     document.addEventListener("visibilitychange", resumeWhenVisible);
     window.addEventListener("pageshow", playVideo);
     return () => {
+      window.clearTimeout(retryTimer);
+      video.removeEventListener("loadedmetadata", playVideo);
       video.removeEventListener("loadeddata", playVideo);
       video.removeEventListener("canplay", playVideo);
+      video.removeEventListener("canplaythrough", playVideo);
       video.removeEventListener("pause", playVideo);
-      video.removeEventListener("ended", playVideo);
       document.removeEventListener("visibilitychange", resumeWhenVisible);
       window.removeEventListener("pageshow", playVideo);
     };
