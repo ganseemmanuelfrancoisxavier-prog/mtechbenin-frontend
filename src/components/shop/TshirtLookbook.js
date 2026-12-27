@@ -140,9 +140,14 @@ export default function TshirtLookbook({ products = [] }) {
                 <p className="mt-4 text-xl font-semibold text-neutral-900">{formatPrice(active.price)}</p>
                 <h2 className="mt-1 text-2xl font-bold tracking-tight text-neutral-950">{active.name}</h2>
                 {active.description && <p className="mt-4 line-clamp-4 text-sm leading-6 text-neutral-600">{String(active.description).replace(/<[^>]*>/g, " ").trim()}</p>}
-                <button type="button" onClick={() => { if (!selectedSize) return; const selectedVariants = [{ typeName: "Taille", value: selectedSize }]; buyNow({ ...active, id: buildCartKey(active.id, selectedVariants), selectedVariants }, 1); router.push("/checkout"); }} disabled={!selectedSize} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-neutral-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40">
-                  <ShoppingBag size={17} /> Commander
-                </button>
+                <div className="mt-6 grid grid-cols-2 gap-3">
+                  <button type="button" onClick={() => { if (!selectedSize) return; const selectedVariants = [{ typeName: "Taille", value: selectedSize }]; buyNow({ ...active, id: buildCartKey(active.id, selectedVariants), selectedVariants }, 1); router.push("/checkout"); }} disabled={!selectedSize} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-neutral-950 px-3 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40">
+                    <ShoppingBag size={17} /> Commander
+                  </button>
+                  <button type="button" onClick={() => { if (!selectedSize) return; const variants = [{ typeName: "Taille", value: selectedSize }]; const intent = { productSlug: active.slug, quantity: 1, unitPrice: active.price, variants }; router.push(`/compte?reservation=${encodeURIComponent(JSON.stringify(intent))}`); }} disabled={!selectedSize} className="inline-flex min-h-12 items-center justify-center rounded-full border border-neutral-300 bg-white px-3 py-3 text-sm font-semibold text-neutral-900 transition hover:border-neutral-900 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40">
+                    Réserver
+                  </button>
+                </div>
               </motion.div>
             </AnimatePresence>
           </div>
