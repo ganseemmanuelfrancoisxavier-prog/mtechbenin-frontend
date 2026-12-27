@@ -70,7 +70,6 @@ export default function ClientAccountPage() {
   const [paymentError, setPaymentError] = useState("");
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     setReservationIntent(new URLSearchParams(window.location.search).get("reservation") || "");
   }, []);
 
@@ -393,19 +392,84 @@ export default function ClientAccountPage() {
             <section className="rounded-3xl border border-neutral-200 bg-white p-5 sm:p-7">
               {codeSent && <><h2 className="text-lg font-bold">Vérifiez votre numéro</h2><p className="mt-1 text-sm text-neutral-700">Saisissez le code à 6 chiffres envoyé sur WhatsApp.</p></>}
               <form onSubmit={codeSent ? handleVerifyCode : handleRequestCode} className="mt-5 space-y-4">
-                {!codeSent && (<div className="space-y-4">
+                {!codeSent ? <>
                   <label className="block text-sm text-neutral-700">Nom complet<input required minLength={2} maxLength={80} autoComplete="name" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} className="mt-1.5 h-12 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-base text-neutral-900 outline-none focus:border-emerald-500" placeholder="Votre nom" /></label>
                   <label className="block text-sm text-neutral-700">Numéro WhatsApp<input required type="tel" autoComplete="tel" value={form.whatsapp} onChange={(event) => setForm((current) => ({ ...current, whatsapp: event.target.value }))} className="mt-1.5 h-12 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-base text-neutral-900 outline-none focus:border-emerald-500" placeholder="+229 60 50 63 20" /></label>
                   <label className="block text-sm text-neutral-700">E-mail de secours <span className="text-neutral-700">(facultatif)</span><input type="email" autoComplete="email" value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} className="mt-1.5 h-12 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-base text-neutral-900 outline-none focus:border-emerald-500" placeholder="vous@exemple.com" /></label>
-                </div>)}
-                {codeSent && (<div className="space-y-4">
+                </> : <>
                   <p className="rounded-xl bg-neutral-50 p-3 text-sm text-neutral-700">{form.whatsapp}</p>
-                  <label className="block text-sm text-neutral-700">Code de vérification<input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" value={form.code} onChange={(event) => setForm((current) => ({ ...current, code: event.target.value.replace(/\\D/g, "").slice(0, 6) }))} className="mt-1.5 h-14 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-center font-mono text-2xl tracking-[0.35em] text-neutral-900 outline-none focus:border-emerald-500" placeholder="••••••" /></label>
+                  <label className="block text-sm text-neutral-700">Code de vérification<input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" value={form.code} onChange={(event) => setForm((current) => ({ ...current, code: event.target.value.replace(/\D/g, "").slice(0, 6) }))} className="mt-1.5 h-14 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-center font-mono text-2xl tracking-[0.35em] text-neutral-900 outline-none focus:border-emerald-500" placeholder="••••••" /></label>
                   <button type="button" onClick={() => { setCodeSent(false); setForm((current) => ({ ...current, code: "" })); setError(""); setNotice(""); }} className="text-sm text-neutral-700 underline underline-offset-4">Modifier mes informations</button>
-                </div>)}
+                </>}
                 {error && <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-sm text-rose-700">{error}</p>}
                 {notice && <p role="status" className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-800">{notice}</p>}
-                <button type="submit" disabled={sending || verifying} className="flex h-12 w-full items-center justify-cen…1652 tokens truncated…-3 inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold " + statusStyle(status)}>{status}</span></div>
+                <button type="submit" disabled={sending || verifying} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 text-sm font-bold text-black transition hover:bg-emerald-400 disabled:opacity-50">{sending || verifying ? "Veuillez patienter…" : codeSent ? "Vérifier et ouvrir mon compte" : "Recevoir mon code"}{!(sending || verifying) && <ArrowRight className="h-4 w-4" />}</button>
+              </form>
+              <div className="mt-5 flex items-start gap-2 rounded-2xl bg-neutral-50 p-3 text-xs leading-relaxed text-neutral-700"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />Le code confirme que vous possédez ce numéro. Ne le partagez avec personne.</div>
+            </section>
+          )}
+        </div>
+      </main>
+    );
+  }
+
+  const totalOrders = orders.length + subscriptions.length;
+
+  return (
+    <main className={`${accountStyles.accountPage} min-h-screen bg-white px-4 pb-28 pt-5 text-neutral-900 sm:px-6 sm:pb-28`}>
+      <div className="mx-auto max-w-3xl space-y-5">
+        <div>
+          <div className={accountStyles.rewardCard} aria-label="Carte de récompenses">
+            <div className={accountStyles.cardTop}>
+              <span aria-hidden="true" className={accountStyles.rings}><i /><i /></span>
+            </div>
+            <div className={accountStyles.chipRow} aria-hidden="true">
+              <svg className={accountStyles.chip} viewBox="0 0 70 54"><defs><linearGradient id="rewardChipGold" x2="1" y2="1"><stop stopColor="#f6dfac"/><stop offset="1" stopColor="#bd9857"/></linearGradient></defs><rect x="1" y="1" width="68" height="52" rx="10" fill="url(#rewardChipGold)"/><path d="M0 17h19l6 7h20l6-7h19M0 37h19l6-7h20l6 7h19M24 0v15l-5 8v8l5 8v15M46 0v15l5 8v8l-5 8v15M24 15h22M24 39h22" fill="none" stroke="#8d6d36" strokeWidth="1.3"/></svg>
+              <svg className={accountStyles.contactless} viewBox="0 0 28 32"><path d="M4 12q4 4 0 8M10 8q8 8 0 16M17 4q12 12 0 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>
+            </div>
+            <div className={accountStyles.cardDots} aria-hidden="true">•••• &nbsp;•••• &nbsp;••••</div>
+            <div className={accountStyles.cardBottom}>
+              <span className={accountStyles.owner}>{account.name}</span>
+              <div className={accountStyles.balance}><span>Solde récompense</span><strong>{formatPrice(rewards?.balance || 0)}</strong></div>
+            </div>
+          </div>
+          <div className={accountStyles.cardActions}>
+            <button type="button" onClick={() => { setActiveSection("orders"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Commandes · {totalOrders}</button>
+            <div>
+              <button type="button" onClick={handleLogout}><LogOut size={15}/> Déconnexion</button>
+            </div>
+          </div>
+        </div>
+
+        <div className={accountStyles.referral}>
+          <span><Tag size={17}/> Code de parrainage <strong>{rewards?.referralCode || "…"}</strong></span>
+          <button type="button" onClick={copierCode} disabled={!rewards?.referralCode}><Copy size={15}/> {copyNotice || "Copier"}</button>
+        </div>
+        <div role="tablist" aria-label="Sections du compte" className={accountStyles.sectionTabs}>
+          <button type="button" role="tab" aria-selected={activeSection === "rewards"} onClick={() => { setActiveSection("rewards"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Mes récompenses</button>
+          <button type="button" role="tab" aria-selected={activeSection === "reservations"} onClick={() => { setActiveSection("reservations"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Mes réservations</button>
+          <button type="button" role="tab" aria-selected={activeSection === "orders"} onClick={() => { setActiveSection("orders"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Mes commandes</button>
+        </div>
+
+        {reservationIntent && (
+          <section className="rounded-3xl border border-neutral-200 bg-white p-4 sm:p-5">
+            <div className="flex items-start gap-3"><span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-neutral-50 text-neutral-900"><PackageCheck className="h-5 w-5" /></span><div><h2 className="font-bold">Votre réservation</h2><p className="mt-1 text-sm leading-6 text-neutral-700">Votre acompte de 50 % confirme la réservation. Suivez la disponibilité depuis votre compte, puis réglez le solde à tout moment dès que le produit est prêt.</p></div></div>
+            <button type="button" onClick={handleStartReservation} disabled={reservationBusy} className="mt-4 flex w-full items-center justify-center gap-2 monochrome-cta rounded-2xl bg-white px-4 py-3.5 text-sm font-extrabold text-black transition hover:bg-neutral-200 disabled:opacity-50">{reservationBusy ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Préparation…</> : <>Continuer vers le paiement de l’acompte <ArrowRight className="h-4 w-4" /></>}</button>
+            {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
+          </section>
+        )}
+
+
+
+        {activeSection === "reservations" ? (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-black tracking-tight">Mes réservations</h2><p className="mt-1 text-sm text-neutral-700">Suivez la disponibilité et réglez le solde depuis votre compte.</p></div><div className="flex gap-2" aria-label="Filtrer les réservations">{["Toutes", "En attente", "Prêtes"].map((filter) => <button key={filter} type="button" aria-pressed={reservationFilter === filter} onClick={() => setReservationFilter(filter)} className={reservationFilter === filter ? "rounded-full border border-neutral-900 bg-neutral-900 px-3 py-2 text-xs font-bold text-white" : "rounded-full border border-neutral-300 bg-neutral-50 px-3 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-100"}>{filter}</button>)}</div></div>
+            {filteredReservations.length ? filteredReservations.map((reservation) => {
+              const status = reservationState(reservation);
+              return (
+                <article key={reservation.id} className="rounded-[24px] border border-neutral-200 bg-white p-4 sm:p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0"><h3 className="font-bold text-neutral-900">{reservation.productName} × {reservation.quantity}</h3><p className="mt-1 text-xs text-neutral-700">Réf. {reservation.reference}</p><span className={"mt-3 inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold " + statusStyle(status)}>{status}</span></div>
                     <div className="flex gap-5 text-right"><div><p className="text-[10px] uppercase tracking-wide text-neutral-700">Total</p><p className="mt-1 text-sm font-bold text-neutral-900">{formatPrice(reservation.totalPrice)}</p></div><div><p className="text-[10px] uppercase tracking-wide text-neutral-700">Acompte 50 %</p><p className="mt-1 text-sm font-bold text-neutral-900">{formatPrice(reservation.depositAmount)}</p></div></div>
                   </div>
                   <p className="mt-3 text-xs leading-5 text-neutral-700">{reservation.balancePaid ? "Réservation réglée en totalité." : reservation.depositPaid ? (reservation.stockAvailable ? "Produit disponible. Vous pouvez régler le solde." : "En attente de réapprovisionnement. Votre acompte reste lié à la réservation.") : "Payez l’acompte pour confirmer la réservation."}</p>
