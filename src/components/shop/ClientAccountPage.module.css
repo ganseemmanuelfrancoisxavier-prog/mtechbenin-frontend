@@ -26,15 +26,15 @@
 .cardActions { margin-top: 12px; flex-wrap: wrap; }
 .cardActions button, .referral button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #8885; border-radius: 20px; padding: 8px 12px; font-size: 12px; font-weight: 650; }
 .sectionTabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 6px; border: 1px solid #cbd5e1a6; border-radius: 18px; background: linear-gradient(135deg, #e2e8f0aa, #f8fafccc); box-shadow: inset 0 1px 1px #ffffffd9, 0 8px 24px #0f172a12; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-.sectionTabs button { min-width: 0; border: 1px solid #cbd5e1cc; border-radius: 13px; padding: 12px 5px; background: linear-gradient(145deg, #ffffffed, #f1f5f9d9); box-shadow: inset 0 1px 0 #ffffff, 0 3px 9px #0f172a12; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 12px; font-weight: 700; color: #1f2937; line-height: 1.25; transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
-.sectionTabs button[aria-selected="true"] { border-color: #64748b; background: linear-gradient(145deg, #ffffff, #e2e8f0ed); color: #111827; box-shadow: inset 0 1px 0 #fff, 0 5px 14px #0f172a26; }
-.sectionTabs button:hover { transform: translateY(-1px); background: linear-gradient(145deg, #fff, #e2e8f0); }
+.sectionTabs button { min-width: 0; border: 1px solid #cbd5e1cc; border-radius: 13px; padding: 12px 5px; background: #fff; box-shadow: inset 0 1px 0 #ffffff, 0 3px 9px #0f172a12; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 12px; font-weight: 700; color: #1f2937; line-height: 1.25; transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+.sectionTabs button[aria-selected="true"] { border-color: #64748b; background: #fff; color: #111827; box-shadow: inset 0 1px 0 #fff, 0 5px 14px #0f172a26; }
+.sectionTabs button:hover { transform: translateY(-1px); background: #fff; }
 .sectionTabs button:active { transform: translateY(0) scale(.98); }
 @media (prefers-reduced-transparency: reduce) { .sectionTabs, .sectionTabs button { backdrop-filter: none; -webkit-backdrop-filter: none; } }
 .orderTypeTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-.orderTypeTabs button { display: flex; min-height: 48px; align-items: center; justify-content: center; gap: 7px; border: 1px solid #cbd5e1cc; border-radius: 14px; padding: 10px 12px; background: linear-gradient(145deg, #ffffffed, #f1f5f9d9); box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px #0f172a14; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #1f2937; font-size: 13px; font-weight: 750; transition: background 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
-.orderTypeTabs button[aria-selected="true"] { border-color: #64748b; background: linear-gradient(145deg, #ffffff, #e2e8f0ed); color: #111827; box-shadow: inset 0 1px 0 #fff, 0 5px 14px #0f172a26; }
-.orderTypeTabs button:hover { transform: translateY(-1px); background: linear-gradient(145deg, #fff, #e2e8f0); }
+.orderTypeTabs button { display: flex; min-height: 48px; align-items: center; justify-content: center; gap: 7px; border: 1px solid #cbd5e1cc; border-radius: 14px; padding: 10px 12px; background: #fff; box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px #0f172a14; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #1f2937; font-size: 13px; font-weight: 750; transition: background 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
+.orderTypeTabs button[aria-selected="true"] { border-color: #64748b; background: #fff; color: #111827; box-shadow: inset 0 1px 0 #fff, 0 5px 14px #0f172a26; }
+.orderTypeTabs button:hover { transform: translateY(-1px); background: #fff; }
 .orderTypeTabs button span { display: inline-flex; min-width: 21px; height: 21px; align-items: center; justify-content: center; border-radius: 999px; background: #e2e8f0; color: #334155; padding: 0 5px; font-size: 11px; }
 .orderTypeTabs button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 @media (max-width: 380px) { .orderTypeTabs button { gap: 4px; padding-inline: 7px; font-size: 11px; } }
