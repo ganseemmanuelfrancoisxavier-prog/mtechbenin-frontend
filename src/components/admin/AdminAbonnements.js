@@ -172,6 +172,17 @@ function formatJourBenin(iso) {
   const [annee, mois, j] = jour.split("-");
   return `${j}/${mois}/${annee}`;
 }
+function groupFamilyAccounts(accounts = []) {
+  const groups = new Map();
+  for (const account of accounts) {
+    const email = (account.email || "").trim();
+    const key = account.accountId || email.toLowerCase() || account.id;
+    if (!groups.has(key)) groups.set(key, { key, email, accounts: [] });
+    groups.get(key).accounts.push(account);
+  }
+  return [...groups.values()];
+}
+
 function buildWhatsappMessage(clientName, serviceName, link) {
   return encodeURIComponent(
     `Bonjour ${clientName} 👋\n\nVotre accès *${serviceName}* est prêt ✅\n\n🔗 Lien d'accès : ${link}\n\nMerci pour votre confiance 🙏\n— MTECHBENIN`,
@@ -239,6 +250,8 @@ export default function AdminAbonnements() {
   const [editingAccount, setEditingAccount] = useState(null);
   const [accountPlanId, setAccountPlanId] = useState(null);
   const [accountForm, setAccountForm] = useState(emptyAccountForm);
+  const [accountSaving, setAccountSaving] = useState(false);
+  const accountSaveLockRef = useRef(false);
   const [showAccountPassword, setShowAccountPassword] = useState(false);
   const [showProfilePassword, setShowProfilePassword] = useState(false);
   const [deleteAccountConfirm, setDeleteAccountConfirm] = useState(null);
@@ -849,10 +862,15 @@ export default function AdminAbonnements() {
   };
 
   const handleSaveAccount = async () => {
+    if (accountSaveLockRef.current) return;
     if (!accountForm.email || !accountForm.password) return;
+    if (!editingAccount && accountForm.profiles.filter((seat) => seat.profile.trim()).length !== 7) return;
+    if (editingAccount && !accountForm.profile.trim()) return;
+
+    accountSaveLockRef.current = true;
+    setAccountSaving(true);
     try {
       if (editingAccount) {
-        if (!accountForm.profile.trim()) return;
         await subscriptionsApi.updateFamilyAccount(editingAccount.id, {
           email: accountForm.email,
           password: accountForm.password,
@@ -860,16 +878,12 @@ export default function AdminAbonnements() {
           profilePassword: accountForm.profilePassword,
         });
       } else {
-        const profiles = accountForm.profiles
-          .map((seat) => ({
-            profile: seat.profile.trim(),
-            profilePassword: seat.profilePassword.trim(),
-          }))
-          .filter((seat) => seat.profile);
-        if (profiles.length !== 7) return;
-        // L'API existante crée chaque profil sous le même compte partagé.
-        // Les appels sont séquentiels pour que le premier crée le compte
-        // commun avant les six autres profils.
+        const profiles = accountForm.profiles.map((seat) => ({
+          profile: seat.profile.trim(),
+          profilePassword: seat.profilePassword.trim(),
+        }));
+        // Le verrou évite qu'un double toucher mobile lance deux séries de
+        // création pour le même compte partagé.
         for (const seat of profiles) {
           await subscriptionsApi.addFamilyAccount(accountPlanId, {
             email: accountForm.email.trim(),
@@ -886,7 +900,11 @@ export default function AdminAbonnements() {
       }, 900);
     } catch (err) {
       console.error("Erreur saveAccount", err.message);
-      window.alert(err.message || "Impossible d’enregistrer les places du compte.");
+      await loadAll();
+      window.alert(err.message || "Impossible d’enregistrer les profils du compte.");
+    } finally {
+      accountSaveLockRef.current = false;
+      setAccountSaving(false);
     }
   };
 
@@ -1982,8 +2000,15 @@ export default function AdminAbonnements() {
                                 </p>
                               </div>
                             ) : (
-                              <div className="space-y-2">
-                                {plan.accounts.map((account) => {
+                              <div className="space-y-3">
+                                {groupFamilyAccounts(plan.accounts).map((group) => (
+                                  <section key={group.key} className="rounded-2xl border border-black/[0.07] bg-black/[0.025] p-3">
+                                    <div className="mb-2 flex items-center justify-between gap-2">
+                                      <p className="min-w-0 truncate text-[11px] font-mono font-semibold text-apple-black">{group.email}</p>
+                                      <span className="flex-shrink-0 rounded-lg bg-white px-2 py-1 text-[10px] font-semibold text-apple-mid">{group.accounts.length} profils</span>
+                                    </div>
+                                    <div className="space-y-2">
+                                    {group.accounts.map((account, seatIndex) => {
                                   const sc =
                                     accountStatusConfig[account.status] ||
                                     accountStatusConfig.disponible;
@@ -2016,18 +2041,15 @@ export default function AdminAbonnements() {
                                   return (
                                     <div
                                       key={account.id}
-                                      className="p-3 rounded-xl bg-white border border-black/[0.05]"
+                                      className="rounded-xl bg-white border border-black/[0.05] p-3"
                                     >
                                       <div className="flex items-center justify-between gap-2">
                                         <div className="flex-1 min-w-0">
-                                          <p className="text-[11px] font-mono text-apple-black truncate">
-                                            {account.email}
-                                          </p>
                                           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                                            <p className="text-[10px] text-apple-mid">
-                                              Profil :{" "}
+                                            <p className="text-[10px] font-semibold text-apple-mid uppercase tracking-wider">
+                                              Place {seatIndex + 1} · profil :{" "}
                                               <span className="font-semibold text-apple-black">
-                                                {account.profile}
+                                                {account.profile || "non renseigné"}
                                               </span>
                                             </p>
                                             {account.profilePassword && (
@@ -2158,7 +2180,10 @@ export default function AdminAbonnements() {
                                       </div>
                                     </div>
                                   );
-                                })}
+                                    })}
+                                    </div>
+                                  </section>
+                                ))}
                               </div>
                             )}
                           </div>
@@ -3091,6 +3116,7 @@ export default function AdminAbonnements() {
               <button
                 onClick={handleSaveAccount}
                 disabled={
+                  accountSaving ||
                   !accountForm.email ||
                   !accountForm.password ||
                   (editingAccount
@@ -3106,7 +3132,7 @@ export default function AdminAbonnements() {
                 ) : editingAccount ? (
                   "Modifier"
                 ) : (
-                  "Créer les 7 places"
+                  accountSaving ? "Enregistrement des 7 profils…" : "Créer les 7 places"
                 )}
               </button>
             </div>
