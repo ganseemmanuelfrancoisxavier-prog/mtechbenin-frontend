@@ -1,4 +1,6 @@
 @tailwind base;
+
+html, body { background-color: #fff; }
 @tailwind components;
 @tailwind utilities;
 
