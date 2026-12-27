@@ -46,7 +46,6 @@ export default function Navbar() {
 
   const router = useRouter();
   const pathname = usePathname();
-  const accountTheme = pathname === "/compte";
 
   const items = useCartStore((state) => state.items);
   const { shopName } = useSettingsStore();
@@ -134,8 +133,7 @@ export default function Navbar() {
 
   return (
     <>
-      <style jsx global>{`body[data-account-theme="light"],html:has(body[data-account-theme="light"]){background:#fff!important}body[data-account-theme="light"] .account-shell{background:#fff!important}body[data-account-theme="light"] .account-navbar{background:#fff!important;border-color:#e5e5e5!important}body[data-account-theme="light"] .account-navbar [class~="text-white"]{color:#171717!important}body[data-account-theme="light"] .account-navbar span[class*="bg-red-600"]{color:#fff!important}body[data-account-theme="light"] .account-navbar button:hover{background:#f5f5f5!important}`}</style>
-      <header className={`fixed inset-x-0 top-0 z-50 border-b ${accountTheme ? "account-navbar border-white/10 bg-[#050505]" : "border-transparent bg-white"}`}>
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-transparent bg-white">
         <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link
             href="/"
@@ -146,7 +144,7 @@ export default function Navbar() {
             }}
             className="shrink-0"
           >
-            <span className={`text-[17px] font-bold tracking-[-0.7px] sm:text-[19px] ${accountTheme ? "text-white" : "text-neutral-950"}`}>
+            <span className={`text-[17px] font-bold tracking-[-0.7px] sm:text-[19px] text-neutral-950`}>
               {mounted && shopName ? shopName : "MTECHBENIN"}
             </span>
           </Link>
@@ -160,7 +158,7 @@ export default function Navbar() {
 
               }}
               aria-label={`Ouvrir le panier, ${totalItems} article(s)`}
-              className={`relative flex h-10 w-10 items-center justify-center rounded-full transition ${accountTheme ? "text-white hover:bg-white/10 hover:text-white" : "text-neutral-600 hover:bg-black/[0.05] hover:text-neutral-950"}`}
+              className={`relative flex h-10 w-10 items-center justify-center rounded-full transition text-neutral-600 hover:bg-black/[0.05] hover:text-neutral-950`}
             >
               <ShoppingCart className="h-5 w-5" strokeWidth={1.8} />
 
@@ -191,7 +189,7 @@ export default function Navbar() {
               aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
               aria-expanded={menuOpen}
               aria-controls="site-navigation-panel"
-              className={`flex h-10 w-10 items-center justify-center rounded-full transition ${accountTheme ? "text-white hover:bg-white/10" : "text-neutral-700 hover:bg-black/[0.05]"}`}
+              className={`flex h-10 w-10 items-center justify-center rounded-full transition text-neutral-700 hover:bg-black/[0.05]`}
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
