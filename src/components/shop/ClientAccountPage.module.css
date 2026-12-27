@@ -31,6 +31,14 @@
 .sectionTabs button:hover { transform: translateY(-1px); background: linear-gradient(145deg, #4b5563ee, #374151dd); }
 .sectionTabs button:active { transform: translateY(0) scale(.98); }
 @media (prefers-reduced-transparency: reduce) { .sectionTabs, .sectionTabs button { backdrop-filter: none; -webkit-backdrop-filter: none; } }
+.orderTypeTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.orderTypeTabs button { display: flex; min-height: 48px; align-items: center; justify-content: center; gap: 7px; border: 1px solid #ffffff66; border-radius: 14px; padding: 10px 12px; background: linear-gradient(145deg, #6b7280dd, #4b5563cc); box-shadow: inset 0 1px 0 #ffffff45, 0 4px 12px #0f172a18; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; font-size: 13px; font-weight: 750; transition: background 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
+.orderTypeTabs button[aria-selected="true"] { border-color: #ffffffaa; background: linear-gradient(145deg, #4b5563f2, #1f2937e8); box-shadow: inset 0 1px 0 #ffffff66, 0 5px 14px #0f172a38; }
+.orderTypeTabs button:hover { transform: translateY(-1px); }
+.orderTypeTabs button span { display: inline-flex; min-width: 21px; height: 21px; align-items: center; justify-content: center; border-radius: 999px; background: #ffffff2b; padding: 0 5px; font-size: 11px; }
+.orderTypeTabs button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+@media (max-width: 380px) { .orderTypeTabs button { gap: 4px; padding-inline: 7px; font-size: 11px; } }
+@media (prefers-reduced-transparency: reduce) { .orderTypeTabs button { backdrop-filter: none; -webkit-backdrop-filter: none; } }
 .referral, .referral > span { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .referral { justify-content: space-between; border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px; margin-top: 15px; background: #f8fafc; font-size: 13px; }
 .referral strong { display: inline-block; border-radius: 8px; background: #e2e8f0; padding: 4px 8px; color: #111827; letter-spacing: .02em; }
