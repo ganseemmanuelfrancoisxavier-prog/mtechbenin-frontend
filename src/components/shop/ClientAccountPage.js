@@ -332,6 +332,11 @@ export default function ClientAccountPage() {
       kind: "subscriptions",
       reference: order.id,
       title: (order.service?.name || "Abonnement") + " — " + (order.plan?.label || "Formule"),
+      serviceName: order.service?.name || "Abonnement",
+      planLabel: order.plan?.label || "Formule",
+      startDate: order.payment?.paidAt || order.createdAt,
+      endDate: order.expiresAt,
+      lifetime: Boolean(order.plan?.aVie),
       amount: cashbackByOrder.get(order.id)?.saleAmount || order.amount,
       gain: cashbackByOrder.get(order.id)?.amount || 0,
       date: order.createdAt,
@@ -498,6 +503,41 @@ export default function ClientAccountPage() {
                 : ["CANCELLED", "cancelled"].includes(order.status)
                   ? "border-rose-200 bg-rose-50 text-rose-700"
                   : "border-blue-200 bg-blue-50 text-blue-800";
+              if (order.kind === "subscriptions") {
+                const startTime = order.startDate ? new Date(order.startDate).getTime() : NaN;
+                const endTime = order.endDate ? new Date(order.endDate).getTime() : NaN;
+                const hasPeriod = Number.isFinite(startTime) && Number.isFinite(endTime) && endTime > startTime;
+                const progress = hasPeriod ? Math.max(0, Math.min(100, ((Date.now() - startTime) / (endTime - startTime)) * 100)) : 0;
+                const isExpired = Number.isFinite(endTime) && endTime < Date.now();
+                const subscriptionStatus = isExpired ? "Expiré" : order.status === "CONFIRMED" ? "Actif" : status;
+                const subscriptionTone = isExpired
+                  ? "border-neutral-300 bg-neutral-100 text-neutral-700"
+                  : order.status === "CONFIRMED"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : statusTone;
+                return (
+                  <article key={order.id} className="rounded-[26px] border border-neutral-300 bg-white p-4 shadow-sm sm:p-5">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-neutral-100 text-lg font-black text-neutral-800">
+                        {order.serviceName.slice(0, 1).toUpperCase()}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate text-base font-extrabold text-neutral-900">{order.serviceName}</h3>
+                        <p className="mt-0.5 text-sm text-neutral-700">{order.planLabel}</p>
+                      </div>
+                      <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${subscriptionTone}`}>{subscriptionStatus}</span>
+                    </div>
+                    {hasPeriod && <div className="mt-5 h-2 overflow-hidden rounded-full bg-neutral-200" role="progressbar" aria-label="Progression de l’abonnement" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}><div className="h-full rounded-full bg-emerald-600 transition-[width]" style={{ width: `${progress}%` }} /></div>}
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
+                      <span className="text-neutral-700">Début · {formatDate(order.startDate)}</span>
+                      <span className="text-neutral-700">Fin · {order.lifetime ? "À vie" : formatDate(order.endDate)}</span>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between border-t border-neutral-200 pt-3 text-xs text-neutral-700">
+                      <span>Réf. {order.reference}</span><strong className="text-sm text-neutral-900">{formatPrice(order.amount)}</strong>
+                    </div>
+                  </article>
+                );
+              }
               return (
                 <article key={order.id} className="rounded-[24px] border border-neutral-300 bg-white p-4 shadow-sm sm:p-5">
                   <div className="flex items-start justify-between gap-3">
