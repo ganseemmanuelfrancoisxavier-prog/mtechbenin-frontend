@@ -37,7 +37,8 @@
 .orderTypeTabs button:not([aria-selected="true"]):hover { transform: translateY(-1px); background: #d1d5db; box-shadow: none; }
 .orderTypeTabs button:active { transform: translateY(0) scale(.98); box-shadow: none; }
 .orderTypeTabs button span { display: inline-flex; min-width: 21px; height: 21px; align-items: center; justify-content: center; border-radius: 999px; background: #e2e8f0; color: #334155; padding: 0 5px; font-size: 11px; }
-.orderTypeTabs button[aria-selected="true"] span { background: #e2e8f0; color: #334155; }
+.orderTypeTabs button span { color: #dc2626; }
+.orderTypeTabs button[aria-selected="true"] span { background: #e2e8f0; color: #dc2626; }
 
 .orderTypeTabs button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 @media (max-width: 380px) { .orderTypeTabs button { gap: 4px; padding-inline: 7px; font-size: 11px; } }
