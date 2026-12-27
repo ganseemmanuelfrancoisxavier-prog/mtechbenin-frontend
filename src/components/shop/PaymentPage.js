@@ -298,13 +298,39 @@ export default function PaymentPage() {
   if (paymentState.status === "DELIVERY_CONFIRMED") {
     const productNames = (order?.items || []).map((item) => `${item.productName || item.name}${(item.quantity || 1) > 1 ? ` × ${item.quantity}` : ""}`).join(", ");
     return (
-      <main className="mx-auto flex min-h-screen max-w-xl items-center bg-white px-4 pb-8 pt-20">
-        <section className="w-full rounded-[26px] bg-white p-5 text-center shadow-[0_20px_70px_rgba(0,0,0,0.09)] sm:p-8">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-emerald-700 text-emerald-700"><Check className="h-6 w-6" /></span>
-          <h1 className="mt-4 text-xl font-bold text-neutral-950">Demande de confirmation reçue</h1>
-          <p className="mt-2 text-sm leading-6 text-neutral-600">Nous avons reçu votre demande pour {productNames || "votre commande"}. L’acompte de 125 FCFA est confirmé et déduit du solde à régler à la livraison. Un livreur de notre équipe vous contactera pour la suite.</p>
-          <p className="mt-3 text-xs text-neutral-500">Référence : {orderRef}</p>
-          <button onClick={() => router.push("/catalogue")} className="mt-5 w-full rounded-2xl bg-emerald-800 px-4 py-3.5 text-sm font-semibold text-white hover:bg-emerald-900">Retour à la boutique</button>
+      <main className="fixed inset-x-0 top-16 z-40 flex h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-3 overflow-hidden bg-white px-4 py-2 text-neutral-950 sm:gap-4 sm:px-6">
+        <section className="z-10 w-full shrink-0 px-4 text-center sm:px-6">
+          <span className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
+            <Check className="h-6 w-6" strokeWidth={2.5} aria-hidden="true" />
+          </span>
+          <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">Réservation confirmée</h1>
+          <p className="mx-auto mt-1 max-w-xl text-xs font-bold leading-5 text-neutral-700 sm:text-sm">
+            Acompte de 125 FCFA confirmé pour {productNames || "votre produit"}. Le solde sera réglé à la livraison.
+          </p>
+        </section>
+        <video
+          ref={confirmationVideoRef}
+          src="/confirmation-screen-reference.mov"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          className="aspect-video w-screen max-w-none shrink-0 object-cover object-center"
+          aria-label="Vidéo de confirmation de la réservation"
+        />
+        <section className="z-10 flex w-full shrink-0 flex-col items-center gap-2 pb-[max(.5rem,env(safe-area-inset-bottom))]">
+          <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white px-4 py-3 text-center">
+            <p className="text-[10px] font-bold tracking-[0.14em] text-neutral-500 sm:text-xs">RÉFÉRENCE DE RÉSERVATION</p>
+            <p className="mt-1 break-all text-sm font-extrabold tracking-tight sm:text-base">{orderRef}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => router.push("/catalogue")}
+            className="min-h-11 w-full max-w-md rounded-xl bg-emerald-800 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
+          >
+            Retour à la boutique
+          </button>
         </section>
       </main>
     );
