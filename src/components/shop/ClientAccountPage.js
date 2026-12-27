@@ -427,7 +427,7 @@ export default function ClientAccountPage() {
               <svg className={accountStyles.chip} viewBox="0 0 70 54"><defs><linearGradient id="rewardChipGold" x2="1" y2="1"><stop stopColor="#f6dfac"/><stop offset="1" stopColor="#bd9857"/></linearGradient></defs><rect x="1" y="1" width="68" height="52" rx="10" fill="url(#rewardChipGold)"/><path d="M0 17h19l6 7h20l6-7h19M0 37h19l6-7h20l6 7h19M24 0v15l-5 8v8l5 8v15M46 0v15l5 8v8l-5 8v15M24 15h22M24 39h22" fill="none" stroke="#8d6d36" strokeWidth="1.3"/></svg>
               <svg className={accountStyles.contactless} viewBox="0 0 28 32"><path d="M4 12q4 4 0 8M10 8q8 8 0 16M17 4q12 12 0 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>
             </div>
-            <div className={accountStyles.cardDots} aria-hidden="true">•••• &nbsp;•••• &nbsp;*468</div>
+            <div className={accountStyles.cardDots} aria-hidden="true">•••• &nbsp;•••• &nbsp;•468</div>
             <div className={accountStyles.cardBottom}>
               <span className={accountStyles.owner}>{account.name}</span>
               <div className={accountStyles.balance}><span>Solde récompense</span><strong>{formatPrice(rewards?.balance || 0)}</strong></div>
