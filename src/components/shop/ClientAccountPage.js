@@ -393,15 +393,15 @@ export default function ClientAccountPage() {
             <section className="rounded-3xl border border-neutral-200 bg-white p-5 sm:p-7">
               {codeSent && <><h2 className="text-lg font-bold">Vérifiez votre numéro</h2><p className="mt-1 text-sm text-neutral-700">Saisissez le code à 6 chiffres envoyé sur WhatsApp.</p></>}
               <form onSubmit={codeSent ? handleVerifyCode : handleRequestCode} className="mt-5 space-y-4">
-                {!codeSent ? <>
+                {!codeSent ? (<>
                   <label className="block text-sm text-neutral-700">Nom complet<input required minLength={2} maxLength={80} autoComplete="name" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} className="mt-1.5 h-12 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-base text-neutral-900 outline-none focus:border-emerald-500" placeholder="Votre nom" /></label>
                   <label className="block text-sm text-neutral-700">Numéro WhatsApp<input required type="tel" autoComplete="tel" value={form.whatsapp} onChange={(event) => setForm((current) => ({ ...current, whatsapp: event.target.value }))} className="mt-1.5 h-12 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-base text-neutral-900 outline-none focus:border-emerald-500" placeholder="+229 60 50 63 20" /></label>
                   <label className="block text-sm text-neutral-700">E-mail de secours <span className="text-neutral-700">(facultatif)</span><input type="email" autoComplete="email" value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} className="mt-1.5 h-12 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-base text-neutral-900 outline-none focus:border-emerald-500" placeholder="vous@exemple.com" /></label>
-                </> : <>
+                </>) : (<>
                   <p className="rounded-xl bg-neutral-50 p-3 text-sm text-neutral-700">{form.whatsapp}</p>
                   <label className="block text-sm text-neutral-700">Code de vérification<input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" value={form.code} onChange={(event) => setForm((current) => ({ ...current, code: event.target.value.replace(/\D/g, "").slice(0, 6) }))} className="mt-1.5 h-14 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-center font-mono text-2xl tracking-[0.35em] text-neutral-900 outline-none focus:border-emerald-500" placeholder="••••••" /></label>
                   <button type="button" onClick={() => { setCodeSent(false); setForm((current) => ({ ...current, code: "" })); setError(""); setNotice(""); }} className="text-sm text-neutral-700 underline underline-offset-4">Modifier mes informations</button>
-                </>}
+                </>)}
                 {error && <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-sm text-rose-700">{error}</p>}
                 {notice && <p role="status" className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-800">{notice}</p>}
                 <button type="submit" disabled={sending || verifying} className="flex h-12 w-full items-center justify-cen…1652 tokens truncated…-3 inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold " + statusStyle(status)}>{status}</span></div>
