@@ -38,13 +38,13 @@
 .orderTypeTabs button:active { transform: translateY(0) scale(.98); box-shadow: none; }
 .orderTypeTabs button span { display: inline-flex; min-width: 21px; height: 21px; align-items: center; justify-content: center; border-radius: 999px; background: #e2e8f0; color: #334155; padding: 0 5px; font-size: 11px; }
 .orderTypeTabs button[aria-selected="true"] span { background: #e2e8f0; color: #334155; }
-.orderTypeTabs button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+
 @media (max-width: 380px) { .orderTypeTabs button { gap: 4px; padding-inline: 7px; font-size: 11px; } }
 @media (prefers-reduced-transparency: reduce) { .orderTypeTabs button { backdrop-filter: none; -webkit-backdrop-filter: none; } }
 .referral, .referral > span { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .referral { justify-content: space-between; border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px; margin-top: 15px; background: #f8fafc; font-size: 13px; }
 .referral strong { display: inline-block; border-radius: 8px; background: #e2e8f0; padding: 4px 8px; color: #111827; letter-spacing: .02em; }
-.sectionTabs button:focus-visible, .referral button:focus-visible, .cardActions button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+
 .accountPage :global(section) { border-color: #cbd5e1 !important; box-shadow: 0 2px 10px #0f172a0a; }
 .accountPage :global(.monochrome-cta:not(:disabled)) { background: #111827 !important; border: 1px solid #111827 !important; color: #fff !important; }
 .accountPage :global(.monochrome-cta:not(:disabled):hover) { background: #374151 !important; border-color: #374151 !important; }
