@@ -40,6 +40,7 @@ export default function ClientAccountPage() {
   const [sessionTimedOut, setSessionTimedOut] = useState(false);
   const [activeSection, setActiveSection] = useState("rewards");
   const [reservationFilter, setReservationFilter] = useState("Toutes");
+  const [orderTypeFilter, setOrderTypeFilter] = useState("products");
   const [historyTab, setHistoryTab] = useState("purchases");
   const [historyFilter, setHistoryFilter] = useState("all");
   const [showAllHistory, setShowAllHistory] = useState(false);
@@ -317,6 +318,7 @@ export default function ClientAccountPage() {
       const reward = cashbackByOrder.get(order.reference);
       return {
         id: order.reference,
+        kind: "products",
         reference: order.reference,
         title: order.items?.map((item) => (item.productName || item.name) + " ×" + (item.quantity || 1)).join(", ") || "Commande",
         amount: reward?.saleAmount || order.total,
@@ -327,6 +329,7 @@ export default function ClientAccountPage() {
     }),
     ...subscriptions.map((order) => ({
       id: order.id,
+      kind: "subscriptions",
       reference: order.id,
       title: (order.service?.name || "Abonnement") + " — " + (order.plan?.label || "Formule"),
       amount: cashbackByOrder.get(order.id)?.saleAmount || order.amount,
@@ -335,6 +338,7 @@ export default function ClientAccountPage() {
       status: order.status,
     })),
   ].sort((a, b) => new Date(b.date) - new Date(a.date)), [orders, subscriptions, cashbackByOrder]);
+  const visibleOrders = purchaseRows.filter((order) => order.kind === orderTypeFilter);
 
   const referralRows = (rewards?.entries || []).filter((entry) => entry.type === "REFERRAL").map((entry) => ({
     id: entry.id,
@@ -474,9 +478,13 @@ export default function ClientAccountPage() {
           <section className="space-y-4">
             <div>
               <h2 className="text-xl font-black tracking-tight">Mes commandes</h2>
-              <p className="mt-1 text-sm text-neutral-700">Retrouvez vos achats, abonnements et leur état.</p>
+              <div className={accountStyles.orderTypeTabs} role="tablist" aria-label="Type de commande">
+                <button type="button" role="tab" aria-selected={orderTypeFilter === "products"} onClick={() => setOrderTypeFilter("products")}>Mes produits <span>{orders.length}</span></button>
+                <button type="button" role="tab" aria-selected={orderTypeFilter === "subscriptions"} onClick={() => setOrderTypeFilter("subscriptions")}>Mes abonnements <span>{subscriptions.length}</span></button>
+              </div>
+              <p className="mt-3 text-sm text-neutral-700">Retrouvez vos achats et leur état.</p>
             </div>
-            {purchaseRows.length ? purchaseRows.map((order) => {
+            {visibleOrders.length ? visibleOrders.map((order) => {
               const statusLabels = {
                 CONFIRMED: "Paiement confirmé", confirmed: "Paiement confirmé",
                 PREPARING: "En préparation", preparing: "En préparation",
@@ -508,8 +516,8 @@ export default function ClientAccountPage() {
             }) : (
               <div className="rounded-3xl border border-neutral-300 bg-neutral-50 px-5 py-12 text-center">
                 <PackageCheck className="mx-auto h-8 w-8 text-neutral-600" />
-                <p className="mt-3 font-semibold text-neutral-900">Aucune commande pour le moment.</p>
-                <p className="mt-1 text-sm text-neutral-700">Vos achats et abonnements apparaîtront ici.</p>
+                <p className="mt-3 font-semibold text-neutral-900">{orderTypeFilter === "products" ? "Aucun produit commandé pour le moment." : "Aucun abonnement pour le moment."}</p>
+                <p className="mt-1 text-sm text-neutral-700">{orderTypeFilter === "products" ? "Vos achats apparaîtront ici." : "Vos abonnements apparaîtront ici."}</p>
               </div>
             )}
           </section>
