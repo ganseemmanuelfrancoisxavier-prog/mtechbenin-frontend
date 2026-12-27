@@ -406,7 +406,7 @@ export default function ClientAccountPage() {
                   <button type="button" onClick={() => { setCodeSent(false); setForm((current) => ({ ...current, code: "" })); setError(""); setNotice(""); }} className="text-sm text-neutral-700 underline underline-offset-4">Modifier mes informations</button>
                 </>}
                 {error && <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-sm text-rose-700">{error}</p>}
-                {notice && <p role="status" className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-300">{notice}</p>}
+                {notice && <p role="status" className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-800">{notice}</p>}
                 <button type="submit" disabled={sending || verifying} className="flex h-12 w-full items-center justify-cen…1652 tokens truncated…-3 inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold " + statusStyle(status)}>{status}</span></div>
                     <div className="flex gap-5 text-right"><div><p className="text-[10px] uppercase tracking-wide text-neutral-700">Total</p><p className="mt-1 text-sm font-bold text-neutral-900">{formatPrice(reservation.totalPrice)}</p></div><div><p className="text-[10px] uppercase tracking-wide text-neutral-700">Acompte 50 %</p><p className="mt-1 text-sm font-bold text-neutral-900">{formatPrice(reservation.depositAmount)}</p></div></div>
                   </div>
