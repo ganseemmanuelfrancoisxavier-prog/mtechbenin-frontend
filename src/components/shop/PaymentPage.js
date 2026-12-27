@@ -314,8 +314,11 @@ export default function PaymentPage() {
     return (
       <main className="fixed inset-x-0 top-16 z-40 flex h-[calc(100dvh-4rem)] flex-col items-center justify-center gap-3 overflow-hidden bg-white px-4 py-2 text-neutral-950 sm:gap-4 sm:px-6">
         <section className="z-10 w-full shrink-0 px-4 text-center sm:px-6">
+          <span className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
+            <Check className="h-6 w-6" strokeWidth={2.5} aria-hidden="true" />
+          </span>
           <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">Commande confirmée</h1>
-          <p className="mx-auto mt-1 max-w-xl text-xs leading-5 text-neutral-600 sm:text-sm">
+          <p className="mx-auto mt-1 max-w-xl text-xs font-bold leading-5 text-neutral-700 sm:text-sm">
             Votre commande a bien été reçue et est en préparation. Vous recevrez une confirmation par e-mail.
           </p>
         </section>
