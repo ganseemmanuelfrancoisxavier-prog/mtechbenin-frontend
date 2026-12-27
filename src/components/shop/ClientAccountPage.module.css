@@ -32,8 +32,8 @@
 .referral { justify-content: space-between; border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px; margin-top: 15px; background: #f8fafc; font-size: 13px; }
 .referral strong { display: inline-block; border-radius: 8px; background: #e2e8f0; padding: 4px 8px; color: #111827; letter-spacing: .02em; }
 .sectionTabs button:focus-visible, .referral button:focus-visible, .cardActions button:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-:global(main section) { border-color: #cbd5e1 !important; box-shadow: 0 2px 10px #0f172a0a; }
-:global(main .monochrome-cta:not(:disabled)) { background: #111827 !important; border: 1px solid #111827 !important; color: #fff !important; }
-:global(main .monochrome-cta:not(:disabled):hover) { background: #374151 !important; border-color: #374151 !important; }
-:global(main .monochrome-cta:disabled) { background: #e5e7eb !important; border-color: #cbd5e1 !important; color: #6b7280 !important; }
+.accountPage :global(section) { border-color: #cbd5e1 !important; box-shadow: 0 2px 10px #0f172a0a; }
+.accountPage :global(.monochrome-cta:not(:disabled)) { background: #111827 !important; border: 1px solid #111827 !important; color: #fff !important; }
+.accountPage :global(.monochrome-cta:not(:disabled):hover) { background: #374151 !important; border-color: #374151 !important; }
+.accountPage :global(.monochrome-cta:disabled) { background: #e5e7eb !important; border-color: #cbd5e1 !important; color: #6b7280 !important; }
 .referral button:disabled { opacity: .5; }
