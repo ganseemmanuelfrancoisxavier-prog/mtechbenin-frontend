@@ -425,7 +425,7 @@ export default function ClientAccountPage() {
             </div>
           </div>
           <div className={accountStyles.cardActions}>
-            <button type="button" onClick={() => { setActiveSection("rewards"); setHistoryTab("purchases"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Commandes · {totalOrders}</button>
+            <button type="button" onClick={() => { setActiveSection("orders"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Commandes · {totalOrders}</button>
             <div>
               <button type="button" onClick={handleLogout}><LogOut size={15}/> Déconnexion</button>
             </div>
@@ -439,6 +439,7 @@ export default function ClientAccountPage() {
         <div role="tablist" aria-label="Sections du compte" className={accountStyles.sectionTabs}>
           <button type="button" role="tab" aria-selected={activeSection === "rewards"} onClick={() => { setActiveSection("rewards"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Mes récompenses</button>
           <button type="button" role="tab" aria-selected={activeSection === "reservations"} onClick={() => { setActiveSection("reservations"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Mes réservations</button>
+          <button type="button" role="tab" aria-selected={activeSection === "orders"} onClick={() => { setActiveSection("orders"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Mes commandes</button>
         </div>
 
         {reservationIntent && (
@@ -468,6 +469,49 @@ export default function ClientAccountPage() {
                 </article>
               );
             }) : <div className="rounded-3xl border border-neutral-200 bg-white px-5 py-12 text-center"><PackageCheck className="mx-auto h-8 w-8 text-neutral-700" /><p className="mt-3 font-semibold text-neutral-700">{reservations.length ? "Aucune réservation dans ce filtre." : "Aucune réservation pour le moment."}</p><p className="mt-1 text-sm text-neutral-700">Vos réservations apparaîtront ici dès qu’elles seront créées.</p></div>}
+          </section>
+        ) : activeSection === "orders" ? (
+          <section className="space-y-4">
+            <div>
+              <h2 className="text-xl font-black tracking-tight">Mes commandes</h2>
+              <p className="mt-1 text-sm text-neutral-700">Retrouvez vos achats, abonnements et leur état.</p>
+            </div>
+            {purchaseRows.length ? purchaseRows.map((order) => {
+              const statusLabels = {
+                CONFIRMED: "Paiement confirmé", confirmed: "Paiement confirmé",
+                PREPARING: "En préparation", preparing: "En préparation",
+                SHIPPED: "En livraison", shipped: "En livraison",
+                DELIVERED: "Livrée", delivered: "Livrée",
+                CANCELLED: "Annulée", cancelled: "Annulée",
+              };
+              const status = statusLabels[order.status] || "En traitement";
+              const statusTone = ["DELIVERED", "delivered"].includes(order.status)
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : ["CANCELLED", "cancelled"].includes(order.status)
+                  ? "border-rose-200 bg-rose-50 text-rose-700"
+                  : "border-blue-200 bg-blue-50 text-blue-800";
+              return (
+                <article key={order.id} className="rounded-[24px] border border-neutral-300 bg-white p-4 shadow-sm sm:p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-neutral-900">{order.title}</h3>
+                      <p className="mt-1 text-xs text-neutral-700">Réf. {order.reference}</p>
+                    </div>
+                    <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusTone}`}>{status}</span>
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 pt-3 text-sm">
+                    <span className="text-neutral-700">{formatDate(order.date)}</span>
+                    <strong className="text-neutral-900">{formatPrice(order.amount)}</strong>
+                  </div>
+                </article>
+              );
+            }) : (
+              <div className="rounded-3xl border border-neutral-300 bg-neutral-50 px-5 py-12 text-center">
+                <PackageCheck className="mx-auto h-8 w-8 text-neutral-600" />
+                <p className="mt-3 font-semibold text-neutral-900">Aucune commande pour le moment.</p>
+                <p className="mt-1 text-sm text-neutral-700">Vos achats et abonnements apparaîtront ici.</p>
+              </div>
+            )}
           </section>
         ) : (
           <section className="space-y-4">

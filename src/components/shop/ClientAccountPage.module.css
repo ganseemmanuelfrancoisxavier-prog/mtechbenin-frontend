@@ -25,8 +25,8 @@
 .cardActions, .cardActions > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cardActions { margin-top: 12px; flex-wrap: wrap; }
 .cardActions button, .referral button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #8885; border-radius: 20px; padding: 8px 12px; font-size: 12px; font-weight: 650; }
-.sectionTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border: 1px solid #e5e7eb; border-radius: 16px; background: #f8fafc; }
-.sectionTabs button { border-radius: 12px; padding: 12px 8px; font-size: 14px; font-weight: 700; color: #6b7280; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease; }
+.sectionTabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 5px; border: 1px solid #e5e7eb; border-radius: 16px; background: #f8fafc; }
+.sectionTabs button { border-radius: 12px; padding: 12px 5px; font-size: 12px; font-weight: 700; color: #6b7280; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease; }
 .sectionTabs button[aria-selected="true"] { background: #111827; color: #fff; box-shadow: 0 2px 6px #11182733; }
 .referral, .referral > span { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .referral { justify-content: space-between; border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px; margin-top: 15px; background: #f8fafc; font-size: 13px; }
