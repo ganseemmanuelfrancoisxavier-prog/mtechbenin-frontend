@@ -407,7 +407,7 @@ export default function ClientAccountPage() {
   const totalOrders = orders.length + subscriptions.length;
 
   return (
-    <main className="min-h-screen bg-white px-4 pb-28 pt-5 text-neutral-900 sm:px-6 sm:pb-28">
+    <main className={`${accountStyles.accountPage} min-h-screen bg-white px-4 pb-28 pt-5 text-neutral-900 sm:px-6 sm:pb-28`}>
       <div className="mx-auto max-w-3xl space-y-5">
         <div>
           <div className={accountStyles.rewardCard} aria-label="Carte de récompenses">
