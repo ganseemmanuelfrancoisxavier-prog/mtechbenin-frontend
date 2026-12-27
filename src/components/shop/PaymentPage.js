@@ -316,7 +316,7 @@ export default function PaymentPage() {
         <section className="z-10 w-full shrink-0 px-4 text-center sm:px-6">
           <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">Commande confirmée</h1>
           <p className="mx-auto mt-1 max-w-xl text-xs leading-5 text-neutral-600 sm:text-sm">
-            Merci pour votre commande. Vous recevrez sa confirmation par e-mail et WhatsApp.
+            Votre commande a bien été reçue et est en préparation. Vous recevrez une confirmation par e-mail.
           </p>
         </section>
         <video
