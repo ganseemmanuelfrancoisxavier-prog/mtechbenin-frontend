@@ -84,11 +84,9 @@ const emptyAccountForm = {
   password: "",
   profile: "",
   profilePassword: "",
-  // Pas de `capacite` ici, et c'est délibéré : le formulaire entier est envoyé
-  // tel quel au serveur, qui REFUSE désormais ce champ — la capacité se règle
-  // sur la formule. La laisser dans l'état ferait échouer tout enregistrement
-  // de profil, avec un message parlant de capacité alors qu'on modifiait un
-  // mot de passe.
+  profiles: Array.from({ length: 7 }, () => ({ profile: "", profilePassword: "" })),
+  // La capacité d'occupation se règle sur la formule. Ici, les 7 entrées
+  // représentent les places/profils du compte partagé.
 };
 
 const mediaTypes = [
@@ -827,7 +825,10 @@ export default function AdminAbonnements() {
   const openAddAccount = (planId) => {
     setAccountPlanId(planId);
     setEditingAccount(null);
-    setAccountForm(emptyAccountForm);
+    setAccountForm({
+      ...emptyAccountForm,
+      profiles: Array.from({ length: 7 }, () => ({ profile: "", profilePassword: "" })),
+    });
     setShowAccountPassword(false);
     setShowProfilePassword(false);
     setShowAccountModal(true);
@@ -840,6 +841,7 @@ export default function AdminAbonnements() {
       password: account.password,
       profile: account.profile,
       profilePassword: account.profilePassword || "",
+      profiles: emptyAccountForm.profiles,
     });
     setShowAccountPassword(false);
     setShowProfilePassword(false);
@@ -847,15 +849,35 @@ export default function AdminAbonnements() {
   };
 
   const handleSaveAccount = async () => {
-    if (!accountForm.email || !accountForm.password || !accountForm.profile)
-      return;
+    if (!accountForm.email || !accountForm.password) return;
     try {
-      if (editingAccount)
-        await subscriptionsApi.updateFamilyAccount(
-          editingAccount.id,
-          accountForm,
-        );
-      else await subscriptionsApi.addFamilyAccount(accountPlanId, accountForm);
+      if (editingAccount) {
+        if (!accountForm.profile.trim()) return;
+        await subscriptionsApi.updateFamilyAccount(editingAccount.id, {
+          email: accountForm.email,
+          password: accountForm.password,
+          profile: accountForm.profile.trim(),
+          profilePassword: accountForm.profilePassword,
+        });
+      } else {
+        const profiles = accountForm.profiles
+          .map((seat) => ({
+            profile: seat.profile.trim(),
+            profilePassword: seat.profilePassword.trim(),
+          }))
+          .filter((seat) => seat.profile);
+        if (profiles.length !== 7) return;
+        // L'API existante crée chaque profil sous le même compte partagé.
+        // Les appels sont séquentiels pour que le premier crée le compte
+        // commun avant les six autres profils.
+        for (const seat of profiles) {
+          await subscriptionsApi.addFamilyAccount(accountPlanId, {
+            email: accountForm.email.trim(),
+            password: accountForm.password,
+            ...seat,
+          });
+        }
+      }
       await loadAll();
       setSavedPlan(true);
       setTimeout(() => {
@@ -864,6 +886,7 @@ export default function AdminAbonnements() {
       }, 900);
     } catch (err) {
       console.error("Erreur saveAccount", err.message);
+      window.alert(err.message || "Impossible d’enregistrer les places du compte.");
     }
   };
 
@@ -2077,17 +2100,19 @@ export default function AdminAbonnements() {
                                             <span className="text-[10px] font-mono text-apple-mid">
                                               {account.client.clientWhatsapp}
                                             </span>
+                                            {account.client.createdAt && (
+                                              <span className="text-[10px] text-apple-mid">
+                                                · début : {formatJourBenin(account.client.createdAt)}
+                                              </span>
+                                            )}
                                             {plan.aVie ? (
                                               <span className="text-[10px] text-apple-mid">
-                                                · à vie
+                                                · fin : à vie
                                               </span>
                                             ) : (
                                               account.client.expiresAt && (
                                                 <span className="text-[10px] text-apple-mid">
-                                                  · expire le{" "}
-                                                  {formatJourBenin(
-                                                    account.client.expiresAt,
-                                                  )}
+                                                  · fin : {formatJourBenin(account.client.expiresAt)}
                                                 </span>
                                               )
                                             )}
@@ -3004,59 +3029,55 @@ export default function AdminAbonnements() {
                   </button>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="flex-1 h-px bg-black/[0.06]" />
-                <span className="text-[11px] text-apple-mid font-medium">
-                  Profil attribué
-                </span>
-                <div className="flex-1 h-px bg-black/[0.06]" />
-              </div>
-              <div>
-                <label className="text-[11px] font-semibold text-apple-mid uppercase tracking-widest mb-1.5 block">
-                  Nom du profil *
-                </label>
-                <input
-                  value={accountForm.profile}
-                  onChange={(e) =>
-                    setAccountForm((p) => ({ ...p, profile: e.target.value }))
-                  }
-                  placeholder="Kevin, Marie..."
-                  className="w-full bg-black/[0.03] rounded-xl px-4 py-3 text-[13px] border border-black/[0.07] focus:outline-none focus:border-black/20 transition"
-                />
-              </div>
-              <div>
-                <label className="text-[11px] font-semibold text-apple-mid uppercase tracking-widest mb-1.5 block">
-                  Code profil{" "}
-                  <span className="text-apple-mid/50 normal-case font-normal">
-                    — optionnel
-                  </span>
-                </label>
-                <div className="relative">
-                  <input
-                    type={showProfilePassword ? "text" : "password"}
-                    value={accountForm.profilePassword}
-                    onChange={(e) =>
-                      setAccountForm((p) => ({
-                        ...p,
-                        profilePassword: e.target.value,
-                      }))
-                    }
-                    placeholder="1234, 5678..."
-                    className="w-full bg-black/[0.03] rounded-xl px-4 py-3 pr-12 text-[13px] border border-black/[0.07] focus:outline-none focus:border-black/20 transition font-mono"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowProfilePassword(!showProfilePassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-apple-mid hover:text-apple-black transition"
-                  >
-                    {showProfilePassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
+              {editingAccount ? (
+                <>
+                  <div className="flex items-center gap-3">
+                    <div className="flex-1 h-px bg-black/[0.06]" />
+                    <span className="text-[11px] text-apple-mid font-medium">Profil attribué</span>
+                    <div className="flex-1 h-px bg-black/[0.06]" />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-apple-mid uppercase tracking-widest mb-1.5 block">Nom du profil *</label>
+                    <input value={accountForm.profile} onChange={(e) => setAccountForm((p) => ({ ...p, profile: e.target.value }))} placeholder="Kevin, Marie..." className="w-full bg-black/[0.03] rounded-xl px-4 py-3 text-[13px] border border-black/[0.07] focus:outline-none focus:border-black/20 transition" />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-apple-mid uppercase tracking-widest mb-1.5 block">Code profil <span className="text-apple-mid/50 normal-case font-normal">— optionnel</span></label>
+                    <input type={showProfilePassword ? "text" : "password"} value={accountForm.profilePassword} onChange={(e) => setAccountForm((p) => ({ ...p, profilePassword: e.target.value }))} placeholder="1234, 5678..." className="w-full bg-black/[0.03] rounded-xl px-4 py-3 text-[13px] font-mono border border-black/[0.07] focus:outline-none focus:border-black/20 transition" />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-[11px] text-apple-mid font-medium uppercase tracking-widest">Les 7 places du compte</p>
+                      <p className="text-[11px] text-apple-mid/70 mt-1">Saisissez le nom du profil et son code si le profil en a un.</p>
+                    </div>
+                    <span className="text-[11px] font-semibold text-apple-black">7 profils</span>
+                  </div>
+                  <div className="space-y-2">
+                    {accountForm.profiles.map((seat, index) => (
+                      <div key={index} className="rounded-xl border border-black/[0.07] bg-black/[0.02] p-3">
+                        <p className="text-[10px] font-semibold text-apple-mid uppercase tracking-wider mb-2">Place {index + 1}</p>
+                        <input
+                          value={seat.profile}
+                          onChange={(e) => setAccountForm((p) => ({ ...p, profiles: p.profiles.map((item, i) => i === index ? { ...item, profile: e.target.value } : item) }))}
+                          placeholder={`Nom du profil ${index + 1}`}
+                          aria-label={`Nom du profil pour la place ${index + 1}`}
+                          className="w-full bg-white rounded-lg px-3 py-2.5 text-[13px] border border-black/[0.07] focus:outline-none focus:border-black/20 transition"
+                        />
+                        <input
+                          type="text"
+                          value={seat.profilePassword}
+                          onChange={(e) => setAccountForm((p) => ({ ...p, profiles: p.profiles.map((item, i) => i === index ? { ...item, profilePassword: e.target.value } : item) }))}
+                          placeholder="Code du profil (optionnel)"
+                          aria-label={`Code du profil pour la place ${index + 1}`}
+                          className="w-full mt-2 bg-white rounded-lg px-3 py-2.5 text-[13px] font-mono border border-black/[0.07] focus:outline-none focus:border-black/20 transition"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
               <div className="rounded-xl bg-black/[0.03] px-4 py-3">
                 <p className="text-[11px] text-apple-mid">
                   Le nombre de personnes par profil se règle désormais sur la
@@ -3072,7 +3093,9 @@ export default function AdminAbonnements() {
                 disabled={
                   !accountForm.email ||
                   !accountForm.password ||
-                  !accountForm.profile
+                  (editingAccount
+                    ? !accountForm.profile
+                    : accountForm.profiles.filter((seat) => seat.profile.trim()).length !== 7)
                 }
                 className={`w-full flex items-center justify-center gap-2 py-4 rounded-2xl font-semibold text-[13px] transition-all ${savedPlan ? "bg-green-500 text-white" : "bg-apple-black hover:bg-neutral-800 text-white disabled:opacity-40 disabled:cursor-not-allowed"}`}
               >
@@ -3083,7 +3106,7 @@ export default function AdminAbonnements() {
                 ) : editingAccount ? (
                   "Modifier"
                 ) : (
-                  "Ajouter le compte"
+                  "Créer les 7 places"
                 )}
               </button>
             </div>
