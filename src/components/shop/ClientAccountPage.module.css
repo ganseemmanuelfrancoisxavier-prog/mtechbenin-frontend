@@ -25,9 +25,9 @@
 .cardActions, .cardActions > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cardActions { margin-top: 12px; flex-wrap: wrap; }
 .cardActions button, .referral button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #8885; border-radius: 20px; padding: 8px 12px; font-size: 12px; font-weight: 650; }
-.floatingTabs { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: min(700px, calc(100% - 28px)); display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 6px; border: 1px solid #ffffff35; border-radius: 30px; background: #252630c9; box-shadow: 0 8px 30px #0007, inset 0 1px 0 #ffffff18; backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); z-index: 70; }
-.floatingTabs button { border-radius: 24px; padding: 13px 6px; font-size: 14px; font-weight: 700; color: #b7bac5; }
-.floatingTabs button[aria-selected="true"] { background: #ffffff24; color: white; box-shadow: inset 0 0 0 1px #ffffff26; }
+.sectionTabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border: 1px solid #e5e7eb; border-radius: 16px; background: #f8fafc; }
+.sectionTabs button { border-radius: 12px; padding: 12px 8px; font-size: 14px; font-weight: 700; color: #6b7280; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease; }
+.sectionTabs button[aria-selected="true"] { background: #fff; color: #111827; box-shadow: 0 1px 4px #0f172a1a; }
 .referral, .referral > span { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .referral { justify-content: space-between; border: 1px solid #8885; border-radius: 14px; padding: 10px 12px; margin-top: 15px; font-size: 13px; }
 .referral button:disabled { opacity: .5; }

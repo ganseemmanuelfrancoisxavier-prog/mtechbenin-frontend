@@ -432,6 +432,15 @@ export default function ClientAccountPage() {
           </div>
         </div>
 
+        <div className={accountStyles.referral}>
+          <span><Tag size={17}/> Code de parrainage <strong>{rewards?.referralCode || "…"}</strong></span>
+          <button type="button" onClick={copierCode} disabled={!rewards?.referralCode}><Copy size={15}/> {copyNotice || "Copier"}</button>
+        </div>
+        <div role="tablist" aria-label="Sections du compte" className={accountStyles.sectionTabs}>
+          <button type="button" role="tab" aria-selected={activeSection === "rewards"} onClick={() => { setActiveSection("rewards"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Mes récompenses</button>
+          <button type="button" role="tab" aria-selected={activeSection === "reservations"} onClick={() => { setActiveSection("reservations"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Mes réservations</button>
+        </div>
+
         {reservationIntent && (
           <section className="rounded-3xl border border-neutral-200 bg-white p-4 sm:p-5">
             <div className="flex items-start gap-3"><span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-neutral-50 text-neutral-900"><PackageCheck className="h-5 w-5" /></span><div><h2 className="font-bold">Votre réservation</h2><p className="mt-1 text-sm leading-6 text-neutral-700">Votre acompte de 50 % confirme la réservation. Suivez la disponibilité depuis votre compte, puis réglez le solde à tout moment dès que le produit est prêt.</p></div></div>
@@ -464,10 +473,6 @@ export default function ClientAccountPage() {
           <section className="space-y-4">
             <section className="rounded-[24px] border border-neutral-200 bg-white p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-lg font-extrabold">Détail des récompenses</h3><label className="relative"><span className="sr-only">Filtrer les commandes</span><select value={historyFilter} onChange={(event) => { setHistoryFilter(event.target.value); setShowAllHistory(false); }} className="appearance-none rounded-xl border border-neutral-200 bg-neutral-50 py-2 pl-3 pr-8 text-xs font-semibold text-neutral-700 outline-none focus:border-neutral-500"><option value="all">Toutes les commandes</option><option value="earned">Avec récompense</option><option value="pending">Sans récompense</option></select><ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-700" /></label></div>
-              <div className={accountStyles.referral}>
-                <span><Tag size={17}/> Votre code <strong>{rewards?.referralCode || "…"}</strong></span>
-                <button type="button" onClick={copierCode} disabled={!rewards?.referralCode}><Copy size={15}/> {copyNotice || "Copier"}</button>
-              </div>
               <div role="tablist" aria-label="Type de récompenses" className="mt-4 grid grid-cols-2 rounded-xl bg-neutral-50 p-1"><button type="button" role="tab" aria-selected={historyTab === "purchases"} onClick={() => { setHistoryTab("purchases"); setExpandedHistory(""); setShowAllHistory(false); }} className={historyTab === "purchases" ? "rounded-lg bg-white px-2 py-2.5 text-xs font-bold text-neutral-900" : "rounded-lg px-2 py-2.5 text-xs font-semibold text-neutral-700"}>Mes commandes ({purchaseRows.length})</button><button type="button" role="tab" aria-selected={historyTab === "referrals"} onClick={() => { setHistoryTab("referrals"); setExpandedHistory(""); setShowAllHistory(false); }} className={historyTab === "referrals" ? "rounded-lg bg-white px-2 py-2.5 text-xs font-bold text-neutral-900" : "rounded-lg px-2 py-2.5 text-xs font-semibold text-neutral-700"}>Avec mon code ({referralRows.length})</button></div>
               <div className="mt-4 grid grid-cols-[45px_minmax(0,1fr)_auto] gap-2 border-b border-neutral-200 px-2 py-2 text-[10px] font-bold uppercase tracking-wide text-neutral-700 sm:grid-cols-[55px_minmax(0,2fr)_1fr_1fr_1fr]"><span>#</span><span>Commande</span><span className="hidden sm:block">Date</span><span className="hidden sm:block">Achat</span><span className="text-right sm:text-left">Gain</span></div>
               {!displayedRows.length ? <p className="py-10 text-center text-sm text-neutral-700">Aucune commande dans cette sélection.</p> : <div className="divide-y divide-[#1A1A1A]">{displayedRows.map((row) => <article key={row.id} className="grid grid-cols-[45px_minmax(0,1fr)_auto] items-center gap-2 px-2 py-3 sm:grid-cols-[55px_minmax(0,2fr)_1fr_1fr_1fr]"><span className="text-[10px] font-bold text-neutral-700">#{String(row.reference || "").slice(-6)}</span><span className="min-w-0"><strong className="block truncate text-xs font-semibold text-neutral-900 sm:text-sm">{row.title}</strong><span className="mt-1 block text-[10px] text-neutral-700 sm:hidden">{formatDate(row.date)} · Achat {formatPrice(row.amount)}</span></span><span className="hidden text-xs text-neutral-700 sm:block">{formatDate(row.date)}</span><span className="hidden text-xs font-semibold text-neutral-700 sm:block">{formatPrice(row.amount)}</span><span className="text-right text-xs font-bold text-emerald-400">{Number(row.gain || 0) ? "+" + formatPrice(row.gain) : "—"}</span></article>)}</div>}
@@ -481,10 +486,6 @@ export default function ClientAccountPage() {
         {error && !reservationIntent && activeSection === "reservations" && <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-700">{error}</p>}
       </div>
 
-      <div role="tablist" aria-label="Sections du compte" className={accountStyles.floatingTabs}>
-        <button type="button" role="tab" aria-selected={activeSection === "rewards"} onClick={() => { setActiveSection("rewards"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Mes récompenses</button>
-        <button type="button" role="tab" aria-selected={activeSection === "reservations"} onClick={() => { setActiveSection("reservations"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Mes réservations</button>
-      </div>
       {paymentOpen && (
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setPaymentOpen(false); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="mtechpay-title" className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-neutral-200 bg-white p-5 text-neutral-900 shadow-2xl sm:rounded-[28px] sm:p-6">
