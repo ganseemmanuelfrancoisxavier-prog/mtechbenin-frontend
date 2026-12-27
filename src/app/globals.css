@@ -12,6 +12,8 @@ html, body { background-color: #fff; }
   }
 
   html {
+    background-color: #fff;
+    overscroll-behavior-y: none;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
