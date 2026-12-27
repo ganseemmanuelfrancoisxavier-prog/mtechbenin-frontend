@@ -1,0 +1,33 @@
+.rewardCard {
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(18px, 4vw, 30px);
+  border-radius: 20px;
+  border: 1px solid #bba273a0;
+  background: radial-gradient(ellipse at 96% 100%, #534632 0, transparent 42%), linear-gradient(120deg, #253746, #17232e 62%, #242a30);
+  box-shadow: inset 0 1px 2px #ffffff30, 0 12px 28px #0005;
+  color: #e5c995;
+}
+.cardTop { display: flex; justify-content: flex-end; }
+.rings { position: relative; width: 44px; height: 27px; }
+.rings i { position: absolute; width: 26px; height: 26px; border: 2px solid #e5c995; border-radius: 50%; left: 0; }
+.rings i + i { left: 17px; background: #d4b77e; }
+.chipRow { display: flex; align-items: center; gap: 13px; margin-top: clamp(5px, 1.5vw, 13px); }
+.chip { width: clamp(43px, 10vw, 68px); height: auto; }
+.contactless { width: 25px; height: 29px; }
+.cardDots { font-size: clamp(16px, 3.5vw, 26px); font-weight: 700; letter-spacing: .05em; margin: clamp(8px, 2vw, 18px) 0; }
+.cardBottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.owner { font-size: clamp(18px, 4vw, 29px); font-weight: 750; text-transform: uppercase; overflow-wrap: anywhere; }
+.balance { text-align: right; flex-shrink: 0; }
+.balance span { display: block; font-size: clamp(9px, 2vw, 13px); text-transform: uppercase; color: #d4c7ad; }
+.balance strong { font-size: clamp(20px, 4.4vw, 34px); font-weight: 800; letter-spacing: -.04em; }
+.cardActions, .cardActions > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cardActions { margin-top: 12px; flex-wrap: wrap; }
+.cardActions button, .referral button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #8885; border-radius: 20px; padding: 8px 12px; font-size: 12px; font-weight: 650; }
+.floatingTabs { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: min(700px, calc(100% - 28px)); display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 6px; border: 1px solid #ffffff35; border-radius: 30px; background: #252630c9; box-shadow: 0 8px 30px #0007, inset 0 1px 0 #ffffff18; backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); z-index: 70; }
+.floatingTabs button { border-radius: 24px; padding: 13px 6px; font-size: 14px; font-weight: 700; color: #b7bac5; }
+.floatingTabs button[aria-selected="true"] { background: #ffffff24; color: white; box-shadow: inset 0 0 0 1px #ffffff26; }
+.referral, .referral > span { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.referral { justify-content: space-between; border: 1px solid #8885; border-radius: 14px; padding: 10px 12px; margin-top: 15px; font-size: 13px; }
+.referral button:disabled { opacity: .5; }

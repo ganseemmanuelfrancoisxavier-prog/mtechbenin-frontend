@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { clientAccountApi } from "@/lib/clientAccountApi";
 import { paymentsApi } from "@/lib/api";
+import accountStyles from "./ClientAccountPage.module.css";
 
 const formatPrice = (value) => Number(value || 0).toLocaleString("fr-FR") + " FCFA";
 const formatDate = (value) => value
@@ -411,23 +412,32 @@ export default function ClientAccountPage() {
   const totalOrders = orders.length + subscriptions.length;
 
   return (
-    <main data-account-theme={accountTheme} className="min-h-screen bg-white px-4 pb-16 pt-5 text-neutral-900 sm:px-6 sm:pb-20">
+    <main data-account-theme={accountTheme} className="min-h-screen bg-white px-4 pb-28 pt-5 text-neutral-900 sm:px-6 sm:pb-28">
       <style>{`main[data-account-theme="dark"]{background:#000!important;color:#f5f5f5!important}main[data-account-theme="dark"] section{background-color:#0A0A0A!important;border-color:#222!important;color:#f5f5f5!important}main[data-account-theme="dark"] [class~="bg-white"]{background-color:#0A0A0A!important}main[data-account-theme="dark"] [class~="bg-neutral-50"]{background-color:#0A0A0A!important}main[data-account-theme="dark"] [class~="bg-neutral-100"]{background-color:#111!important}main[data-account-theme="dark"] [class~="border-neutral-200"]{border-color:#222!important}main[data-account-theme="dark"] [class~="text-neutral-900"]{color:#f5f5f5!important}main[data-account-theme="dark"] [class~="text-neutral-700"]{color:#d4d4d4!important}main[data-account-theme="dark"] [class~="text-neutral-600"]{color:#a3a3a3!important}main[data-account-theme="dark"] [class~="hover\\:text-neutral-900"]:hover{color:#fff!important}main[data-account-theme="dark"] [aria-selected="true"]{background-color:#222!important;color:#fff!important}main[data-account-theme="dark"] [aria-pressed="true"]{background:#fff!important;color:#000!important;border-color:#fff!important}main[data-account-theme="dark"] input::placeholder{color:#737373!important}body[data-account-theme="light"] .account-navbar{background:#fff!important;border-color:#e5e5e5!important}body[data-account-theme="light"] .account-navbar [class~="text-white"]{color:#171717!important}body[data-account-theme="light"] .account-navbar span[class*="bg-red-600"]{color:#fff!important}body[data-account-theme="light"] .account-navbar button:hover{background:#f5f5f5!important}main[data-account-theme="dark"] .account-theme-toggle{background:#111!important;border-color:#333!important;color:#fff!important}main[data-account-theme="light"] .account-theme-toggle{background:#fff!important;border-color:#e5e5e5!important;color:#171717!important}main[data-account-theme="dark"] .monochrome-cta{background:#fff!important;color:#000!important;border-color:#fff!important}main[data-account-theme="dark"] .monochrome-cta:hover{background:#e5e5e5!important}main[data-account-theme="light"] .monochrome-cta{background:#000!important;color:#fff!important;border-color:#000!important}main[data-account-theme="light"] .monochrome-cta:hover{background:#222!important}main .payment-operator-active{background:#fff!important;color:#000!important;border-color:#fff!important}main .payment-sheet{background:#0A0A0A!important;color:#fff!important;border-color:#222!important}main .payment-sheet [class~="bg-neutral-50"]{background:#111!important}main .payment-sheet [class~="text-neutral-900"]{color:#fff!important}main .payment-sheet [class~="text-neutral-700"]{color:#a3a3a3!important}main .payment-sheet [class~="border-neutral-200"]{border-color:#222!important}`}</style>
       <div className="mx-auto max-w-3xl space-y-5">
-        <section className="rounded-[26px] border border-neutral-200 bg-white p-4 sm:p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-neutral-700">Bonjour,</p>
-              <h1 className="mt-0.5 truncate text-2xl font-black tracking-tight text-neutral-900">{account.name}</h1>
-              <p className="mt-1 text-sm text-neutral-700">{account.whatsapp}</p>
+        <div>
+          <div className={accountStyles.rewardCard} aria-label="Carte de récompenses">
+            <div className={accountStyles.cardTop}>
+              <span aria-hidden="true" className={accountStyles.rings}><i /><i /></span>
             </div>
-            <button type="button" onClick={handleLogout} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-neutral-200 px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:border-neutral-600 hover:text-neutral-900"><LogOut className="h-3.5 w-3.5" /> Déconnexion</button>
+            <div className={accountStyles.chipRow} aria-hidden="true">
+              <svg className={accountStyles.chip} viewBox="0 0 70 54"><defs><linearGradient id="rewardChipGold" x2="1" y2="1"><stop stopColor="#f6dfac"/><stop offset="1" stopColor="#bd9857"/></linearGradient></defs><rect x="1" y="1" width="68" height="52" rx="10" fill="url(#rewardChipGold)"/><path d="M0 17h19l6 7h20l6-7h19M0 37h19l6-7h20l6 7h19M24 0v15l-5 8v8l5 8v15M46 0v15l5 8v8l-5 8v15M24 15h22M24 39h22" fill="none" stroke="#8d6d36" strokeWidth="1.3"/></svg>
+              <svg className={accountStyles.contactless} viewBox="0 0 28 32"><path d="M4 12q4 4 0 8M10 8q8 8 0 16M17 4q12 12 0 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>
+            </div>
+            <div className={accountStyles.cardDots} aria-hidden="true">•••• &nbsp;•••• &nbsp;••••</div>
+            <div className={accountStyles.cardBottom}>
+              <span className={accountStyles.owner}>{account.name}</span>
+              <div className={accountStyles.balance}><span>Solde récompense</span><strong>{formatPrice(rewards?.balance || 0)}</strong></div>
+            </div>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-3.5"><p className="text-[11px] text-neutral-700">Commandes enregistrées</p><p className="mt-1 text-2xl font-black text-neutral-900">{totalOrders}</p></div>
-            <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-3.5"><p className="text-[11px] text-neutral-700">Récompense</p><p className="mt-1 text-2xl font-black text-neutral-900">{formatPrice(rewards?.balance || 0)}</p></div>
+          <div className={accountStyles.cardActions}>
+            <button type="button" onClick={() => { setActiveSection("rewards"); setHistoryTab("purchases"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Commandes · {totalOrders}</button>
+            <div>
+              <button type="button" aria-label={accountTheme === "dark" ? "Passer en mode clair" : "Passer en mode sombre"} onClick={() => setAccountTheme(accountTheme === "dark" ? "light" : "dark")}>{accountTheme === "dark" ? <Sun size={16}/> : <Moon size={16}/>}</button>
+              <button type="button" onClick={handleLogout}><LogOut size={15}/> Déconnexion</button>
+            </div>
           </div>
-        </section>
+        </div>
 
         {reservationIntent && (
           <section className="rounded-3xl border border-neutral-200 bg-white p-4 sm:p-5">
@@ -437,10 +447,7 @@ export default function ClientAccountPage() {
           </section>
         )}
 
-        <div role="tablist" aria-label="Sections du compte" className="grid grid-cols-2 rounded-2xl border border-neutral-200 bg-white p-1">
-          <button type="button" role="tab" aria-selected={activeSection === "rewards"} onClick={() => setActiveSection("rewards")} className={activeSection === "rewards" ? "rounded-xl bg-neutral-100 px-3 py-3 text-sm font-bold text-neutral-900 shadow" : "rounded-xl px-3 py-3 text-sm font-semibold text-neutral-700"}>Mes récompenses</button>
-          <button type="button" role="tab" aria-selected={activeSection === "reservations"} onClick={() => setActiveSection("reservations")} className={activeSection === "reservations" ? "rounded-xl bg-neutral-100 px-3 py-3 text-sm font-bold text-neutral-900 shadow" : "rounded-xl px-3 py-3 text-sm font-semibold text-neutral-700"}>Mes réservations</button>
-        </div>
+
 
         {activeSection === "reservations" ? (
           <section className="space-y-4">
@@ -462,22 +469,12 @@ export default function ClientAccountPage() {
           </section>
         ) : (
           <section className="space-y-4">
-            <section aria-label="Carte de récompenses et code de parrainage" className="relative isolate aspect-[758/378] overflow-hidden rounded-[28px] border border-neutral-200 bg-white shadow-sm">
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-black/5 via-transparent to-black/10" />
-              <img src="/images/client-rewards-card.svg" alt="Mes récompenses : 10 % de cashback sur vos achats confirmés et 20 % sur les achats effectués avec votre code." className="absolute inset-0 h-full w-full object-cover" />
-              <div className="absolute inset-x-0 top-[68.5%] z-10 flex h-[28.5%] items-center gap-2 border-t border-neutral-200 bg-white px-[5.5%] sm:gap-3 sm:px-[6.5%]">
-                <Tag aria-hidden="true" className="h-[42%] w-[8%] shrink-0 text-neutral-900 sm:w-[6%]" />
-                <span className="shrink-0 whitespace-nowrap text-[clamp(.65rem,3.1vw,1rem)] text-neutral-700">Votre code :</span>
-                <strong className="min-w-0 flex-1 truncate font-sans text-[clamp(.7rem,3.2vw,1.05rem)] font-extrabold leading-none tracking-tight text-neutral-900">{rewards?.referralCode || "…"}</strong>
-                <button type="button" onClick={copierCode} disabled={!rewards?.referralCode} aria-label={copyNotice || "Copier votre code de parrainage"} className="flex h-[76%] shrink-0 items-center justify-center gap-1.5 rounded-full border border-violet-300/90 px-3 text-violet-300 transition hover:bg-violet-400/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300 disabled:cursor-default disabled:opacity-50 sm:gap-2 sm:px-5">
-                  <Copy aria-hidden="true" className="h-[42%] w-4 shrink-0 sm:w-5" />
-                  <span className="text-[clamp(.7rem,3.2vw,1rem)] font-semibold">{copyNotice || "Copier"}</span>
-                </button>
-              </div>
-            </section>
-
             <section className="rounded-[24px] border border-neutral-200 bg-white p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-lg font-extrabold">Détail des récompenses</h3><label className="relative"><span className="sr-only">Filtrer les commandes</span><select value={historyFilter} onChange={(event) => { setHistoryFilter(event.target.value); setShowAllHistory(false); }} className="appearance-none rounded-xl border border-neutral-200 bg-neutral-50 py-2 pl-3 pr-8 text-xs font-semibold text-neutral-700 outline-none focus:border-neutral-500"><option value="all">Toutes les commandes</option><option value="earned">Avec récompense</option><option value="pending">Sans récompense</option></select><ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-700" /></label></div>
+              <div className={accountStyles.referral}>
+                <span><Tag size={17}/> Votre code <strong>{rewards?.referralCode || "…"}</strong></span>
+                <button type="button" onClick={copierCode} disabled={!rewards?.referralCode}><Copy size={15}/> {copyNotice || "Copier"}</button>
+              </div>
               <div role="tablist" aria-label="Type de récompenses" className="mt-4 grid grid-cols-2 rounded-xl bg-neutral-50 p-1"><button type="button" role="tab" aria-selected={historyTab === "purchases"} onClick={() => { setHistoryTab("purchases"); setExpandedHistory(""); setShowAllHistory(false); }} className={historyTab === "purchases" ? "rounded-lg bg-white px-2 py-2.5 text-xs font-bold text-neutral-900" : "rounded-lg px-2 py-2.5 text-xs font-semibold text-neutral-700"}>Mes commandes ({purchaseRows.length})</button><button type="button" role="tab" aria-selected={historyTab === "referrals"} onClick={() => { setHistoryTab("referrals"); setExpandedHistory(""); setShowAllHistory(false); }} className={historyTab === "referrals" ? "rounded-lg bg-white px-2 py-2.5 text-xs font-bold text-neutral-900" : "rounded-lg px-2 py-2.5 text-xs font-semibold text-neutral-700"}>Avec mon code ({referralRows.length})</button></div>
               <div className="mt-4 grid grid-cols-[45px_minmax(0,1fr)_auto] gap-2 border-b border-neutral-200 px-2 py-2 text-[10px] font-bold uppercase tracking-wide text-neutral-700 sm:grid-cols-[55px_minmax(0,2fr)_1fr_1fr_1fr]"><span>#</span><span>Commande</span><span className="hidden sm:block">Date</span><span className="hidden sm:block">Achat</span><span className="text-right sm:text-left">Gain</span></div>
               {!displayedRows.length ? <p className="py-10 text-center text-sm text-neutral-700">Aucune commande dans cette sélection.</p> : <div className="divide-y divide-[#1A1A1A]">{displayedRows.map((row) => <article key={row.id} className="grid grid-cols-[45px_minmax(0,1fr)_auto] items-center gap-2 px-2 py-3 sm:grid-cols-[55px_minmax(0,2fr)_1fr_1fr_1fr]"><span className="text-[10px] font-bold text-neutral-700">#{String(row.reference || "").slice(-6)}</span><span className="min-w-0"><strong className="block truncate text-xs font-semibold text-neutral-900 sm:text-sm">{row.title}</strong><span className="mt-1 block text-[10px] text-neutral-700 sm:hidden">{formatDate(row.date)} · Achat {formatPrice(row.amount)}</span></span><span className="hidden text-xs text-neutral-700 sm:block">{formatDate(row.date)}</span><span className="hidden text-xs font-semibold text-neutral-700 sm:block">{formatPrice(row.amount)}</span><span className="text-right text-xs font-bold text-emerald-400">{Number(row.gain || 0) ? "+" + formatPrice(row.gain) : "—"}</span></article>)}</div>}
@@ -491,6 +488,10 @@ export default function ClientAccountPage() {
         {error && !reservationIntent && activeSection === "reservations" && <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">{error}</p>}
       </div>
 
+      <div role="tablist" aria-label="Sections du compte" className={accountStyles.floatingTabs}>
+        <button type="button" role="tab" aria-selected={activeSection === "rewards"} onClick={() => { setActiveSection("rewards"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Mes récompenses</button>
+        <button type="button" role="tab" aria-selected={activeSection === "reservations"} onClick={() => { setActiveSection("reservations"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Mes réservations</button>
+      </div>
       {paymentOpen && (
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setPaymentOpen(false); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="mtechpay-title" className="payment-sheet max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-neutral-200 bg-white p-5 text-neutral-900 shadow-2xl sm:rounded-[28px] sm:p-6">
@@ -499,7 +500,7 @@ export default function ClientAccountPage() {
           </section>
         </div>
       )}
-      <button type="button" data-theme={accountTheme} aria-label={accountTheme === "dark" ? "Passer en mode clair" : "Passer en mode sombre"} aria-pressed={accountTheme === "dark"} onClick={() => setAccountTheme(accountTheme === "dark" ? "light" : "dark")} className="account-theme-toggle fixed bottom-5 right-5 z-[70] flex h-12 w-12 items-center justify-center rounded-full border shadow-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-500"><span className="sr-only">{accountTheme === "dark" ? "Mode clair" : "Mode sombre"}</span>{accountTheme === "dark" ? <Sun aria-hidden="true" className="h-5 w-5" /> : <Moon aria-hidden="true" className="h-5 w-5" />}</button>
+
     </main>
   );
 }
