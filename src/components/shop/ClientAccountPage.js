@@ -450,7 +450,7 @@ export default function ClientAccountPage() {
             </div>
           </div>
           <div className={accountStyles.cardActions}>
-            <button type="button" onClick={() => { setActiveSection("rewards"); setScrollToWithdrawal(true); }}>Retrait</button>
+            <button type="button" onClick={() => { setActiveSection("rewards"); setScrollToWithdrawal(true); }}>Demande de retrait</button>
             <div>
               <button type="button" onClick={handleLogout}><LogOut size={15}/> Déconnexion</button>
             </div>
