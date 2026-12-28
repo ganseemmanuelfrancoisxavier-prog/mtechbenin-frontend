@@ -536,7 +536,7 @@ export default function CheckoutPage() {
                 >
                   {isSubmittingOrder ? "Préparation de la commande…" : <>{paymentMode === "delivery" && canPayAtDelivery ? "Continuer pour payer 125 F" : "Continuer vers le paiement"} <ArrowRight className="w-4 h-4" /></>}
                 </button>
-                <div className="relative mt-4 w-full overflow-hidden rounded-2xl"><img src="/images/client-rewards-card.svg" alt="Mes récompenses : cashback sur vos achats" className="block w-full object-contain" /><a href="/compte" aria-label="En savoir plus sur les récompenses et créer un compte" className="absolute inset-x-0 bottom-0 flex h-[28%] items-center justify-center border-t border-neutral-200 bg-white text-sm font-bold text-violet-700 transition hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600">En savoir plus</a></div>
+                <a href="/compte" aria-label="En savoir plus sur les récompenses et créer un compte" className="mt-4 block w-full overflow-hidden rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600"><img src="/images/client-rewards-card.jpg" alt="Mes récompenses : cashback sur vos achats. En savoir plus" className="block w-full object-contain" /></a>
               </>
             )}
 
