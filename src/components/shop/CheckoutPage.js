@@ -536,6 +536,7 @@ export default function CheckoutPage() {
                 >
                   {isSubmittingOrder ? "Préparation de la commande…" : <>{paymentMode === "delivery" && canPayAtDelivery ? "Continuer pour payer 125 F" : "Continuer vers le paiement"} <ArrowRight className="w-4 h-4" /></>}
                 </button>
+                <img src="/images/client-rewards-card.svg" alt="Mes récompenses : cashback sur vos achats et code de parrainage" className="mt-4 w-full rounded-2xl object-contain" />
               </>
             )}
 
