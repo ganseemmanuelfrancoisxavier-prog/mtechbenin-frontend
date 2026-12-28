@@ -39,6 +39,7 @@ export default function ClientAccountPage() {
   const [loading, setLoading] = useState(!initialClient);
   const [sessionTimedOut, setSessionTimedOut] = useState(false);
   const [activeSection, setActiveSection] = useState("rewards");
+  const [scrollToWithdrawal, setScrollToWithdrawal] = useState(false);
   const [reservationFilter, setReservationFilter] = useState("Toutes");
   const [orderTypeFilter, setOrderTypeFilter] = useState("products");
   const [historyTab, setHistoryTab] = useState("purchases");
@@ -80,6 +81,15 @@ export default function ClientAccountPage() {
     });
     return () => window.cancelAnimationFrame(frame);
   }, [account]);
+
+  useEffect(() => {
+    if (!scrollToWithdrawal || activeSection !== "rewards") return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById("withdrawal-request")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setScrollToWithdrawal(false);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [scrollToWithdrawal, activeSection]);
 
   const refreshAccountData = useCallback(async () => {
     const [ordersData, reservationData, rewardsData] = await Promise.all([
@@ -421,8 +431,6 @@ export default function ClientAccountPage() {
     );
   }
 
-  const totalOrders = orders.length + subscriptions.length;
-
   return (
     <main className={`${accountStyles.accountPage} min-h-screen bg-white px-4 pb-28 pt-5 text-neutral-900 sm:px-6 sm:pb-28`}>
       <div className="mx-auto max-w-3xl space-y-5">
@@ -442,7 +450,7 @@ export default function ClientAccountPage() {
             </div>
           </div>
           <div className={accountStyles.cardActions}>
-            <button type="button" onClick={() => { setActiveSection("orders"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Commandes · {totalOrders}</button>
+            <button type="button" onClick={() => { setActiveSection("rewards"); setScrollToWithdrawal(true); }}>Retrait</button>
             <div>
               <button type="button" onClick={handleLogout}><LogOut size={15}/> Déconnexion</button>
             </div>
@@ -578,7 +586,7 @@ export default function ClientAccountPage() {
               {!displayedRows.length ? <p className="py-10 text-center text-sm text-neutral-700">Aucune commande dans cette sélection.</p> : <div className="divide-y divide-neutral-200">{displayedRows.map((row) => <article key={row.id} className="grid grid-cols-[45px_minmax(0,1fr)_auto] items-center gap-2 px-2 py-3 sm:grid-cols-[55px_minmax(0,2fr)_1fr_1fr_1fr]"><span className="text-[10px] font-bold text-neutral-700">#{String(row.reference || "").slice(-6)}</span><span className="min-w-0"><strong className="block truncate text-xs font-semibold text-neutral-900 sm:text-sm">{row.title}</strong><span className="mt-1 block text-[10px] text-neutral-700 sm:hidden">{new Date(row.date).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit" })} · <span className="font-semibold text-neutral-900">Achat {formatPrice(row.amount)}</span></span></span><span className="hidden text-xs text-neutral-700 sm:block">{new Date(row.date).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "2-digit" })}</span><span className="hidden text-xs font-semibold text-neutral-900 sm:block">{formatPrice(row.amount)}</span><span className="text-right text-xs font-bold text-emerald-700">{Number(row.gain || 0) ? "+" + formatPrice(row.gain) : "—"}</span></article>)}</div>}
               {visibleRows.length > 4 && <button type="button" onClick={() => setShowAllHistory((value) => !value)} className="mt-4 w-full rounded-xl border border-neutral-200 px-4 py-3 text-sm font-semibold text-neutral-700 transition hover:border-neutral-600">{showAllHistory ? "Voir moins" : "Voir plus"}</button>}
             </section>
-            <section className="rounded-[24px] border border-neutral-200 bg-white p-4 sm:p-5"><h3 className="text-lg font-extrabold">Demande de retrait</h3><form onSubmit={handleWithdrawal} className="mt-4 space-y-3"><label className="block text-xs font-semibold text-neutral-700">Montant<input required min={2000} max={rewards?.balance || 0} type="number" step="1" value={withdrawalForm.amount} onChange={(event) => setWithdrawalForm((current) => ({ ...current, amount: event.target.value }))} placeholder="Montant (minimum 2 000 F)" className="mt-1.5 h-12 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-sm text-neutral-900 outline-none placeholder:text-neutral-700 focus:border-neutral-500" /></label><label className="block text-xs font-semibold text-neutral-700">Numéro Mobile Money<input required inputMode="tel" value={withdrawalForm.payoutNumber} onChange={(event) => setWithdrawalForm((current) => ({ ...current, payoutNumber: event.target.value }))} placeholder="+229 60 50 63 20" className="mt-1.5 h-12 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-sm text-neutral-900 outline-none placeholder:text-neutral-700 focus:border-neutral-500" /></label><p className="text-xs text-neutral-700">Disponible : {formatPrice(rewards?.balance || 0)} · Minimum de retrait : 2 000 FCFA.</p>{error && <p role="alert" className="text-sm text-rose-700">{error}</p>}<button disabled={withdrawalBusy || Number(rewards?.balance || 0) < 2000} className="monochrome-cta w-full rounded-xl bg-white px-4 py-3 text-sm font-bold text-black transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-700">{withdrawalBusy ? "Envoi de la demande…" : "Demander le retrait"}</button></form><div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3"><p className="text-xs text-neutral-700">Montants transférés</p><p className="mt-1 text-sm font-bold text-neutral-900">{completedWithdrawals.length} retrait{completedWithdrawals.length > 1 ? "s" : ""} · {formatPrice(completedWithdrawalTotal)}</p></div></section>
+            <section id="withdrawal-request" className="scroll-mt-24 rounded-[24px] border border-neutral-200 bg-white p-4 sm:p-5"><h3 className="text-lg font-extrabold">Demande de retrait</h3><form onSubmit={handleWithdrawal} className="mt-4 space-y-3"><label className="block text-xs font-semibold text-neutral-700">Montant<input required min={2000} max={rewards?.balance || 0} type="number" step="1" value={withdrawalForm.amount} onChange={(event) => setWithdrawalForm((current) => ({ ...current, amount: event.target.value }))} placeholder="Montant (minimum 2 000 F)" className="mt-1.5 h-12 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-sm text-neutral-900 outline-none placeholder:text-neutral-700 focus:border-neutral-500" /></label><label className="block text-xs font-semibold text-neutral-700">Numéro Mobile Money<input required inputMode="tel" value={withdrawalForm.payoutNumber} onChange={(event) => setWithdrawalForm((current) => ({ ...current, payoutNumber: event.target.value }))} placeholder="+229 60 50 63 20" className="mt-1.5 h-12 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-sm text-neutral-900 outline-none placeholder:text-neutral-700 focus:border-neutral-500" /></label><p className="text-xs text-neutral-700">Disponible : {formatPrice(rewards?.balance || 0)} · Minimum de retrait : 2 000 FCFA.</p>{error && <p role="alert" className="text-sm text-rose-700">{error}</p>}<button disabled={withdrawalBusy || Number(rewards?.balance || 0) < 2000} className="monochrome-cta w-full rounded-xl bg-white px-4 py-3 text-sm font-bold text-black transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-700">{withdrawalBusy ? "Envoi de la demande…" : "Demander le retrait"}</button></form><div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3"><p className="text-xs text-neutral-700">Montants transférés</p><p className="mt-1 text-sm font-bold text-neutral-900">{completedWithdrawals.length} retrait{completedWithdrawals.length > 1 ? "s" : ""} · {formatPrice(completedWithdrawalTotal)}</p></div></section>
           </section>
         )}
 
