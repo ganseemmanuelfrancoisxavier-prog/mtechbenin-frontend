@@ -366,7 +366,7 @@ export default function ClientAccountPage() {
   });
 
   if (loading) {
-    return <main aria-busy="true" className="min-h-[70vh] bg-white px-4 pt-24 text-neutral-900"><div className="mx-auto max-w-2xl animate-pulse space-y-4"><div className="h-24 rounded-3xl bg-neutral-50" /><div className="h-56 rounded-3xl bg-neutral-50" /></div></main>;
+    return <main aria-busy="true" className="flex min-h-[70vh] items-center justify-center bg-white px-4 pt-16 text-neutral-900"><div className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white px-5 py-4 shadow-sm"><span className="h-5 w-5 animate-spin rounded-full border-2 border-neutral-300 border-t-emerald-600" aria-hidden="true" /><p className="text-sm font-semibold">Chargement de votre compte…</p></div></main>;
   }
 
   if (!account) {
