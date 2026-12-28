@@ -73,6 +73,14 @@ export default function ClientAccountPage() {
     setReservationIntent(new URLSearchParams(window.location.search).get("reservation") || "");
   }, []);
 
+  useEffect(() => {
+    if (!account) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [account]);
+
   const refreshAccountData = useCallback(async () => {
     const [ordersData, reservationData, rewardsData] = await Promise.all([
       clientAccountApi.orders(),
