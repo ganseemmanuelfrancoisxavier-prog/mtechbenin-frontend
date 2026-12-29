@@ -1,55 +1,8 @@
 import { NextResponse } from "next/server";
 import { MAINTENANCE, cheminOuvertPendantMaintenance } from "@/lib/maintenance";
 
-// L’entrée privée ouvre une session de navigation courte. L’authentification
-// administrateur et les contrôles de l’API restent nécessaires.
-const GATE_COOKIE = "mtech_admin_gate";
-const GATE_SECONDS = 8 * 60 * 60;
-const encoder = new TextEncoder();
-
-async function gateKey(secret) {
-  return crypto.subtle.importKey("raw", encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
-}
-
-async function makeGate(secret) {
-  const expires = String(Math.floor(Date.now() / 1000) + GATE_SECONDS);
-  const signature = await crypto.subtle.sign("HMAC", await gateKey(secret), encoder.encode(expires));
-  const hex = Array.from(new Uint8Array(signature), b => b.toString(16).padStart(2, "0")).join("");
-  return expires + "." + hex;
-}
-
-async function validGate(value, secret) {
-  if (!secret || !value) return false;
-  const match = /^(\d{10})\.([a-f0-9]{64})$/.exec(value);
-  if (!match || Number(match[1]) <= Math.floor(Date.now() / 1000)) return false;
-  try {
-    const signature = Uint8Array.from(match[2].match(/../g), x => parseInt(x, 16));
-    return await crypto.subtle.verify("HMAC", await gateKey(secret), signature, encoder.encode(match[1]));
-  } catch { return false; }
-}
-
-export async function middleware(request) {
+export function middleware(request) {
   const { pathname } = request.nextUrl;
-  const secret = process.env.ADMIN_ENTRY_SECRET;
-  if (secret && pathname === "/acces-" + secret) {
-    const response = NextResponse.redirect(new URL("/admin/login", request.url));
-    response.headers.set("Cache-Control", "no-store");
-    response.headers.set("Referrer-Policy", "no-referrer");
-    response.cookies.set(GATE_COOKIE, await makeGate(secret), {
-      httpOnly: true, secure: process.env.NODE_ENV === "production",
-      sameSite: "strict", path: "/", maxAge: GATE_SECONDS,
-    });
-    return response;
-  }
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-    if (!(await validGate(request.cookies.get(GATE_COOKIE)?.value, secret))) {
-      return new NextResponse("Not Found", {
-        status: 404, headers: { "Cache-Control": "no-store" },
-      });
-    }
-  }
-
 
   // ── Maintenance ───────────────────────────────────────────────────────────
   //
