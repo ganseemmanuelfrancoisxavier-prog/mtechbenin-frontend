@@ -451,7 +451,7 @@ export default function ClientAccountPage() {
             </div>
           </div>
           <div className={accountStyles.cardActions}>
-            <button type="button" onClick={() => { setActiveSection("rewards"); setWithdrawalOpen((open) => { setScrollToWithdrawal(!open); return !open; }); }} aria-expanded={withdrawalOpen} aria-controls="withdrawal-request">Demande de retrait</button>
+            <button type="button" onClick={() => { setActiveSection("rewards"); if (withdrawalOpen) { setWithdrawalOpen(false); setScrollToWithdrawal(false); } else { setWithdrawalOpen(true); setScrollToWithdrawal(true); } }} aria-expanded={withdrawalOpen} aria-controls="withdrawal-request">Demande de retrait</button>
             <div>
               <button type="button" onClick={handleLogout}><LogOut size={15}/> Déconnexion</button>
             </div>
